@@ -7,12 +7,14 @@ import {
   ArrowDown,
   ArrowUp,
   CheckCircle2,
+  Image as ImageIcon,
   Plus,
   RotateCcw,
   Trash2,
 } from 'lucide-react';
 import { FormErrorSummary } from '@/components/shared/form-error-summary';
 import { SafeImage } from '@/components/shared/safe-image';
+import { MediaPickerModal } from '@/modules/media/components/media-picker-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -117,6 +119,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
   );
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = React.useState(false);
+  const [mediaPickerOpen, setMediaPickerOpen] = React.useState(false);
   const [feedback, setFeedback] = React.useState<{
     type: 'success' | 'error';
     text: string;
@@ -697,7 +700,37 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
 
             {/* Hero Image Column */}
             <div className="flex flex-col gap-3">
-              <span className="text-xs font-semibold text-zinc-900">Hero Campus Image</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-zinc-900">Hero Campus Image</span>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 px-2.5 text-[11px]"
+                    disabled={isSaving}
+                    onClick={() => setMediaPickerOpen(true)}
+                  >
+                    <ImageIcon className="h-3.5 w-3.5" />
+                    Choose / Upload Image
+                  </Button>
+                  {form.heroImageUrl ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 px-2 text-[11px]"
+                      disabled={isSaving}
+                      onClick={() => {
+                        updateField('heroImageUrl', '');
+                        updateField('heroImageAlt', '');
+                      }}
+                    >
+                      Clear
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
               <SafeImage
                 src={form.heroImageUrl || null}
                 alt={form.heroImageAlt || form.schoolName}
@@ -875,6 +908,19 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
           </Button>
         </div>
       </div>
+
+      <MediaPickerModal
+        open={mediaPickerOpen}
+        onClose={() => setMediaPickerOpen(false)}
+        defaultFolderSlug="hero-banners"
+        title="Choose or Upload Hero Campus Image"
+        initialUrl={form.heroImageUrl}
+        initialAltText={form.heroImageAlt}
+        onSelect={({ url, altText }) => {
+          updateField('heroImageUrl', url);
+          updateField('heroImageAlt', altText);
+        }}
+      />
     </div>
   );
 }

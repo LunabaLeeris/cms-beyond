@@ -7,6 +7,7 @@ import {
   AlertCircle,
   CheckCircle2,
   ExternalLink,
+  Image as ImageIcon,
   Plus,
   Search,
   Trash2,
@@ -15,6 +16,7 @@ import {
 import { FormErrorSummary } from '@/components/shared/form-error-summary';
 import { MarkdownEditor } from '@/components/shared/markdown-editor';
 import { SafeImage } from '@/components/shared/safe-image';
+import { MediaPickerModal } from '@/modules/media/components/media-picker-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -98,6 +100,7 @@ export function NewsManager({ initialNews }: NewsManagerProps) {
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
   const [drawerErrorMessage, setDrawerErrorMessage] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [mediaPickerOpen, setMediaPickerOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<AdminNewsDTO | null>(null);
   const [feedback, setFeedback] = React.useState<{
     type: 'success' | 'error';
@@ -588,6 +591,40 @@ export function NewsManager({ initialNews }: NewsManagerProps) {
               </div>
 
               <div className="flex flex-col gap-2.5 rounded-lg border border-zinc-300 bg-zinc-100 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="news-image" className="text-xs font-semibold">
+                    Cover Image (Optional)
+                  </Label>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-7 bg-white px-2.5 text-[11px]"
+                      disabled={isSubmitting}
+                      onClick={() => setMediaPickerOpen(true)}
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      Choose / Upload Image
+                    </Button>
+                    {form.imageUrl ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-2 text-[11px]"
+                        disabled={isSubmitting}
+                        onClick={() => {
+                          clearFieldError('imageUrl');
+                          clearFieldError('imageAlt');
+                          setForm((prev) => ({ ...prev, imageUrl: '', imageAlt: '' }));
+                        }}
+                      >
+                        Clear
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
                 <div className="flex items-center gap-3">
                   <SafeImage
                     src={form.imageUrl || null}
@@ -596,9 +633,6 @@ export function NewsManager({ initialNews }: NewsManagerProps) {
                     className="h-14 w-20 shrink-0"
                   />
                   <div className="min-w-0 flex-1 space-y-1">
-                    <Label htmlFor="news-image" className="text-xs font-semibold">
-                      Cover Image URL (Optional)
-                    </Label>
                     <Input
                       id="news-image"
                       value={form.imageUrl}
@@ -743,6 +777,20 @@ export function NewsManager({ initialNews }: NewsManagerProps) {
           </div>
         </div>
       ) : null}
+
+      <MediaPickerModal
+        open={mediaPickerOpen}
+        onClose={() => setMediaPickerOpen(false)}
+        defaultFolderSlug="news-events"
+        title="Choose or Upload News Cover Image"
+        initialUrl={form.imageUrl}
+        initialAltText={form.imageAlt}
+        onSelect={({ url, altText }) => {
+          clearFieldError('imageUrl');
+          clearFieldError('imageAlt');
+          setForm((prev) => ({ ...prev, imageUrl: url, imageAlt: altText }));
+        }}
+      />
     </div>
   );
 }

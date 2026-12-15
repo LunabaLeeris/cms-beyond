@@ -130,3 +130,9 @@ export const loginRateLimiter = new SlidingWindowRateLimiter({
   maxAttempts: 5,
   windowMs: 15 * 60 * 1000,
 });
+
+// 20 media uploads per 15 minutes per staff user + IP pair
+export const uploadRateLimiter = new SlidingWindowRateLimiter({
+  maxAttempts: 20,
+  windowMs: 15 * 60 * 1000,
+});
