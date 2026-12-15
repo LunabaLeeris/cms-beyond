@@ -21,14 +21,14 @@ export function FormErrorSummary({ message, fieldErrors, fieldLabels }: FormErro
   return (
     <div
       role="alert"
-      className="flex flex-col gap-1.5 rounded-lg border border-red-300 bg-red-50 px-3.5 py-3 text-xs text-red-900"
+      className="flex flex-col gap-1.5 rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] px-4 py-3 text-xs text-[#991B1B]"
     >
       <div className="flex items-start gap-2 font-semibold">
-        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#991B1B]" />
         <span>{message ?? 'Please fix the following validation errors:'}</span>
       </div>
       {entries.length > 0 ? (
-        <ul className="list-disc space-y-0.5 pl-6 text-red-800">
+        <ul className="list-disc space-y-0.5 pl-6 text-[#991B1B]">
           {entries.map(([field, errMsg]) => (
             <li key={field}>
               <span className="font-semibold">{formatFieldName(field, fieldLabels)}:</span> {errMsg}

@@ -1,6 +1,9 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   ContentStatus,
+  MediaSource,
   NewsType,
   PrismaClient,
   Role,
@@ -234,6 +237,30 @@ Young creators move from being passive screen users to confident builders. Each 
 Every cohort concludes with a family demo morning where students explain how their invention works from scratch.`,
       duration: '10 Weeks • Saturdays',
       format: 'On-Campus Studio',
+      imageUrl: '/images/program-circuits.jpg',
+      imageAlt: 'Glowing geometric circuit traces and LED microcontroller illustration',
+      metadata: {
+        enrollmentText: '48 Enrolled • 4 Spots Left',
+        rating: 4.9,
+        reviewCount: 44,
+        mentorRatio: '12:1 Mentor Ratio',
+        kitNote: 'Starter Kit Included',
+        cohortTitle: 'Spring 2026 Junior Inventors Cohort',
+        outcomes: ['Tactile Circuits', 'Visual Logic', 'Family Demo Day'],
+        testimonials: [
+          {
+            quote: 'My 9-year-old now explains how switches and binary logic work at dinner!',
+            author: 'Priya M. • Parent, Cohort 03',
+            rating: 5,
+          },
+          {
+            quote: 'Building my own flashing doorbell circuit was way cooler than just playing tablet games.',
+            author: 'Leo H. • Student (Age 10)',
+            rating: 5,
+          },
+        ],
+        useDarkCard: false,
+      },
       status: ContentStatus.PUBLISHED,
       isFeatured: true,
       sortOrder: 0,
@@ -259,6 +286,30 @@ Middle-school builders dive into real mechatronics—learning how mechanical fra
 Students partner in pairs to complete the Campus Autonomous Delivery Maze in front of parents and mentors.`,
       duration: '12 Weeks • Saturdays',
       format: 'Robotics Lab',
+      imageUrl: '/images/program-robotics.jpg',
+      imageAlt: 'Minimalist autonomous wheeled rover with ultrasonic radar waves illustration',
+      metadata: {
+        enrollmentText: '54 Enrolled • Filling Fast',
+        rating: 5.0,
+        reviewCount: 51,
+        mentorRatio: '10:1 Mentor Ratio',
+        kitNote: 'Rover Kit Included',
+        cohortTitle: 'Spring 2026 Robotics Studio Cohort',
+        outcomes: ['Ultrasonic Sensors', 'Python Control', 'Arena Trials'],
+        testimonials: [
+          {
+            quote: 'Best Saturday program we have ever joined—he built and debugged a working autonomous rover from scratch.',
+            author: 'David K. • Parent, Cohort 04',
+            rating: 5,
+          },
+          {
+            quote: 'Tuning the ultrasonic sensor until our rover solved the entire obstacle maze was awesome!',
+            author: 'Maya R. • Student (Age 13)',
+            rating: 5,
+          },
+        ],
+        useDarkCard: false,
+      },
       status: ContentStatus.PUBLISHED,
       isFeatured: true,
       sortOrder: 1,
@@ -284,6 +335,30 @@ High school students learn how machine learning actually works mathematically an
 Graduates publish a documented open-source engineering project and present a technical design review.`,
       duration: '14 Weeks • Evenings or Saturdays',
       format: 'Hybrid Engineering Lab',
+      imageUrl: '/images/program-ethical-ai.jpg',
+      imageAlt: 'Luminous geometric prism splitting light into balanced computing nodes illustration',
+      metadata: {
+        enrollmentText: '46 Enrolled • Open',
+        rating: 4.9,
+        reviewCount: 39,
+        mentorRatio: '12:1 Mentor Ratio',
+        kitNote: 'Portfolio Capstone',
+        cohortTitle: 'Spring 2026 Critical Computing Cohort',
+        outcomes: ['Model Auditing', 'Algorithmic Logic', 'Ethics Capstone'],
+        testimonials: [
+          {
+            quote: 'It taught our teen how to question AI outputs instead of blindly trusting them.',
+            author: 'Elena S. • Parent, Cohort 02',
+            rating: 5,
+          },
+          {
+            quote: 'Seeing how models fail mathematically made me a much better software builder.',
+            author: 'Noah V. • Student (Age 16)',
+            rating: 4.9,
+          },
+        ],
+        useDarkCard: false,
+      },
       status: ContentStatus.PUBLISHED,
       isFeatured: true,
       sortOrder: 2,
@@ -306,6 +381,30 @@ Students explore networking, cryptography, and web security through safe sandbox
 - Protecting personal and family privacy online`,
       duration: '12 Weeks • Saturdays',
       format: 'On-Campus Lab',
+      imageUrl: '/images/program-cybersecurity.jpg',
+      imageAlt: 'Faceted cobalt and emerald crystal shield encircled by glowing orbital rings',
+      metadata: {
+        enrollmentText: '38 Enrolled • Open',
+        rating: 4.8,
+        reviewCount: 34,
+        mentorRatio: '12:1 Mentor Ratio',
+        kitNote: 'Live Lab Sandbox',
+        cohortTitle: 'Spring 2026 Digital Defenders Cohort',
+        outcomes: ['Cryptography', 'Web Hardening', 'Ethical CTF'],
+        testimonials: [
+          {
+            quote: 'Finally a teen tech course focused on real systems defense and critical thinking.',
+            author: 'Marcus T. • Parent, Cohort 03',
+            rating: 5,
+          },
+          {
+            quote: 'The sandboxed capture-the-flag labs made web security click immediately.',
+            author: 'Chloe B. • Student (Age 15)',
+            rating: 4.8,
+          },
+        ],
+        useDarkCard: false,
+      },
       status: ContentStatus.PUBLISHED,
       isFeatured: true,
       sortOrder: 3,
@@ -430,6 +529,114 @@ Contact **admissions@beyondai.edu** for details and dates.`,
       update: {},
       create: folder,
     });
+  }
+
+  // 7b. Seed Built-In Campus Illustrations into Cloud Media Library (idempotent)
+  const heroFolder = await prisma.mediaFolder.findUnique({ where: { slug: 'hero-banners' } });
+  const programsFolder = await prisma.mediaFolder.findUnique({ where: { slug: 'programs' } });
+  const uploadsDir = path.resolve(process.cwd(), 'uploads');
+  fs.mkdirSync(uploadsDir, { recursive: true });
+
+  const starterMedia = [
+    {
+      sourceFile: 'hero-space-bg.jpg',
+      originalName: 'beyond-ai-hero-cosmos.jpg',
+      altText: 'Deep space navy horizon with glowing planet and launching rockets',
+      folderId: heroFolder?.id ?? null,
+      programSlug: null,
+      isHeroBg: true,
+    },
+    {
+      sourceFile: 'program-circuits.jpg',
+      originalName: 'program-logic-code-circuits.jpg',
+      altText: 'Glowing geometric circuit traces and LED microcontroller illustration',
+      folderId: programsFolder?.id ?? null,
+      programSlug: 'junior-inventors-computing-circuits',
+      isHeroBg: false,
+    },
+    {
+      sourceFile: 'program-robotics.jpg',
+      originalName: 'program-autonomous-robotics.jpg',
+      altText: 'Minimalist autonomous wheeled rover with ultrasonic radar waves illustration',
+      folderId: programsFolder?.id ?? null,
+      programSlug: 'autonomous-robotics-embedded-systems',
+      isHeroBg: false,
+    },
+    {
+      sourceFile: 'program-ethical-ai.jpg',
+      originalName: 'program-critical-computing-ethical-ai.jpg',
+      altText: 'Luminous geometric prism splitting light into balanced computing nodes illustration',
+      folderId: programsFolder?.id ?? null,
+      programSlug: 'ethical-ai-critical-computing',
+      isHeroBg: false,
+    },
+    {
+      sourceFile: 'program-cybersecurity.jpg',
+      originalName: 'program-cybersecurity-defenders.jpg',
+      altText: 'Faceted cobalt and emerald crystal shield encircled by glowing orbital rings',
+      folderId: programsFolder?.id ?? null,
+      programSlug: 'cybersecurity-digital-defenders',
+      isHeroBg: false,
+    },
+  ];
+
+  for (const item of starterMedia) {
+    const srcPath = path.resolve(process.cwd(), 'public', 'images', item.sourceFile);
+    if (!fs.existsSync(srcPath)) continue;
+
+    let asset = await prisma.mediaAsset.findFirst({
+      where: { originalName: item.originalName },
+    });
+
+    if (!asset) {
+      const storageKey = `${crypto.randomUUID()}.jpg`;
+      const destPath = path.join(uploadsDir, storageKey);
+      fs.copyFileSync(srcPath, destPath);
+      const stat = fs.statSync(destPath);
+
+      asset = await prisma.mediaAsset.create({
+        data: {
+          source: MediaSource.UPLOAD,
+          originalName: item.originalName,
+          storageKey,
+          externalUrl: null,
+          mimeType: 'image/jpeg',
+          sizeBytes: stat.size,
+          altText: item.altText,
+          folderId: item.folderId,
+          uploadedById: admin.id,
+        },
+      });
+    }
+
+    const mediaUrl = `/api/v1/media/${asset.id}`;
+    if (item.programSlug) {
+      await prisma.program.updateMany({
+        where: {
+          slug: item.programSlug,
+          OR: [{ imageUrl: null }, { imageUrl: { startsWith: '/images/' } }],
+        },
+        data: { imageUrl: mediaUrl, imageAlt: item.altText },
+      });
+    } else if (item.isHeroBg) {
+      const currentSettings = await prisma.siteSettings.findUnique({
+        where: { id: 'default' },
+        select: { heroConfig: true },
+      });
+      if (
+        currentSettings?.heroConfig &&
+        typeof currentSettings.heroConfig === 'object' &&
+        !Array.isArray(currentSettings.heroConfig)
+      ) {
+        const hc = currentSettings.heroConfig as Record<string, unknown>;
+        if (!hc.bgImageUrl || hc.bgImageUrl === '/images/hero-space-bg.jpg') {
+          await prisma.siteSettings.update({
+            where: { id: 'default' },
+            data: { heroConfig: { ...hc, bgImageUrl: mediaUrl } },
+          });
+        }
+      }
+    }
   }
 
   // 8. Seed Initial Audit Log Entry (only if empty)

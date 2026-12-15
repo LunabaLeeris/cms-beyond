@@ -12,7 +12,7 @@ export interface SafeImageProps {
 }
 
 /**
- * Renders validated http(s) or relative images with a clean fallback frame
+ * Renders validated http(s) or relative images with a clean branded fallback frame
  * if the URL is empty, unsafe, or fails to load.
  */
 export function SafeImage({
@@ -35,20 +35,20 @@ export function SafeImage({
         role="img"
         aria-label={alt || placeholderLabel}
         className={cn(
-          'relative flex items-center justify-center overflow-hidden rounded-lg border border-zinc-300 bg-zinc-200',
+          'relative flex items-center justify-center overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F4F6FA]',
           className,
         )}
       >
-        <svg
+        <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full text-zinc-300"
-          preserveAspectRatio="none"
-          viewBox="0 0 100 100"
-        >
-          <line x1="0" y1="0" x2="100" y2="100" stroke="currentColor" strokeWidth="0.8" />
-          <line x1="100" y1="0" x2="0" y2="100" stroke="currentColor" strokeWidth="0.8" />
-        </svg>
-        <span className="relative z-10 rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-500">
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 1px 1px, #CBD5E1 1px, transparent 0)',
+            backgroundSize: '20px 20px',
+          }}
+        />
+        <span className="relative z-10 rounded-full border border-[#E2E8F0] bg-white/95 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#4B5563]">
           {placeholderLabel}
         </span>
       </div>
@@ -58,7 +58,7 @@ export function SafeImage({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-lg border border-zinc-300 bg-zinc-100',
+        'relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F4F6FA]',
         className,
       )}
     >

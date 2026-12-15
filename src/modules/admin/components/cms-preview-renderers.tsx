@@ -7,7 +7,10 @@ import { SafeImage } from '@/components/shared/safe-image';
 import { SafeMarkdown } from '@/components/shared/safe-markdown';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import type { ProgramMetadata } from '@/modules/programs/metadata';
 import { HeroSection } from '@/modules/public/components/hero-section';
+import { ProgramCard } from '@/modules/public/components/program-card';
+import { ProgramDetailContentBody } from '@/modules/public/components/program-detail-view';
 import type { PublicLandingDataDTO } from '@/modules/public/dal';
 import type { AdminLandingSectionDTO } from '@/modules/sections/dal';
 import type { HeroConfig } from '@/modules/settings/hero-config';
@@ -27,6 +30,7 @@ export interface ProgramPreviewData {
   imageUrl: string;
   imageAlt: string;
   status: 'DRAFT' | 'PUBLISHED';
+  metadata?: ProgramMetadata | null;
 }
 
 export function ProgramPreviewCanvas({
@@ -46,121 +50,53 @@ export function ProgramPreviewCanvas({
 
   if (mode === 'card') {
     return (
-      <div className={cn('bg-zinc-50', isMobile ? 'p-4' : 'p-8')}>
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+      <div className={cn('bg-[#F4F6FA]', isMobile ? 'p-4' : 'p-8')}>
+        <p className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#4B5563]">
           Landing Page Card Preview ({viewport})
         </p>
-        <div className={cn('mx-auto', isDesktop ? 'max-w-[560px]' : 'w-full')}>
-          <article className="flex flex-col gap-3.5 rounded-xl border border-zinc-300 bg-white p-5">
-            <SafeImage
-              src={program.imageUrl || null}
-              alt={program.imageAlt || displayTitle}
-              placeholderLabel="Program Photo"
-              className={cn('w-full', isMobile ? 'h-[170px]' : 'h-[200px]')}
-            />
-
-            <div className="flex items-center justify-between gap-2">
-              <Badge variant="secondary">{program.ageGroup}</Badge>
-              {program.duration.trim() ? (
-                <span className="text-xs font-medium text-zinc-500">{program.duration}</span>
-              ) : null}
-            </div>
-
-            <h3 className="text-xl font-bold leading-7 text-zinc-900">{displayTitle}</h3>
-            <p className="text-sm leading-5 text-zinc-600">{displaySummary}</p>
-
-            <div className="flex items-center justify-between border-t border-zinc-200 pt-3">
-              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-zinc-900">
-                View Program
-                <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-              <Badge variant="outline" className="text-[10px]">
-                {program.status}
-              </Badge>
-            </div>
-          </article>
+        <div className={cn('mx-auto', isDesktop ? 'max-w-[580px]' : 'w-full')}>
+          <ProgramCard
+            program={{
+              slug: program.slug || 'program-slug',
+              title: displayTitle,
+              ageGroup: program.ageGroup,
+              summary: displaySummary,
+              duration: program.duration.trim() || null,
+              format: program.format.trim() || null,
+              imageUrl: program.imageUrl || null,
+              imageAlt: program.imageAlt || displayTitle,
+              status: program.status,
+              metadata: program.metadata,
+            }}
+            isPreview
+            isMobilePreview={isMobile}
+          />
         </div>
       </div>
     );
   }
 
   return (
-    <div className={cn('bg-white', isMobile ? 'px-4 py-6' : 'px-10 py-10')}>
-      <div className="mb-4 flex items-center justify-between gap-2 text-xs text-zinc-500">
-        <span className="inline-flex items-center gap-1 font-medium">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Beyond AI University
-        </span>
-        <span className="font-mono">/programs/{program.slug || 'program-slug'}</span>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="secondary">{program.ageGroup}</Badge>
-        {program.duration.trim() ? (
-          <Badge variant="outline">{program.duration}</Badge>
-        ) : null}
-        <Badge variant="outline">{program.status}</Badge>
-      </div>
-
-      <h1
-        className={cn(
-          'mt-3 font-bold tracking-tight text-zinc-900',
-          isMobile ? 'text-2xl leading-8' : 'text-3xl leading-10',
-        )}
-      >
-        {displayTitle}
-      </h1>
-      <p className="mt-2.5 max-w-3xl text-sm leading-6 text-zinc-600">{displaySummary}</p>
-
-      <SafeImage
-        src={program.imageUrl || null}
-        alt={program.imageAlt || displayTitle}
-        placeholderLabel="Program Feature Photo"
-        className={cn('mt-6 w-full', isMobile ? 'h-[190px]' : 'h-[300px]')}
+    <div className="bg-white">
+      <ProgramDetailContentBody
+        program={{
+          slug: program.slug || 'program-slug',
+          title: displayTitle,
+          ageGroup: program.ageGroup,
+          summary: displaySummary,
+          bodyMarkdown: program.bodyMarkdown,
+          duration: program.duration.trim() || null,
+          format: program.format.trim() || null,
+          imageUrl: program.imageUrl || null,
+          imageAlt: program.imageAlt || displayTitle,
+          status: program.status,
+          metadata: program.metadata,
+        }}
+        contactEmail="admissions@beyondai.edu"
+        admissionsCtaUrl="/#admissions"
+        relatedPrograms={[]}
+        previewViewport={viewport}
       />
-
-      <div
-        className={cn(
-          'mt-8 grid gap-8',
-          isDesktop ? 'grid-cols-[1fr_300px]' : 'grid-cols-1',
-        )}
-      >
-        <div className="min-w-0">
-          {program.bodyMarkdown.trim() ? (
-            <SafeMarkdown content={program.bodyMarkdown} />
-          ) : (
-            <p className="rounded-lg border border-dashed border-zinc-300 p-6 text-sm text-zinc-500">
-              Add Safe Markdown body content to preview the full curriculum overview here.
-            </p>
-          )}
-        </div>
-
-        <aside className="rounded-xl border border-zinc-300 bg-zinc-100 p-5">
-          <h2 className="text-sm font-bold text-zinc-900">Program Details</h2>
-          <dl className="mt-3 space-y-2.5 text-xs">
-            <div className="flex justify-between gap-2 border-b border-zinc-300 pb-2">
-              <dt className="text-zinc-500">Age Group</dt>
-              <dd className="font-semibold text-zinc-900">{program.ageGroup}</dd>
-            </div>
-            <div className="flex justify-between gap-2 border-b border-zinc-300 pb-2">
-              <dt className="text-zinc-500">Duration</dt>
-              <dd className="font-semibold text-zinc-900">
-                {program.duration.trim() || 'Flexible Cohort'}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2 border-b border-zinc-300 pb-2">
-              <dt className="text-zinc-500">Format</dt>
-              <dd className="font-semibold text-zinc-900">
-                {program.format.trim() || 'On-Campus Studio'}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-zinc-500">Status</dt>
-              <dd className="font-semibold text-zinc-900">{program.status}</dd>
-            </div>
-          </dl>
-        </aside>
-      </div>
     </div>
   );
 }
@@ -702,12 +638,18 @@ export function LandingSectionsPreviewCanvas({
               return (
                 <section
                   key={section.key}
-                  className={cn('bg-white', isMobile ? 'px-4 py-8' : 'px-10 py-12')}
+                  className={cn(
+                    'border-b border-[#E2E8F0] bg-[#F4F6FA]',
+                    isMobile ? 'px-4 py-8' : 'px-10 py-12',
+                  )}
                 >
-                  <h2 className="text-2xl font-bold text-zinc-900">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#14532D]">
+                    Academic Pathways
+                  </span>
+                  <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#040A38]">
                     {section.heading?.trim() || 'Programs Built for Curious Young Minds'}
                   </h2>
-                  <p className="mt-1.5 text-sm text-zinc-600">
+                  <p className="mt-1.5 text-sm text-[#4B5563]">
                     {section.subtitle?.trim() ||
                       'Age-grouped tracks combining computing foundations, hands-on engineering, and responsible technology.'}
                   </p>
@@ -715,25 +657,12 @@ export function LandingSectionsPreviewCanvas({
                     className={cn('mt-6 grid gap-5', isMobile ? 'grid-cols-1' : 'grid-cols-2')}
                   >
                     {programs.slice(0, 4).map((prog) => (
-                      <article
+                      <ProgramCard
                         key={prog.id}
-                        className="flex flex-col gap-2.5 rounded-xl border border-zinc-300 bg-white p-4"
-                      >
-                        <SafeImage
-                          src={prog.imageUrl}
-                          alt={prog.imageAlt ?? prog.title}
-                          placeholderLabel="Program Photo"
-                          className="h-[140px] w-full"
-                        />
-                        <div className="flex items-center justify-between gap-2">
-                          <Badge variant="secondary">{prog.ageGroup}</Badge>
-                          {prog.duration ? (
-                            <span className="text-[11px] text-zinc-500">{prog.duration}</span>
-                          ) : null}
-                        </div>
-                        <h3 className="text-base font-bold text-zinc-900">{prog.title}</h3>
-                        <p className="line-clamp-2 text-xs text-zinc-600">{prog.summary}</p>
-                      </article>
+                        program={prog}
+                        isPreview
+                        isMobilePreview={isMobile}
+                      />
                     ))}
                   </div>
                 </section>

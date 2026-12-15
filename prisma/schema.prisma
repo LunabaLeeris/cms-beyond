@@ -192,6 +192,7 @@ model Program {
   format       String?
   imageUrl     String?
   imageAlt     String?
+  metadata     Json?
   status       ContentStatus @default(DRAFT)
   isFeatured   Boolean       @default(false)
   sortOrder    Int           @default(0)

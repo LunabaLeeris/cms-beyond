@@ -51,7 +51,7 @@ export function MarkdownEditor({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={id} className="text-xs font-semibold text-zinc-900">
+        <Label htmlFor={id} className="text-xs font-semibold text-[#040A38]">
           {label}
         </Label>
         <div role="tablist" aria-label="Markdown editor mode" className="flex items-center gap-1">
@@ -63,8 +63,8 @@ export function MarkdownEditor({
             className={cn(
               'rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors',
               mode === 'write'
-                ? 'border-zinc-900 bg-zinc-900 text-white'
-                : 'border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100',
+                ? 'border-[#040A38] bg-[#040A38] text-white'
+                : 'border-[#CBD5E1] bg-white text-[#4B5563] hover:bg-[#F4F6FA] hover:text-[#040A38]',
             )}
           >
             Write
@@ -77,8 +77,8 @@ export function MarkdownEditor({
             className={cn(
               'rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors',
               mode === 'preview'
-                ? 'border-zinc-900 bg-zinc-900 text-white'
-                : 'border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100',
+                ? 'border-[#040A38] bg-[#040A38] text-white'
+                : 'border-[#CBD5E1] bg-white text-[#4B5563] hover:bg-[#F4F6FA] hover:text-[#040A38]',
             )}
           >
             Preview
@@ -86,15 +86,15 @@ export function MarkdownEditor({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-zinc-300 bg-white">
+      <div className="overflow-hidden rounded-xl border border-[#CBD5E1] bg-white focus-within:border-[#040A38] focus-within:ring-2 focus-within:ring-[#040A38]/15">
         {mode === 'write' ? (
           <>
-            <div className="flex flex-wrap items-center gap-1.5 border-b border-zinc-300 bg-zinc-100 px-2.5 py-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E2E8F0] bg-[#F4F6FA] px-2.5 py-1.5">
               <button
                 type="button"
                 disabled={disabled}
                 onClick={() => applyFormat('\n## ', '\n', 'Section Heading')}
-                className="rounded border border-zinc-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-50 disabled:opacity-50"
+                className="rounded-md border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#040A38] hover:bg-slate-50 disabled:opacity-50"
               >
                 H2
               </button>
@@ -102,7 +102,7 @@ export function MarkdownEditor({
                 type="button"
                 disabled={disabled}
                 onClick={() => applyFormat('**', '**', 'bold text')}
-                className="rounded border border-zinc-300 bg-white px-2 py-0.5 text-[11px] font-bold text-zinc-900 hover:bg-zinc-50 disabled:opacity-50"
+                className="rounded-md border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] font-bold text-[#040A38] hover:bg-slate-50 disabled:opacity-50"
               >
                 B
               </button>
@@ -110,7 +110,7 @@ export function MarkdownEditor({
                 type="button"
                 disabled={disabled}
                 onClick={() => applyFormat('*', '*', 'italic text')}
-                className="rounded border border-zinc-300 bg-white px-2 py-0.5 text-[11px] italic text-zinc-900 hover:bg-zinc-50 disabled:opacity-50"
+                className="rounded-md border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] italic text-[#040A38] hover:bg-slate-50 disabled:opacity-50"
               >
                 I
               </button>
@@ -118,7 +118,7 @@ export function MarkdownEditor({
                 type="button"
                 disabled={disabled}
                 onClick={() => applyFormat('\n- ', '', 'List item')}
-                className="rounded border border-zinc-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-50 disabled:opacity-50"
+                className="rounded-md border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#040A38] hover:bg-slate-50 disabled:opacity-50"
               >
                 List
               </button>
@@ -126,11 +126,11 @@ export function MarkdownEditor({
                 type="button"
                 disabled={disabled}
                 onClick={() => applyFormat('[', '](https://beyondai.edu)', 'Link text')}
-                className="rounded border border-zinc-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-50 disabled:opacity-50"
+                className="rounded-md border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#040A38] hover:bg-slate-50 disabled:opacity-50"
               >
                 Link
               </button>
-              <span className="ml-auto text-[10px] text-zinc-500">Raw HTML escaped</span>
+              <span className="ml-auto font-mono text-[10px] text-[#4B5563]">Raw HTML escaped</span>
             </div>
 
             <Textarea
@@ -149,13 +149,13 @@ export function MarkdownEditor({
             {value.trim() ? (
               <SafeMarkdown content={value} />
             ) : (
-              <p className="text-xs text-zinc-500">Nothing to preview yet.</p>
+              <p className="text-xs text-[#4B5563]">Nothing to preview yet.</p>
             )}
           </div>
         )}
       </div>
 
-      {error ? <p className="text-xs font-medium text-red-700">{error}</p> : null}
+      {error ? <p className="text-xs font-medium text-[#991B1B]">{error}</p> : null}
     </div>
   );
 }

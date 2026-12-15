@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { optionalSafeUrlSchema, slugSchema } from '@/lib/validation/url';
+import { programMetadataSchema } from './metadata';
 
 export const AGE_GROUPS = ['Ages 8-11', 'Ages 11-14', 'Ages 14-18', 'All Ages (8-18)'] as const;
 export const CONTENT_STATUSES = ['DRAFT', 'PUBLISHED'] as const;
@@ -15,6 +16,7 @@ export const programCreateSchema = z
     format: z.string().trim().max(80).nullable().optional(),
     imageUrl: optionalSafeUrlSchema,
     imageAlt: z.string().trim().max(200).nullable().optional(),
+    metadata: programMetadataSchema.optional(),
     status: z.enum(CONTENT_STATUSES).default('DRAFT'),
     isFeatured: z.boolean().default(false),
     sortOrder: z.number().int().min(0).max(1000).default(0),

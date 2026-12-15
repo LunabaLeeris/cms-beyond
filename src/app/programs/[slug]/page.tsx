@@ -1,24 +1,17 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AnalyticsTracker } from '@/modules/analytics/components/analytics-tracker';
-import { DetailPageShell } from '@/modules/public/components/detail-page-shell';
+import { ProgramDetailView } from '@/modules/public/components/program-detail-view';
 import {
   getPublicSiteSettings,
   getPublishedProgramBySlug,
-  getRelatedPublicItems,
+  getRelatedPublishedPrograms,
 } from '@/modules/public/dal';
 
 export const dynamic = 'force-dynamic';
 
 interface ProgramDetailPageProps {
   params: Promise<{ slug: string }>;
-}
-
-function formatMonthYear(iso: string | null): string | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(date);
 }
 
 export async function generateMetadata({ params }: ProgramDetailPageProps): Promise<Metadata> {
@@ -40,17 +33,15 @@ export async function generateMetadata({ params }: ProgramDetailPageProps): Prom
 
 export default async function ProgramDetailPage({ params }: ProgramDetailPageProps) {
   const { slug } = await params;
-  const [program, settings, relatedItems] = await Promise.all([
+  const [program, settings, relatedPrograms] = await Promise.all([
     getPublishedProgramBySlug(slug),
     getPublicSiteSettings(),
-    getRelatedPublicItems(slug),
+    getRelatedPublishedPrograms(slug, 3),
   ]);
 
   if (!program) {
     notFound();
   }
-
-  const updatedLabel = formatMonthYear(program.updatedAt);
 
   return (
     <>
@@ -59,26 +50,10 @@ export default async function ProgramDetailPage({ params }: ProgramDetailPagePro
         contentType="PROGRAM"
         contentSlug={program.slug}
       />
-      <DetailPageShell
+      <ProgramDetailView
+        program={program}
         settings={settings}
-        primaryBadge={program.ageGroup}
-        secondaryBadge={program.duration}
-        metaText={updatedLabel ? `Updated ${updatedLabel}` : null}
-        title={program.title}
-        lead={program.summary}
-        imageUrl={program.imageUrl}
-        imageAlt={program.imageAlt ?? program.title}
-        imagePlaceholderLabel="Program Feature Photo"
-        bodyMarkdown={program.bodyMarkdown}
-        sidebarTitle="Program Details"
-        facts={[
-          { label: 'Age Group', value: program.ageGroup },
-          { label: 'Duration', value: program.duration ?? 'Flexible Cohort' },
-          { label: 'Format', value: program.format ?? 'On-Campus Studio' },
-          { label: 'Prerequisites', value: 'None Required' },
-          { label: 'Admissions Contact', value: settings.contactEmail },
-        ]}
-        relatedItems={relatedItems}
+        relatedPrograms={relatedPrograms}
       />
     </>
   );

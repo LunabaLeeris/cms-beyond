@@ -3,20 +3,22 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#040A38] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        default: 'bg-zinc-900 text-white hover:bg-zinc-800',
-        secondary: 'bg-zinc-100 text-zinc-900 hover:bg-zinc-200',
-        outline: 'border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50',
-        ghost: 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900',
-        destructive: 'bg-zinc-900 text-white border border-zinc-950 hover:bg-zinc-800',
+        default: 'bg-[#040A38] text-white hover:bg-[#0B1554]',
+        signal: 'rounded-full bg-[#2ED45A] font-bold text-[#040A38] hover:bg-[#25BA4D]',
+        secondary: 'bg-[#F4F6FA] text-[#040A38] hover:bg-[#E2E8F0]',
+        outline: 'border border-[#CBD5E1] bg-white text-[#040A38] hover:bg-[#F4F6FA]',
+        ghost: 'text-[#4B5563] hover:bg-[#F4F6FA] hover:text-[#040A38]',
+        destructive:
+          'border border-[#FCA5A5] bg-[#FEE2E2] text-[#991B1B] hover:bg-[#FECACA]',
       },
       size: {
         default: 'h-10 px-4 py-2',
-        sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-11 rounded-md px-6',
+        sm: 'h-8 rounded-lg px-3 text-xs',
+        lg: 'h-11 rounded-lg px-6',
         icon: 'h-9 w-9',
       },
     },

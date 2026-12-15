@@ -4,6 +4,7 @@ import { slugify } from '@/lib/validation/url';
 import type { StaffSessionUser } from '@/server/auth/guard';
 import { prisma } from '@/server/db/prisma';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/http/errors';
+import { parseProgramMetadata, type ProgramMetadata } from './metadata';
 import type { ProgramCreateInput, ProgramUpdateInput } from './schema';
 
 export interface AdminProgramDTO {
@@ -17,6 +18,7 @@ export interface AdminProgramDTO {
   format: string | null;
   imageUrl: string | null;
   imageAlt: string | null;
+  metadata?: ProgramMetadata;
   status: ContentStatus;
   isFeatured: boolean;
   sortOrder: number;
@@ -36,6 +38,7 @@ function mapProgram(row: {
   format: string | null;
   imageUrl: string | null;
   imageAlt: string | null;
+  metadata?: Prisma.JsonValue | null;
   status: ContentStatus;
   isFeatured: boolean;
   sortOrder: number;
@@ -45,6 +48,7 @@ function mapProgram(row: {
 }): AdminProgramDTO {
   return {
     ...row,
+    metadata: parseProgramMetadata(row.metadata),
     publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -102,6 +106,9 @@ export async function createAdminProgram(
           format: input.format || null,
           imageUrl: input.imageUrl ?? null,
           imageAlt: input.imageAlt || null,
+          ...(input.metadata !== undefined
+            ? { metadata: input.metadata as unknown as Prisma.InputJsonValue }
+            : {}),
           status: input.status,
           isFeatured: input.isFeatured,
           sortOrder: input.sortOrder,
@@ -188,6 +195,9 @@ export async function updateAdminProgram(
           ...(input.format !== undefined ? { format: input.format || null } : {}),
           ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl ?? null } : {}),
           ...(input.imageAlt !== undefined ? { imageAlt: input.imageAlt || null } : {}),
+          ...(input.metadata !== undefined
+            ? { metadata: input.metadata as unknown as Prisma.InputJsonValue }
+            : {}),
           ...(input.status !== undefined ? { status: nextStatus, publishedAt: nextPublishedAt } : {}),
           ...(input.isFeatured !== undefined ? { isFeatured: input.isFeatured } : {}),
           ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),

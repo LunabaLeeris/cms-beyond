@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import type { NewsType, PrismaClient, SectionKey } from '@prisma/client';
+import { parseProgramMetadata, type ProgramMetadata } from '@/modules/programs/metadata';
 import { DEFAULT_HERO_CONFIG, parseHeroConfig, type HeroConfig } from '@/modules/settings/hero-config';
 import { CACHE_TAGS, cachedQuery } from '@/server/cache/tags';
 import { prisma } from '@/server/db/prisma';
@@ -59,6 +60,7 @@ export interface PublicProgramDTO {
   format: string | null;
   imageUrl: string | null;
   imageAlt: string | null;
+  metadata?: ProgramMetadata;
   isFeatured: boolean;
   sortOrder: number;
   publishedAt: string | null;
@@ -162,6 +164,7 @@ const PROGRAM_PUBLIC_SELECT = {
   format: true,
   imageUrl: true,
   imageAlt: true,
+  metadata: true,
   isFeatured: true,
   sortOrder: true,
   publishedAt: true,
@@ -249,6 +252,7 @@ async function fetchPublishedPrograms(db: PrismaClient): Promise<PublicProgramDT
   });
   return rows.map((p) => ({
     ...p,
+    metadata: parseProgramMetadata(p.metadata),
     publishedAt: p.publishedAt ? p.publishedAt.toISOString() : null,
     updatedAt: p.updatedAt.toISOString(),
   }));
@@ -334,6 +338,7 @@ async function fetchPublishedProgramBySlug(
 
   return {
     ...row,
+    metadata: parseProgramMetadata(row.metadata),
     publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -458,4 +463,43 @@ export async function getRelatedPublicItems(
     );
   }
   return fetchRelatedPublicItems(excludeSlug, db);
+}
+
+async function fetchRelatedPublishedPrograms(
+  excludeSlug: string,
+  limit: number,
+  db: PrismaClient,
+): Promise<PublicProgramDTO[]> {
+  const rows = await db.program.findMany({
+    where: { status: 'PUBLISHED', slug: { not: excludeSlug } },
+    orderBy: [{ sortOrder: 'asc' }, { publishedAt: 'desc' }],
+    take: limit,
+    select: PROGRAM_PUBLIC_SELECT,
+  });
+
+  return rows.map((p) => ({
+    ...p,
+    metadata: parseProgramMetadata(p.metadata),
+    publishedAt: p.publishedAt ? p.publishedAt.toISOString() : null,
+    updatedAt: p.updatedAt.toISOString(),
+  }));
+}
+
+/**
+ * Fetches up to three published sibling programs (with thumbnails and metadata)
+ * for the Explore More Tracks showcase on program detail pages.
+ */
+export async function getRelatedPublishedPrograms(
+  excludeSlug: string,
+  limit = 3,
+  db: PrismaClient = prisma,
+): Promise<PublicProgramDTO[]> {
+  if (db === prisma) {
+    return cachedQuery(
+      ['public:related-programs', excludeSlug, String(limit)],
+      [CACHE_TAGS.PROGRAMS],
+      () => fetchRelatedPublishedPrograms(excludeSlug, limit, prisma),
+    );
+  }
+  return fetchRelatedPublishedPrograms(excludeSlug, limit, db);
 }

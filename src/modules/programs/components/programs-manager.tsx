@@ -31,6 +31,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { slugify } from '@/lib/validation/url';
 import type { AdminProgramDTO } from '@/modules/programs/dal';
+import {
+  parseProgramMetadata,
+  type ProgramMetadata,
+  type ProgramTestimonial,
+} from '@/modules/programs/metadata';
 import { AGE_GROUPS, type AgeGroupValue } from '@/modules/programs/schema';
 
 export interface ProgramsManagerProps {
@@ -49,6 +54,15 @@ interface ProgramFormState {
   bodyMarkdown: string;
   imageUrl: string;
   imageAlt: string;
+  enrollmentText: string;
+  rating: string;
+  reviewCount: string;
+  mentorRatio: string;
+  kitNote: string;
+  cohortTitle: string;
+  outcomesText: string;
+  testimonials: ProgramTestimonial[];
+  useDarkCard: boolean;
   isFeatured: boolean;
   status: 'DRAFT' | 'PUBLISHED';
 }
@@ -66,6 +80,15 @@ function emptyProgramForm(): ProgramFormState {
     bodyMarkdown: '',
     imageUrl: '',
     imageAlt: '',
+    enrollmentText: '',
+    rating: '',
+    reviewCount: '',
+    mentorRatio: '',
+    kitNote: '',
+    cohortTitle: '',
+    outcomesText: '',
+    testimonials: [],
+    useDarkCard: false,
     isFeatured: false,
     status: 'DRAFT',
   };
@@ -75,6 +98,7 @@ function programToForm(p: AdminProgramDTO): ProgramFormState {
   const validAge = AGE_GROUPS.includes(p.ageGroup as AgeGroupValue)
     ? (p.ageGroup as AgeGroupValue)
     : 'Ages 11-14';
+  const meta = parseProgramMetadata(p.metadata);
   return {
     id: p.id,
     title: p.title,
@@ -87,8 +111,46 @@ function programToForm(p: AdminProgramDTO): ProgramFormState {
     bodyMarkdown: p.bodyMarkdown,
     imageUrl: p.imageUrl ?? '',
     imageAlt: p.imageAlt ?? '',
+    enrollmentText: meta.enrollmentText ?? '',
+    rating: typeof meta.rating === 'number' ? String(meta.rating) : '',
+    reviewCount: typeof meta.reviewCount === 'number' ? String(meta.reviewCount) : '',
+    mentorRatio: meta.mentorRatio ?? '',
+    kitNote: meta.kitNote ?? '',
+    cohortTitle: meta.cohortTitle ?? '',
+    outcomesText: meta.outcomes.join(', '),
+    testimonials: meta.testimonials.map((t) => ({ ...t })),
+    useDarkCard: meta.useDarkCard,
     isFeatured: p.isFeatured,
     status: p.status,
+  };
+}
+
+function formToProgramMetadata(form: ProgramFormState): ProgramMetadata {
+  const parsedRating = form.rating.trim() ? Number(form.rating) : null;
+  const parsedReviews = form.reviewCount.trim() ? Number.parseInt(form.reviewCount, 10) : null;
+  const outcomes = form.outcomesText
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 6);
+  const testimonials = form.testimonials
+    .map((t) => ({
+      quote: t.quote.trim(),
+      author: t.author.trim(),
+      rating: Number.isFinite(t.rating) ? Math.min(5, Math.max(1, t.rating)) : 5,
+    }))
+    .filter((t) => t.quote.length > 0 || t.author.length > 0);
+
+  return {
+    enrollmentText: form.enrollmentText.trim() || null,
+    rating: parsedRating !== null && Number.isFinite(parsedRating) ? parsedRating : null,
+    reviewCount: parsedReviews !== null && Number.isFinite(parsedReviews) ? parsedReviews : null,
+    mentorRatio: form.mentorRatio.trim() || null,
+    kitNote: form.kitNote.trim() || null,
+    cohortTitle: form.cohortTitle.trim() || null,
+    outcomes,
+    testimonials,
+    useDarkCard: form.useDarkCard,
   };
 }
 
@@ -177,6 +239,7 @@ export function ProgramsManager({ initialPrograms }: ProgramsManagerProps) {
       bodyMarkdown: form.bodyMarkdown,
       imageUrl: form.imageUrl.trim(),
       imageAlt: form.imageAlt.trim() || null,
+      metadata: formToProgramMetadata(form),
       isFeatured: form.isFeatured,
       status: targetStatus,
     };
@@ -424,6 +487,7 @@ export function ProgramsManager({ initialPrograms }: ProgramsManagerProps) {
                                     imageUrl: program.imageUrl ?? '',
                                     imageAlt: program.imageAlt ?? '',
                                     status: program.status,
+                                    metadata: program.metadata,
                                   });
                                 }}
                                 className="inline-flex items-center gap-1 rounded border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100"
@@ -498,6 +562,7 @@ export function ProgramsManager({ initialPrograms }: ProgramsManagerProps) {
                       imageUrl: form.imageUrl,
                       imageAlt: form.imageAlt,
                       status: form.status,
+                      metadata: formToProgramMetadata(form),
                     });
                   }}
                 >
@@ -731,16 +796,273 @@ export function ProgramsManager({ initialPrograms }: ProgramsManagerProps) {
                 error={fieldErrors.bodyMarkdown}
               />
 
-              <label className="flex items-center gap-2 text-xs font-medium text-zinc-800">
-                <input
-                  type="checkbox"
-                  checked={form.isFeatured}
-                  onChange={(e) => setForm((prev) => ({ ...prev, isFeatured: e.target.checked }))}
-                  disabled={isSubmitting}
-                  className="h-4 w-4 rounded border-zinc-400"
-                />
-                Featured track on landing page
-              </label>
+              {/* Cohort Details, Outcomes & Family Voices */}
+              <div className="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-3.5">
+                <div>
+                  <span className="text-xs font-bold text-[#040A38]">
+                    Cohort Signals &amp; Outcomes
+                  </span>
+                  <p className="text-[11px] text-[#4B5563]">
+                    Displayed on the landing card and inside the Program Detail cohort panel.
+                  </p>
+                </div>
+
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label htmlFor="prog-enrollment" className="text-[11px] font-semibold">
+                      Enrollment Badge
+                    </Label>
+                    <Input
+                      id="prog-enrollment"
+                      value={form.enrollmentText}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, enrollmentText: e.target.value }))
+                      }
+                      placeholder="48 Enrolled • 4 Spots Left"
+                      className="h-8 bg-white text-xs"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="prog-cohort-title" className="text-[11px] font-semibold">
+                      Cohort Panel Heading
+                    </Label>
+                    <Input
+                      id="prog-cohort-title"
+                      value={form.cohortTitle}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, cohortTitle: e.target.value }))
+                      }
+                      placeholder="Spring 2026 Studio Cohort"
+                      className="h-8 bg-white text-xs"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label htmlFor="prog-rating" className="text-[11px] font-semibold">
+                      Parent Rating (1.0–5.0)
+                    </Label>
+                    <Input
+                      id="prog-rating"
+                      type="number"
+                      step="0.1"
+                      min="1"
+                      max="5"
+                      value={form.rating}
+                      onChange={(e) => setForm((prev) => ({ ...prev, rating: e.target.value }))}
+                      placeholder="4.9"
+                      className="h-8 bg-white text-xs"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="prog-review-count" className="text-[11px] font-semibold">
+                      Review Count
+                    </Label>
+                    <Input
+                      id="prog-review-count"
+                      type="number"
+                      min="0"
+                      max="10000"
+                      value={form.reviewCount}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, reviewCount: e.target.value }))
+                      }
+                      placeholder="44"
+                      className="h-8 bg-white text-xs"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label htmlFor="prog-ratio" className="text-[11px] font-semibold">
+                      Mentor Ratio
+                    </Label>
+                    <Input
+                      id="prog-ratio"
+                      value={form.mentorRatio}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, mentorRatio: e.target.value }))
+                      }
+                      placeholder="12:1 Mentor Ratio"
+                      className="h-8 bg-white text-xs"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="prog-kit" className="text-[11px] font-semibold">
+                      Hardware / Kit Note
+                    </Label>
+                    <Input
+                      id="prog-kit"
+                      value={form.kitNote}
+                      onChange={(e) => setForm((prev) => ({ ...prev, kitNote: e.target.value }))}
+                      placeholder="Starter Kit Included"
+                      className="h-8 bg-white text-xs"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="prog-outcomes" className="text-[11px] font-semibold">
+                    What Kids Build Chips (comma-separated, up to 6)
+                  </Label>
+                  <Input
+                    id="prog-outcomes"
+                    value={form.outcomesText}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, outcomesText: e.target.value }))
+                    }
+                    placeholder="Tactile Circuits, Visual Logic, Family Demo Day"
+                    className="h-8 bg-white text-xs"
+                    disabled={isSubmitting}
+                  />
+                </div>
+
+                {/* Family Voices (shown inside Program Detail page only) */}
+                <div className="space-y-2 border-t border-[#E2E8F0] pt-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[11px] font-bold text-[#040A38]">
+                        Family Voices (Detail Page Only)
+                      </span>
+                      <p className="text-[10px] text-[#4B5563]">
+                        Shown inside /programs/[slug] — kept off landing cards for clean scanning.
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-7 bg-white px-2 text-[11px]"
+                      disabled={isSubmitting || form.testimonials.length >= 6}
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          testimonials: [
+                            ...prev.testimonials,
+                            { quote: '', author: '', rating: 5 },
+                          ],
+                        }))
+                      }
+                    >
+                      <Plus className="h-3 w-3" />
+                      Add Review
+                    </Button>
+                  </div>
+
+                  {form.testimonials.map((t, idx) => (
+                    <div
+                      key={idx}
+                      className="flex flex-col gap-2 rounded-lg border border-[#E2E8F0] bg-white p-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] font-semibold text-[#4B5563]">
+                          Review #{idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={isSubmitting}
+                          onClick={() =>
+                            setForm((prev) => ({
+                              ...prev,
+                              testimonials: prev.testimonials.filter((_, i) => i !== idx),
+                            }))
+                          }
+                          className="text-[11px] font-semibold text-[#991B1B] hover:underline"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                      <Textarea
+                        aria-label={`Review ${idx + 1} quote`}
+                        rows={2}
+                        value={t.quote}
+                        onChange={(e) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            testimonials: prev.testimonials.map((item, i) =>
+                              i === idx ? { ...item, quote: e.target.value } : item,
+                            ),
+                          }))
+                        }
+                        placeholder="Parent or student satisfaction quote..."
+                        className="min-h-[56px] text-xs"
+                        disabled={isSubmitting}
+                      />
+                      <div className="grid grid-cols-[1fr_76px] gap-2">
+                        <Input
+                          aria-label={`Review ${idx + 1} author`}
+                          value={t.author}
+                          onChange={(e) =>
+                            setForm((prev) => ({
+                              ...prev,
+                              testimonials: prev.testimonials.map((item, i) =>
+                                i === idx ? { ...item, author: e.target.value } : item,
+                              ),
+                            }))
+                          }
+                          placeholder="David K. • Parent, Cohort 04"
+                          className="h-8 text-xs"
+                          disabled={isSubmitting}
+                        />
+                        <Input
+                          aria-label={`Review ${idx + 1} rating`}
+                          type="number"
+                          step="0.1"
+                          min="1"
+                          max="5"
+                          value={t.rating}
+                          onChange={(e) =>
+                            setForm((prev) => ({
+                              ...prev,
+                              testimonials: prev.testimonials.map((item, i) =>
+                                i === idx
+                                  ? { ...item, rating: Number(e.target.value) || 5 }
+                                  : item,
+                              ),
+                            }))
+                          }
+                          className="h-8 text-xs"
+                          disabled={isSubmitting}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label className="flex items-center gap-2 text-xs font-medium text-[#040A38]">
+                  <input
+                    type="checkbox"
+                    checked={form.isFeatured}
+                    onChange={(e) => setForm((prev) => ({ ...prev, isFeatured: e.target.checked }))}
+                    disabled={isSubmitting}
+                    className="h-4 w-4 rounded border-[#CBD5E1] accent-[#040A38]"
+                  />
+                  Featured track on landing page
+                </label>
+
+                <label className="flex items-center gap-2 text-xs font-medium text-[#040A38]">
+                  <input
+                    type="checkbox"
+                    checked={form.useDarkCard}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, useDarkCard: e.target.checked }))
+                    }
+                    disabled={isSubmitting}
+                    className="h-4 w-4 rounded border-[#CBD5E1] accent-[#040A38]"
+                  />
+                  Highlight with Space Navy dark card style
+                </label>
+              </div>
 
               <FormErrorSummary
                 message={drawerErrorMessage}
