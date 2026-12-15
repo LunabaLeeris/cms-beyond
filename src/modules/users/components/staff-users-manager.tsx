@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   CheckCircle2,
@@ -41,6 +42,7 @@ export function StaffUsersManager({
   initialSnapshot,
   currentUserId,
 }: StaffUsersManagerProps) {
+  const router = useRouter();
   const [users, setUsers] = React.useState<StaffDTO[]>(initialSnapshot.users);
   const [activeAdminCount, setActiveAdminCount] = React.useState<number>(
     initialSnapshot.activeAdminCount,
@@ -75,6 +77,7 @@ export function StaffUsersManager({
     const data = (await res.json()) as StaffListSnapshot;
     setUsers(data.users);
     setActiveAdminCount(data.activeAdminCount);
+    router.refresh();
   }
 
   function openAddModal() {

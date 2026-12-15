@@ -6,6 +6,7 @@ import { ArrowRight, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export interface CmsTopbarProps {
+  activePathnameOverride?: string | null;
   onOpenMobileMenu?: () => void;
 }
 
@@ -21,8 +22,9 @@ const ROUTE_META: Array<{ match: string; title: string }> = [
   { match: '/admin', title: 'Dashboard' },
 ];
 
-export function CmsTopbar({ onOpenMobileMenu }: CmsTopbarProps) {
-  const pathname = usePathname();
+export function CmsTopbar({ activePathnameOverride = null, onOpenMobileMenu }: CmsTopbarProps) {
+  const currentPathname = usePathname();
+  const pathname = activePathnameOverride ?? currentPathname;
   const activeRoute =
     ROUTE_META.find((r) => pathname === r.match || pathname.startsWith(`${r.match}/`)) ??
     ROUTE_META[ROUTE_META.length - 1]!;

@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CmsShell } from '@/modules/admin/components/cms-shell';
 import { CmsSidebar } from '@/modules/admin/components/cms-sidebar';
 import { CmsTopbar } from '@/modules/admin/components/cms-topbar';
 import { DashboardOverview } from '@/modules/admin/components/dashboard-overview';
@@ -83,6 +84,21 @@ describe('CMS Shell role-aware navigation & topbar', () => {
 
     const link = screen.getByRole('link', { name: /view public site/i });
     expect(link).toHaveAttribute('href', '/');
+  });
+
+  it('immediately switches topbar title and renders loading skeleton when a new sidebar tab is clicked', async () => {
+    const user = userEvent.setup();
+    render(
+      <CmsShell user={adminUser}>
+        <div>Dashboard Body Content</div>
+      </CmsShell>,
+    );
+
+    expect(screen.getByText('Dashboard Body Content')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /programs/i }));
+
+    expect(screen.getByRole('heading', { name: 'Programs' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Loading page')).toBeInTheDocument();
   });
 });
 

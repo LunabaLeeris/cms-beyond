@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import type { Role } from '@prisma/client';
 import { headers } from 'next/headers';
 import { prisma } from '@/server/db/prisma';
@@ -35,12 +36,7 @@ export function assertStaffRole(
   }
 }
 
-/**
- * Resolves and verifies the active staff session directly against PostgreSQL.
- * Returns null if unauthenticated, expired, revoked, or deactivated.
- */
-export async function getCurrentSession(requestHeaders?: Headers): Promise<StaffSession | null> {
-  const resolvedHeaders = requestHeaders ?? (await headers());
+async function resolveSessionFromHeaders(resolvedHeaders: Headers): Promise<StaffSession | null> {
   const result = await auth.api.getSession({
     headers: resolvedHeaders,
   });
@@ -49,26 +45,68 @@ export async function getCurrentSession(requestHeaders?: Headers): Promise<Staff
     return null;
   }
 
-  const dbUser = await prisma.user.findUnique({
-    where: { id: result.user.id },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      isActive: true,
-    },
-  });
+  // Better Auth already joins the live User record with role & isActive from PostgreSQL.
+  // Fall back to a direct lookup only if either custom field is absent.
+  const sessionUser = result.user as {
+    id: string;
+    name: string;
+    email: string;
+    role?: string;
+    isActive?: boolean;
+  };
 
-  if (!dbUser || !dbUser.isActive) {
+  let staffUser: StaffSessionUser | null = null;
+  if (
+    (sessionUser.role === 'ADMIN' || sessionUser.role === 'EDITOR') &&
+    typeof sessionUser.isActive === 'boolean'
+  ) {
+    staffUser = {
+      id: sessionUser.id,
+      name: sessionUser.name,
+      email: sessionUser.email,
+      role: sessionUser.role as Role,
+      isActive: sessionUser.isActive,
+    };
+  } else {
+    const dbUser = await prisma.user.findUnique({
+      where: { id: result.user.id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        isActive: true,
+      },
+    });
+    staffUser = dbUser;
+  }
+
+  if (!staffUser || !staffUser.isActive) {
     return null;
   }
 
   return {
     sessionId: result.session.id,
     expiresAt: new Date(result.session.expiresAt),
-    user: dbUser,
+    user: staffUser,
   };
+}
+
+// Deduplicates repeated getCurrentSession() calls across layout.tsx and page.tsx within a single request.
+const getCachedRequestSession = cache(async (): Promise<StaffSession | null> => {
+  const resolvedHeaders = await headers();
+  return resolveSessionFromHeaders(resolvedHeaders);
+});
+
+/**
+ * Resolves and verifies the active staff session directly against PostgreSQL.
+ * Returns null if unauthenticated, expired, revoked, or deactivated.
+ */
+export async function getCurrentSession(requestHeaders?: Headers): Promise<StaffSession | null> {
+  if (!requestHeaders) {
+    return getCachedRequestSession();
+  }
+  return resolveSessionFromHeaders(requestHeaders);
 }
 
 /**

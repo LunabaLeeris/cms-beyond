@@ -1,5 +1,7 @@
 import 'server-only';
+import { cache } from 'react';
 import type { NewsType, PrismaClient, SectionKey } from '@prisma/client';
+import { CACHE_TAGS, cachedQuery } from '@/server/cache/tags';
 import { prisma } from '@/server/db/prisma';
 
 export interface PublicSiteSettingsDTO {
@@ -178,15 +180,120 @@ const NEWS_PUBLIC_SELECT = {
   updatedAt: true,
 } as const;
 
-export async function getPublicSiteSettings(
-  db: PrismaClient = prisma,
-): Promise<PublicSiteSettingsDTO> {
+async function fetchPublicSiteSettings(db: PrismaClient): Promise<PublicSiteSettingsDTO> {
   const row = await db.siteSettings.findUnique({
     where: { id: 'default' },
     select: SITE_SETTINGS_SELECT,
   });
   return row ?? DEFAULT_PUBLIC_SETTINGS;
 }
+
+const getCachedPublicSiteSettings = cache(() =>
+  cachedQuery(['public:site-settings'], [CACHE_TAGS.SETTINGS], () =>
+    fetchPublicSiteSettings(prisma),
+  ),
+);
+
+export async function getPublicSiteSettings(
+  db: PrismaClient = prisma,
+): Promise<PublicSiteSettingsDTO> {
+  if (db === prisma) {
+    return getCachedPublicSiteSettings();
+  }
+  return fetchPublicSiteSettings(db);
+}
+
+async function fetchVisibleSections(db: PrismaClient): Promise<PublicLandingSectionDTO[]> {
+  return db.landingSection.findMany({
+    where: { isVisible: true },
+    orderBy: { sortOrder: 'asc' },
+    select: {
+      key: true,
+      label: true,
+      heading: true,
+      subtitle: true,
+      sortOrder: true,
+    },
+  });
+}
+
+async function fetchVisibleStats(db: PrismaClient): Promise<PublicCampusStatDTO[]> {
+  return db.campusStat.findMany({
+    where: { isVisible: true },
+    orderBy: { sortOrder: 'asc' },
+    select: {
+      id: true,
+      value: true,
+      label: true,
+      description: true,
+      sortOrder: true,
+    },
+  });
+}
+
+async function fetchPublishedPrograms(db: PrismaClient): Promise<PublicProgramDTO[]> {
+  const rows = await db.program.findMany({
+    where: { status: 'PUBLISHED' },
+    orderBy: [{ sortOrder: 'asc' }, { publishedAt: 'desc' }],
+    select: PROGRAM_PUBLIC_SELECT,
+  });
+  return rows.map((p) => ({
+    ...p,
+    publishedAt: p.publishedAt ? p.publishedAt.toISOString() : null,
+    updatedAt: p.updatedAt.toISOString(),
+  }));
+}
+
+async function fetchPublishedNews(db: PrismaClient): Promise<PublicNewsDTO[]> {
+  const rows = await db.newsItem.findMany({
+    where: { status: 'PUBLISHED' },
+    orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+    select: NEWS_PUBLIC_SELECT,
+  });
+  return rows.map((n) => ({
+    ...n,
+    eventDate: n.eventDate ? n.eventDate.toISOString() : null,
+    publishedAt: n.publishedAt ? n.publishedAt.toISOString() : null,
+    updatedAt: n.updatedAt.toISOString(),
+  }));
+}
+
+const getCachedVisibleSections = cache(() =>
+  cachedQuery(['public:sections'], [CACHE_TAGS.SECTIONS], () => fetchVisibleSections(prisma)),
+);
+const getCachedVisibleStats = cache(() =>
+  cachedQuery(['public:stats'], [CACHE_TAGS.STATS], () => fetchVisibleStats(prisma)),
+);
+const getCachedPublishedPrograms = cache(() =>
+  cachedQuery(['public:programs'], [CACHE_TAGS.PROGRAMS], () => fetchPublishedPrograms(prisma)),
+);
+const getCachedPublishedNews = cache(() =>
+  cachedQuery(['public:news'], [CACHE_TAGS.NEWS], () => fetchPublishedNews(prisma)),
+);
+
+async function fetchPublishedLandingData(db: PrismaClient): Promise<PublicLandingDataDTO> {
+  if (db === prisma) {
+    const [settings, sections, stats, programs, news] = await Promise.all([
+      getCachedPublicSiteSettings(),
+      getCachedVisibleSections(),
+      getCachedVisibleStats(),
+      getCachedPublishedPrograms(),
+      getCachedPublishedNews(),
+    ]);
+    return { settings, sections, stats, programs, news };
+  }
+
+  const [settings, sections, stats, programs, news] = await Promise.all([
+    fetchPublicSiteSettings(db),
+    fetchVisibleSections(db),
+    fetchVisibleStats(db),
+    fetchPublishedPrograms(db),
+    fetchPublishedNews(db),
+  ]);
+  return { settings, sections, stats, programs, news };
+}
+
+const getCachedPublishedLandingData = cache(() => fetchPublishedLandingData(prisma));
 
 /**
  * Fetches strictly published and visible public landing data using explicit DTO projections.
@@ -195,69 +302,15 @@ export async function getPublicSiteSettings(
 export async function getPublishedLandingData(
   db: PrismaClient = prisma,
 ): Promise<PublicLandingDataDTO> {
-  const [settingsRow, sections, stats, programRows, newsRows] = await Promise.all([
-    db.siteSettings.findUnique({
-      where: { id: 'default' },
-      select: SITE_SETTINGS_SELECT,
-    }),
-    db.landingSection.findMany({
-      where: { isVisible: true },
-      orderBy: { sortOrder: 'asc' },
-      select: {
-        key: true,
-        label: true,
-        heading: true,
-        subtitle: true,
-        sortOrder: true,
-      },
-    }),
-    db.campusStat.findMany({
-      where: { isVisible: true },
-      orderBy: { sortOrder: 'asc' },
-      select: {
-        id: true,
-        value: true,
-        label: true,
-        description: true,
-        sortOrder: true,
-      },
-    }),
-    db.program.findMany({
-      where: { status: 'PUBLISHED' },
-      orderBy: [{ sortOrder: 'asc' }, { publishedAt: 'desc' }],
-      select: PROGRAM_PUBLIC_SELECT,
-    }),
-    db.newsItem.findMany({
-      where: { status: 'PUBLISHED' },
-      orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-      select: NEWS_PUBLIC_SELECT,
-    }),
-  ]);
-
-  return {
-    settings: settingsRow ?? DEFAULT_PUBLIC_SETTINGS,
-    sections,
-    stats,
-    programs: programRows.map((p) => ({
-      ...p,
-      publishedAt: p.publishedAt ? p.publishedAt.toISOString() : null,
-      updatedAt: p.updatedAt.toISOString(),
-    })),
-    news: newsRows.map((n) => ({
-      ...n,
-      eventDate: n.eventDate ? n.eventDate.toISOString() : null,
-      publishedAt: n.publishedAt ? n.publishedAt.toISOString() : null,
-      updatedAt: n.updatedAt.toISOString(),
-    })),
-  };
+  if (db === prisma) {
+    return getCachedPublishedLandingData();
+  }
+  return fetchPublishedLandingData(db);
 }
 
-/**
- * Returns a single PUBLISHED program by slug, or null for missing/DRAFT records.
- */
-export async function getPublishedProgramBySlug(
+async function fetchPublishedProgramBySlug(
   slug: string,
-  db: PrismaClient = prisma,
+  db: PrismaClient,
 ): Promise<PublicProgramDTO | null> {
   const row = await db.program.findFirst({
     where: {
@@ -276,12 +329,28 @@ export async function getPublishedProgramBySlug(
   };
 }
 
+const getCachedPublishedProgramBySlug = cache((slug: string) =>
+  cachedQuery(['public:program', slug], [CACHE_TAGS.PROGRAMS], () =>
+    fetchPublishedProgramBySlug(slug, prisma),
+  ),
+);
+
 /**
- * Returns a single PUBLISHED news/event item by slug, or null for missing/DRAFT records.
+ * Returns a single PUBLISHED program by slug, or null for missing/DRAFT records.
  */
-export async function getPublishedNewsBySlug(
+export async function getPublishedProgramBySlug(
   slug: string,
   db: PrismaClient = prisma,
+): Promise<PublicProgramDTO | null> {
+  if (db === prisma) {
+    return getCachedPublishedProgramBySlug(slug);
+  }
+  return fetchPublishedProgramBySlug(slug, db);
+}
+
+async function fetchPublishedNewsBySlug(
+  slug: string,
+  db: PrismaClient,
 ): Promise<PublicNewsDTO | null> {
   const row = await db.newsItem.findFirst({
     where: {
@@ -301,12 +370,28 @@ export async function getPublishedNewsBySlug(
   };
 }
 
+const getCachedPublishedNewsBySlug = cache((slug: string) =>
+  cachedQuery(['public:news-item', slug], [CACHE_TAGS.NEWS], () =>
+    fetchPublishedNewsBySlug(slug, prisma),
+  ),
+);
+
 /**
- * Fetches up to two published related items for detail view cross-navigation.
+ * Returns a single PUBLISHED news/event item by slug, or null for missing/DRAFT records.
  */
-export async function getRelatedPublicItems(
-  excludeSlug: string,
+export async function getPublishedNewsBySlug(
+  slug: string,
   db: PrismaClient = prisma,
+): Promise<PublicNewsDTO | null> {
+  if (db === prisma) {
+    return getCachedPublishedNewsBySlug(slug);
+  }
+  return fetchPublishedNewsBySlug(slug, db);
+}
+
+async function fetchRelatedPublicItems(
+  excludeSlug: string,
+  db: PrismaClient,
 ): Promise<RelatedPublicItemDTO[]> {
   const [programs, news] = await Promise.all([
     db.program.findMany({
@@ -346,4 +431,21 @@ export async function getRelatedPublicItems(
     });
   }
   return items.slice(0, 2);
+}
+
+/**
+ * Fetches up to two published related items for detail view cross-navigation.
+ */
+export async function getRelatedPublicItems(
+  excludeSlug: string,
+  db: PrismaClient = prisma,
+): Promise<RelatedPublicItemDTO[]> {
+  if (db === prisma) {
+    return cachedQuery(
+      ['public:related', excludeSlug],
+      [CACHE_TAGS.PROGRAMS, CACHE_TAGS.NEWS],
+      () => fetchRelatedPublicItems(excludeSlug, prisma),
+    );
+  }
+  return fetchRelatedPublicItems(excludeSlug, db);
 }

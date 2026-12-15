@@ -40,16 +40,16 @@ export async function generateMetadata({ params }: ProgramDetailPageProps): Prom
 
 export default async function ProgramDetailPage({ params }: ProgramDetailPageProps) {
   const { slug } = await params;
-  const [program, settings] = await Promise.all([
+  const [program, settings, relatedItems] = await Promise.all([
     getPublishedProgramBySlug(slug),
     getPublicSiteSettings(),
+    getRelatedPublicItems(slug),
   ]);
 
   if (!program) {
     notFound();
   }
 
-  const relatedItems = await getRelatedPublicItems(program.slug);
   const updatedLabel = formatMonthYear(program.updatedAt);
 
   return (

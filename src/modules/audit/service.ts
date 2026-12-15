@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Prisma, Role } from '@prisma/client';
+import { CACHE_TAGS, invalidateTags } from '@/server/cache/tags';
 import { prisma } from '@/server/db/prisma';
 
 export interface AuditLogInput {
@@ -31,6 +32,7 @@ export async function writeAuditLog(input: AuditLogInput): Promise<void> {
         metadata: input.metadata,
       },
     });
+    invalidateTags(CACHE_TAGS.AUDIT);
   } catch (error) {
     if (process.env.NODE_ENV !== 'test') {
       console.error('Failed to write audit log entry:', error);

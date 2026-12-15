@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   Check,
@@ -56,6 +57,7 @@ function formatUsageLabel(count: number): string {
 }
 
 export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
+  const router = useRouter();
   const [folders, setFolders] = React.useState<MediaFolderDTO[]>(initialSnapshot.folders);
   const [assets, setAssets] = React.useState<MediaAssetDTO[]>(initialSnapshot.assets);
   const [totalAssetCount, setTotalAssetCount] = React.useState(initialSnapshot.totalAssetCount);
@@ -160,6 +162,7 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
     } else if (selectedAssetId && !data.assets.some((a) => a.id === selectedAssetId)) {
       setSelectedAssetId(data.assets[0]?.id ?? null);
     }
+    router.refresh();
   }
 
   function openUploadPanel(file?: File | null) {

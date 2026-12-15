@@ -1,5 +1,6 @@
 import 'server-only';
 import { revalidatePath } from 'next/cache';
+import { CACHE_TAGS, cachedQuery, invalidateTags } from '@/server/cache/tags';
 import type { StaffSessionUser } from '@/server/auth/guard';
 import {
   createAdminNews,
@@ -12,6 +13,7 @@ import {
 import type { NewsCreateInput, NewsUpdateInput } from './schema';
 
 function revalidateNewsCaches(slug?: string) {
+  invalidateTags(CACHE_TAGS.NEWS, CACHE_TAGS.MEDIA, CACHE_TAGS.AUDIT);
   try {
     revalidatePath('/');
     revalidatePath('/admin');
@@ -25,7 +27,7 @@ function revalidateNewsCaches(slug?: string) {
 }
 
 export async function getNewsForAdmin(): Promise<AdminNewsDTO[]> {
-  return listAdminNews();
+  return cachedQuery(['admin:news'], [CACHE_TAGS.NEWS], () => listAdminNews());
 }
 
 export async function getNewsItemForAdmin(id: string): Promise<AdminNewsDTO> {

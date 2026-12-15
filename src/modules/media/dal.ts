@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { MediaSource, Role } from '@prisma/client';
+import { CACHE_TAGS, cachedQuery } from '@/server/cache/tags';
 import { prisma } from '@/server/db/prisma';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
@@ -166,6 +167,14 @@ export async function listMediaLibrary(options?: {
     totalBytes: aggregate._sum.sizeBytes ?? 0,
     quotaBytes: MEDIA_STORAGE_QUOTA_BYTES,
   };
+}
+
+export function getCachedMediaLibrary(): Promise<MediaLibrarySnapshot> {
+  return cachedQuery(
+    ['admin:media-library'],
+    [CACHE_TAGS.MEDIA, CACHE_TAGS.SETTINGS, CACHE_TAGS.PROGRAMS, CACHE_TAGS.NEWS],
+    () => listMediaLibrary(),
+  );
 }
 
 export async function getMediaAssetById(id: string): Promise<MediaAssetDTO | null> {

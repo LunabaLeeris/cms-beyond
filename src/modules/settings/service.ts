@@ -1,6 +1,8 @@
 import 'server-only';
+import { Role } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
-import type { StaffSessionUser } from '@/server/auth/guard';
+import { assertStaffRole, type StaffSessionUser } from '@/server/auth/guard';
+import { CACHE_TAGS, cachedQuery, invalidateTags, type CacheTag } from '@/server/cache/tags';
 import {
   createAdminStat,
   deleteAdminStat,
@@ -19,7 +21,8 @@ import type {
   SiteSettingsUpdateInput,
 } from './schema';
 
-function revalidateSiteCaches() {
+function revalidateSiteCaches(...tags: CacheTag[]) {
+  invalidateTags(...tags, CACHE_TAGS.AUDIT);
   try {
     revalidatePath('/');
     revalidatePath('/admin');
@@ -33,9 +36,11 @@ export async function getSettingsBundleForAdmin(actor: StaffSessionUser): Promis
   settings: AdminSiteSettingsDTO;
   stats: AdminCampusStatDTO[];
 }> {
+  // Always verify ADMIN RBAC before reading cached settings slices
+  assertStaffRole(actor, Role.ADMIN);
   const [settings, stats] = await Promise.all([
-    getAdminSettings(actor),
-    listAdminStats(actor),
+    cachedQuery(['admin:settings'], [CACHE_TAGS.SETTINGS], () => getAdminSettings(actor)),
+    cachedQuery(['admin:stats'], [CACHE_TAGS.STATS], () => listAdminStats(actor)),
   ]);
   return { settings, stats };
 }
@@ -45,12 +50,13 @@ export async function saveSettingsForAdmin(
   actor: StaffSessionUser,
 ): Promise<AdminSiteSettingsDTO> {
   const saved = await updateAdminSettings(input, actor);
-  revalidateSiteCaches();
+  revalidateSiteCaches(CACHE_TAGS.SETTINGS, CACHE_TAGS.MEDIA);
   return saved;
 }
 
 export async function getStatsForAdmin(actor: StaffSessionUser): Promise<AdminCampusStatDTO[]> {
-  return listAdminStats(actor);
+  assertStaffRole(actor, Role.ADMIN);
+  return cachedQuery(['admin:stats'], [CACHE_TAGS.STATS], () => listAdminStats(actor));
 }
 
 export async function addStatForAdmin(
@@ -58,7 +64,7 @@ export async function addStatForAdmin(
   actor: StaffSessionUser,
 ): Promise<AdminCampusStatDTO> {
   const created = await createAdminStat(input, actor);
-  revalidateSiteCaches();
+  revalidateSiteCaches(CACHE_TAGS.STATS);
   return created;
 }
 
@@ -68,13 +74,13 @@ export async function editStatForAdmin(
   actor: StaffSessionUser,
 ): Promise<AdminCampusStatDTO> {
   const updated = await updateAdminStat(id, input, actor);
-  revalidateSiteCaches();
+  revalidateSiteCaches(CACHE_TAGS.STATS);
   return updated;
 }
 
 export async function removeStatForAdmin(id: string, actor: StaffSessionUser): Promise<void> {
   await deleteAdminStat(id, actor);
-  revalidateSiteCaches();
+  revalidateSiteCaches(CACHE_TAGS.STATS);
 }
 
 export async function saveStatsBatchForAdmin(
@@ -82,6 +88,6 @@ export async function saveStatsBatchForAdmin(
   actor: StaffSessionUser,
 ): Promise<AdminCampusStatDTO[]> {
   const saved = await replaceAdminStats(input, actor);
-  revalidateSiteCaches();
+  revalidateSiteCaches(CACHE_TAGS.STATS);
   return saved;
 }

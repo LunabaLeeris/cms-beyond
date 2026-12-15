@@ -10,6 +10,7 @@ import {
   FolderOpen,
   LayoutDashboard,
   Layers,
+  Loader2,
   LogOut,
   Settings,
   ShieldAlert,
@@ -23,7 +24,8 @@ import type { StaffSessionUser } from '@/server/auth/guard';
 
 export interface CmsSidebarProps {
   user: StaffSessionUser;
-  onNavigate?: () => void;
+  pendingHref?: string | null;
+  onNavigate?: (href: string) => void;
   onCloseMobile?: () => void;
 }
 
@@ -49,16 +51,22 @@ function getInitials(name: string): string {
   return `${parts[0]![0] ?? ''}${parts[parts.length - 1]![0] ?? ''}`.toUpperCase();
 }
 
-export function CmsSidebar({ user, onNavigate, onCloseMobile }: CmsSidebarProps) {
+export function CmsSidebar({
+  user,
+  pendingHref = null,
+  onNavigate,
+  onCloseMobile,
+}: CmsSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [signingOut, setSigningOut] = React.useState(false);
 
   const isAdmin = user.role === 'ADMIN';
+  const effectivePath = pendingHref ?? pathname;
 
   function isActiveLink(href: string, exact?: boolean): boolean {
-    if (exact) return pathname === href;
-    return pathname === href || pathname.startsWith(`${href}/`);
+    if (exact) return effectivePath === href;
+    return effectivePath === href || effectivePath.startsWith(`${href}/`);
   }
 
   async function handleSignOut() {
@@ -76,7 +84,11 @@ export function CmsSidebar({ user, onNavigate, onCloseMobile }: CmsSidebarProps)
       <div className="flex flex-col gap-5">
         {/* Brand Row */}
         <div className="flex items-center justify-between pl-1.5">
-          <Link href="/admin" onClick={onNavigate} className="flex items-center gap-2.5">
+          <Link
+            href="/admin"
+            onClick={() => onNavigate?.('/admin')}
+            className="flex items-center gap-2.5"
+          >
             <span
               aria-hidden="true"
               className="flex h-[26px] w-[26px] items-center justify-center rounded bg-zinc-900 text-[11px] font-bold text-white"
@@ -109,20 +121,24 @@ export function CmsSidebar({ user, onNavigate, onCloseMobile }: CmsSidebarProps)
           {CONTENT_NAV.map((item) => {
             const Icon = item.icon;
             const active = isActiveLink(item.href, item.exact);
+            const isPending = pendingHref === item.href && pathname !== item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={onNavigate}
+                onClick={() => onNavigate?.(item.href)}
                 className={cn(
-                  'flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors',
+                  'flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors',
                   active
                     ? 'bg-zinc-900 font-semibold text-white'
                     : 'font-medium text-zinc-900 hover:bg-zinc-200/80',
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex items-center gap-2.5">
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
+                </span>
+                {isPending ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : null}
               </Link>
             );
           })}
@@ -137,20 +153,24 @@ export function CmsSidebar({ user, onNavigate, onCloseMobile }: CmsSidebarProps)
             {ADMIN_ONLY_NAV.map((item) => {
               const Icon = item.icon;
               const active = isActiveLink(item.href);
+              const isPending = pendingHref === item.href && pathname !== item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={onNavigate}
+                  onClick={() => onNavigate?.(item.href)}
                   className={cn(
-                    'flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors',
+                    'flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors',
                     active
                       ? 'bg-zinc-900 font-semibold text-white'
                       : 'font-medium text-zinc-900 hover:bg-zinc-200/80',
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </span>
+                  {isPending ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : null}
                 </Link>
               );
             })}

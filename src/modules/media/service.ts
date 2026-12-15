@@ -2,6 +2,7 @@ import 'server-only';
 
 import type { Role } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
+import { CACHE_TAGS, invalidateTags } from '@/server/cache/tags';
 import { prisma } from '@/server/db/prisma';
 import {
   ConflictError,
@@ -90,6 +91,8 @@ export async function createMediaFolder(
     summary: `Created media folder "${created.name}"`,
   });
 
+  invalidateTags(CACHE_TAGS.MEDIA);
+
   return {
     id: created.id,
     name: created.name,
@@ -154,6 +157,8 @@ export async function renameMediaFolder(
     summary: `Renamed media folder "${existing.name}" to "${updated.name}"`,
   });
 
+  invalidateTags(CACHE_TAGS.MEDIA);
+
   return {
     id: updated.id,
     name: updated.name,
@@ -184,6 +189,8 @@ export async function deleteMediaFolder(id: string, actor: MediaActor): Promise<
     entityId: existing.id,
     summary: `Deleted media folder "${existing.name}" (assets preserved in All Media)`,
   });
+
+  invalidateTags(CACHE_TAGS.MEDIA);
 }
 
 export async function uploadMediaAsset(
@@ -256,6 +263,8 @@ export async function uploadMediaAsset(
       },
     });
 
+    invalidateTags(CACHE_TAGS.MEDIA);
+
     const dto = await getMediaAssetById(created.id);
     if (!dto) {
       throw new NotFoundError('Uploaded asset could not be loaded.');
@@ -314,6 +323,8 @@ export async function createExternalMediaAsset(
     },
   });
 
+  invalidateTags(CACHE_TAGS.MEDIA);
+
   const dto = await getMediaAssetById(created.id);
   if (!dto) {
     throw new NotFoundError('External media asset could not be loaded.');
@@ -364,6 +375,8 @@ export async function updateMediaAsset(
     summary: `Updated media asset "${existing.originalName}"`,
   });
 
+  invalidateTags(CACHE_TAGS.MEDIA);
+
   const dto = await getMediaAssetById(id);
   if (!dto) {
     throw new NotFoundError('Media asset not found.');
@@ -409,6 +422,13 @@ export async function deleteMediaAsset(id: string, actor: MediaActor): Promise<v
   }
 
   const clearedRefs = clearedSettings.count + clearedPrograms.count + clearedNews.count;
+
+  invalidateTags(
+    CACHE_TAGS.MEDIA,
+    ...(clearedSettings.count > 0 ? [CACHE_TAGS.SETTINGS] : []),
+    ...(clearedPrograms.count > 0 ? [CACHE_TAGS.PROGRAMS] : []),
+    ...(clearedNews.count > 0 ? [CACHE_TAGS.NEWS] : []),
+  );
 
   if (clearedRefs > 0) {
     try {

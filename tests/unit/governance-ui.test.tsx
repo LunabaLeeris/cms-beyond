@@ -7,6 +7,13 @@ import type { AuditLogListResult } from '@/modules/audit/dal';
 import { StaffUsersManager } from '@/modules/users/components/staff-users-manager';
 import type { StaffListSnapshot } from '@/modules/users/dal';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    refresh: vi.fn(),
+  }),
+}));
+
 const MOCK_STAFF: StaffListSnapshot = {
   activeAdminCount: 1,
   users: [

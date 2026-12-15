@@ -1,5 +1,6 @@
 import 'server-only';
 import type { PrismaClient, Role, SectionKey } from '@prisma/client';
+import { CACHE_TAGS, cachedQuery } from '@/server/cache/tags';
 import { prisma } from '@/server/db/prisma';
 
 export interface DashboardAuditItemDTO {
@@ -18,6 +19,18 @@ export interface DashboardSectionStatusDTO {
   sortOrder: number;
 }
 
+export interface DashboardContentKpisDTO {
+  publishedPrograms: number;
+  draftPrograms: number;
+  publishedNews: number;
+  draftNews: number;
+}
+
+export interface DashboardMediaStatsDTO {
+  mediaAssets: number;
+  mediaBytes: number;
+}
+
 export interface AdminDashboardDataDTO {
   kpis: {
     publishedPrograms: number;
@@ -33,66 +46,122 @@ export interface AdminDashboardDataDTO {
   sections: DashboardSectionStatusDTO[];
 }
 
+async function fetchDashboardContentKpis(db: PrismaClient): Promise<DashboardContentKpisDTO> {
+  const [programCounts, newsCounts] = await Promise.all([
+    db.program.groupBy({
+      by: ['status'],
+      _count: { _all: true },
+    }),
+    db.newsItem.groupBy({
+      by: ['status'],
+      _count: { _all: true },
+    }),
+  ]);
+
+  return {
+    publishedPrograms: programCounts.find((r) => r.status === 'PUBLISHED')?._count._all ?? 0,
+    draftPrograms: programCounts.find((r) => r.status === 'DRAFT')?._count._all ?? 0,
+    publishedNews: newsCounts.find((r) => r.status === 'PUBLISHED')?._count._all ?? 0,
+    draftNews: newsCounts.find((r) => r.status === 'DRAFT')?._count._all ?? 0,
+  };
+}
+
+async function fetchDashboardSections(db: PrismaClient): Promise<DashboardSectionStatusDTO[]> {
+  return db.landingSection.findMany({
+    orderBy: { sortOrder: 'asc' },
+    select: {
+      key: true,
+      label: true,
+      isVisible: true,
+      sortOrder: true,
+    },
+  });
+}
+
+async function fetchDashboardMediaStats(db: PrismaClient): Promise<DashboardMediaStatsDTO> {
+  const mediaAgg = await db.mediaAsset.aggregate({
+    _count: { id: true },
+    _sum: { sizeBytes: true },
+  });
+  return {
+    mediaAssets: mediaAgg._count.id,
+    mediaBytes: mediaAgg._sum.sizeBytes ?? 0,
+  };
+}
+
+async function fetchDashboardRecentAudit(db: PrismaClient): Promise<DashboardAuditItemDTO[]> {
+  const auditRows = await db.auditLog.findMany({
+    orderBy: { createdAt: 'desc' },
+    take: 6,
+    select: {
+      id: true,
+      action: true,
+      summary: true,
+      actorEmail: true,
+      actorRole: true,
+      createdAt: true,
+    },
+  });
+  return auditRows.map((row) => ({
+    ...row,
+    createdAt: row.createdAt.toISOString(),
+  }));
+}
+
+export function getCachedDashboardContentKpis(): Promise<DashboardContentKpisDTO> {
+  return cachedQuery(
+    ['admin:dashboard:content-kpis'],
+    [CACHE_TAGS.PROGRAMS, CACHE_TAGS.NEWS],
+    () => fetchDashboardContentKpis(prisma),
+  );
+}
+
+export function getCachedDashboardSections(): Promise<DashboardSectionStatusDTO[]> {
+  return cachedQuery(['admin:dashboard:sections'], [CACHE_TAGS.SECTIONS], () =>
+    fetchDashboardSections(prisma),
+  );
+}
+
+export function getCachedDashboardMediaStats(): Promise<DashboardMediaStatsDTO> {
+  return cachedQuery(['admin:dashboard:media-stats'], [CACHE_TAGS.MEDIA], () =>
+    fetchDashboardMediaStats(prisma),
+  );
+}
+
+export function getCachedDashboardRecentAudit(): Promise<DashboardAuditItemDTO[]> {
+  return cachedQuery(['admin:dashboard:recent-audit'], [CACHE_TAGS.AUDIT], () =>
+    fetchDashboardRecentAudit(prisma),
+  );
+}
+
 export async function getAdminDashboardData(
   db: PrismaClient = prisma,
 ): Promise<AdminDashboardDataDTO> {
-  const [
-    publishedPrograms,
-    draftPrograms,
-    publishedNews,
-    draftNews,
-    sections,
-    mediaAgg,
-    auditRows,
-  ] = await Promise.all([
-    db.program.count({ where: { status: 'PUBLISHED' } }),
-    db.program.count({ where: { status: 'DRAFT' } }),
-    db.newsItem.count({ where: { status: 'PUBLISHED' } }),
-    db.newsItem.count({ where: { status: 'DRAFT' } }),
-    db.landingSection.findMany({
-      orderBy: { sortOrder: 'asc' },
-      select: {
-        key: true,
-        label: true,
-        isVisible: true,
-        sortOrder: true,
-      },
-    }),
-    db.mediaAsset.aggregate({
-      _count: { id: true },
-      _sum: { sizeBytes: true },
-    }),
-    db.auditLog.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 6,
-      select: {
-        id: true,
-        action: true,
-        summary: true,
-        actorEmail: true,
-        actorRole: true,
-        createdAt: true,
-      },
-    }),
-  ]);
+  const [contentKpis, sections, mediaStats, recentAudit] =
+    db === prisma
+      ? await Promise.all([
+          getCachedDashboardContentKpis(),
+          getCachedDashboardSections(),
+          getCachedDashboardMediaStats(),
+          getCachedDashboardRecentAudit(),
+        ])
+      : await Promise.all([
+          fetchDashboardContentKpis(db),
+          fetchDashboardSections(db),
+          fetchDashboardMediaStats(db),
+          fetchDashboardRecentAudit(db),
+        ]);
 
   const visibleSections = sections.filter((s) => s.isVisible).length;
 
   return {
     kpis: {
-      publishedPrograms,
-      draftPrograms,
-      publishedNews,
-      draftNews,
+      ...contentKpis,
       visibleSections,
       totalSections: sections.length,
-      mediaAssets: mediaAgg._count.id,
-      mediaBytes: mediaAgg._sum.sizeBytes ?? 0,
+      ...mediaStats,
     },
-    recentAudit: auditRows.map((row) => ({
-      ...row,
-      createdAt: row.createdAt.toISOString(),
-    })),
+    recentAudit,
     sections,
   };
 }

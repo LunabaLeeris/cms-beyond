@@ -1,5 +1,6 @@
 import 'server-only';
 import { revalidatePath } from 'next/cache';
+import { CACHE_TAGS, cachedQuery, invalidateTags } from '@/server/cache/tags';
 import type { StaffSessionUser } from '@/server/auth/guard';
 import {
   createAdminProgram,
@@ -12,6 +13,7 @@ import {
 import type { ProgramCreateInput, ProgramUpdateInput } from './schema';
 
 function revalidateProgramCaches(slug?: string) {
+  invalidateTags(CACHE_TAGS.PROGRAMS, CACHE_TAGS.MEDIA, CACHE_TAGS.AUDIT);
   try {
     revalidatePath('/');
     revalidatePath('/admin');
@@ -25,7 +27,7 @@ function revalidateProgramCaches(slug?: string) {
 }
 
 export async function getProgramsForAdmin(): Promise<AdminProgramDTO[]> {
-  return listAdminPrograms();
+  return cachedQuery(['admin:programs'], [CACHE_TAGS.PROGRAMS], () => listAdminPrograms());
 }
 
 export async function getProgramForAdmin(id: string): Promise<AdminProgramDTO> {

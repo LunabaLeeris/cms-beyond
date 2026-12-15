@@ -1,7 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import { usePathname } from 'next/navigation';
 import type { StaffSessionUser } from '@/server/auth/guard';
+import { AdminPageSkeleton } from './admin-page-skeleton';
 import { CmsSidebar } from './cms-sidebar';
 import { CmsTopbar } from './cms-topbar';
 
@@ -11,13 +13,43 @@ export interface CmsShellProps {
 }
 
 export function CmsShell({ user, children }: CmsShellProps) {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [pendingHref, setPendingHref] = React.useState<string | null>(null);
+
+  // Clear optimistic loading skeleton the instant Next.js finishes switching routes
+  React.useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  // Safety timeout so an aborted navigation never stays on the skeleton
+  React.useEffect(() => {
+    if (!pendingHref) return;
+    const timer = window.setTimeout(() => setPendingHref(null), 15000);
+    return () => window.clearTimeout(timer);
+  }, [pendingHref]);
+
+  const handleStartNavigation = React.useCallback(
+    (href: string) => {
+      if (href !== pathname) {
+        setPendingHref(href);
+      }
+      setMobileOpen(false);
+    },
+    [pathname],
+  );
+
+  const isSwitchingRoute = Boolean(pendingHref && pendingHref !== pathname);
 
   return (
     <div className="flex min-h-screen bg-white text-zinc-900">
       {/* Desktop Sidebar */}
       <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen">
-        <CmsSidebar user={user} />
+        <CmsSidebar
+          user={user}
+          pendingHref={pendingHref}
+          onNavigate={handleStartNavigation}
+        />
       </div>
 
       {/* Mobile Sidebar Drawer */}
@@ -32,7 +64,8 @@ export function CmsShell({ user, children }: CmsShellProps) {
           <div className="h-full" onClick={(e) => e.stopPropagation()}>
             <CmsSidebar
               user={user}
-              onNavigate={() => setMobileOpen(false)}
+              pendingHref={pendingHref}
+              onNavigate={handleStartNavigation}
               onCloseMobile={() => setMobileOpen(false)}
             />
           </div>
@@ -41,8 +74,13 @@ export function CmsShell({ user, children }: CmsShellProps) {
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <CmsTopbar onOpenMobileMenu={() => setMobileOpen(true)} />
-        <main className="flex-1 px-5 pb-10 pt-7 lg:px-8">{children}</main>
+        <CmsTopbar
+          activePathnameOverride={pendingHref}
+          onOpenMobileMenu={() => setMobileOpen(true)}
+        />
+        <main className="flex-1 px-5 pb-10 pt-7 lg:px-8">
+          {isSwitchingRoute ? <AdminPageSkeleton /> : children}
+        </main>
       </div>
     </div>
   );

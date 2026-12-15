@@ -44,16 +44,16 @@ export async function generateMetadata({ params }: NewsDetailPageProps): Promise
 
 export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
   const { slug } = await params;
-  const [item, settings] = await Promise.all([
+  const [item, settings, relatedItems] = await Promise.all([
     getPublishedNewsBySlug(slug),
     getPublicSiteSettings(),
+    getRelatedPublicItems(slug),
   ]);
 
   if (!item) {
     notFound();
   }
 
-  const relatedItems = await getRelatedPublicItems(item.slug);
   const publishedLabel = formatFullDate(item.publishedAt);
   const eventLabel = formatFullDate(item.eventDate);
 
