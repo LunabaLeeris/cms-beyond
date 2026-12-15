@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
+import { FormErrorSummary } from '@/components/shared/form-error-summary';
 import { SafeImage } from '@/components/shared/safe-image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -272,12 +273,14 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
         } | null;
 
         if (!res.ok || !payload?.stats) {
+          const nextErrors: Record<string, string> = {};
+          for (const d of payload?.error?.details ?? []) {
+            nextErrors[d.field] = d.message;
+          }
+          setFieldErrors(nextErrors);
           setFeedback({
             type: 'error',
-            text:
-              payload?.error?.details?.[0]?.message ??
-              payload?.error?.message ??
-              'Failed to save campus stats.',
+            text: payload?.error?.message ?? 'Failed to save campus stats.',
           });
           return;
         }
@@ -374,7 +377,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
                 disabled={isSaving}
               />
               {fieldErrors.schoolName ? (
-                <p className="text-xs font-medium text-zinc-900">{fieldErrors.schoolName}</p>
+                <p className="text-xs font-medium text-red-700">{fieldErrors.schoolName}</p>
               ) : null}
             </div>
 
@@ -389,7 +392,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
                 disabled={isSaving}
               />
               {fieldErrors.tagline ? (
-                <p className="text-xs font-medium text-zinc-900">{fieldErrors.tagline}</p>
+                <p className="text-xs font-medium text-red-700">{fieldErrors.tagline}</p>
               ) : null}
             </div>
           </div>
@@ -407,7 +410,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
                 disabled={isSaving}
               />
               {fieldErrors.contactEmail ? (
-                <p className="text-xs font-medium text-zinc-900">{fieldErrors.contactEmail}</p>
+                <p className="text-xs font-medium text-red-700">{fieldErrors.contactEmail}</p>
               ) : null}
             </div>
 
@@ -503,7 +506,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
                   disabled={isSaving}
                 />
                 {fieldErrors.announcementLinkUrl ? (
-                  <p className="text-xs font-medium text-zinc-900">
+                  <p className="text-xs font-medium text-red-700">
                     {fieldErrors.announcementLinkUrl}
                   </p>
                 ) : null}
@@ -560,7 +563,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
                 disabled={isSaving}
               />
               {fieldErrors.admissionsCtaUrl ? (
-                <p className="text-xs font-medium text-zinc-900">{fieldErrors.admissionsCtaUrl}</p>
+                <p className="text-xs font-medium text-red-700">{fieldErrors.admissionsCtaUrl}</p>
               ) : null}
             </div>
 
@@ -610,7 +613,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
                   disabled={isSaving}
                 />
                 {fieldErrors.heroHeadline ? (
-                  <p className="text-xs font-medium text-zinc-900">{fieldErrors.heroHeadline}</p>
+                  <p className="text-xs font-medium text-red-700">{fieldErrors.heroHeadline}</p>
                 ) : null}
               </div>
 
@@ -625,7 +628,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
                   disabled={isSaving}
                 />
                 {fieldErrors.heroSubheadline ? (
-                  <p className="text-xs font-medium text-zinc-900">{fieldErrors.heroSubheadline}</p>
+                  <p className="text-xs font-medium text-red-700">{fieldErrors.heroSubheadline}</p>
                 ) : null}
               </div>
 
@@ -653,7 +656,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
                     disabled={isSaving}
                   />
                   {fieldErrors.heroPrimaryCtaUrl ? (
-                    <p className="text-xs font-medium text-zinc-900">
+                    <p className="text-xs font-medium text-red-700">
                       {fieldErrors.heroPrimaryCtaUrl}
                     </p>
                   ) : null}
@@ -684,7 +687,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
                     disabled={isSaving}
                   />
                   {fieldErrors.heroSecondaryCtaUrl ? (
-                    <p className="text-xs font-medium text-zinc-900">
+                    <p className="text-xs font-medium text-red-700">
                       {fieldErrors.heroSecondaryCtaUrl}
                     </p>
                   ) : null}
@@ -713,7 +716,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
                   disabled={isSaving}
                 />
                 {fieldErrors.heroImageUrl ? (
-                  <p className="text-xs font-medium text-zinc-900">{fieldErrors.heroImageUrl}</p>
+                  <p className="text-xs font-medium text-red-700">{fieldErrors.heroImageUrl}</p>
                 ) : null}
               </div>
 
@@ -838,6 +841,14 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
             </div>
           )}
         </div>
+      ) : null}
+
+      {/* Validation Error Summary near Save Bar */}
+      {feedback?.type === 'error' || Object.keys(fieldErrors).length > 0 ? (
+        <FormErrorSummary
+          message={feedback?.type === 'error' ? feedback.text : null}
+          fieldErrors={fieldErrors}
+        />
       ) : null}
 
       {/* Bottom Save Bar */}
