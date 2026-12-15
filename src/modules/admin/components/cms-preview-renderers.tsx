@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { ProgramMetadata } from '@/modules/programs/metadata';
 import { CampusStatsSection } from '@/modules/public/components/campus-stats-section';
+import { ContactSection } from '@/modules/public/components/contact-section';
 import { HeroSection } from '@/modules/public/components/hero-section';
 import { NewsSection } from '@/modules/public/components/news-section';
 import { ProgramCard } from '@/modules/public/components/program-card';
@@ -672,6 +673,17 @@ export function LandingSectionsPreviewCanvas({
                   missionBody={settings.aboutBody}
                   admissionsCtaLabel={settings.admissionsCtaLabel}
                   admissionsCtaUrl={settings.admissionsCtaUrl}
+                  previewViewport={viewport}
+                />
+              );
+
+            case 'CONTACT':
+              return (
+                <ContactSection
+                  key={section.key}
+                  heading={section.heading}
+                  subtitle={section.subtitle}
+                  contactEmail={settings.contactEmail}
                   previewViewport={viewport}
                 />
               );

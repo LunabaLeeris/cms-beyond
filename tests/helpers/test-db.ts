@@ -38,6 +38,7 @@ export function createTestPrismaClient(): PrismaClient {
 
 export async function resetTestDatabase(db: PrismaClient): Promise<void> {
   await db.$transaction([
+    db.contactInquiry.deleteMany(),
     db.analyticsEvent.deleteMany(),
     db.auditLog.deleteMany(),
     db.mediaAsset.deleteMany(),

@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { isSafeUrl } from '@/lib/validation/url';
 import type { PublicLandingDataDTO, PublicLandingSectionDTO } from '@/modules/public/dal';
 import { CampusStatsSection } from './campus-stats-section';
+import { ContactSection } from './contact-section';
 import { HeroSection } from './hero-section';
 import { NewsSection } from './news-section';
 import { ProgramsSection } from './programs-section';
@@ -80,6 +81,16 @@ export function LandingPageView({ data }: LandingPageViewProps) {
             missionBody={settings.aboutBody}
             admissionsCtaLabel={settings.admissionsCtaLabel}
             admissionsCtaUrl={settings.admissionsCtaUrl}
+          />
+        );
+
+      case 'CONTACT':
+        return (
+          <ContactSection
+            key={section.key}
+            heading={section.heading}
+            subtitle={section.subtitle}
+            contactEmail={settings.contactEmail}
           />
         );
 

@@ -142,3 +142,9 @@ export const analyticsRateLimiter = new SlidingWindowRateLimiter({
   maxAttempts: 60,
   windowMs: 60 * 1000,
 });
+
+// 5 public parent/campus contact inquiries per 15 minutes per ephemeral IP (IP never persisted)
+export const contactRateLimiter = new SlidingWindowRateLimiter({
+  maxAttempts: 5,
+  windowMs: 15 * 60 * 1000,
+});

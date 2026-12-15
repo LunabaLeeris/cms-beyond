@@ -30,6 +30,7 @@ enum SectionKey {
   PROGRAMS
   NEWS
   ABOUT_CTA
+  CONTACT
 }
 
 enum MediaSource {
@@ -292,4 +293,17 @@ model AnalyticsEvent {
   @@index([eventType, createdAt])
   @@index([contentType, contentSlug])
   @@map("analytics_event")
+}
+
+model ContactInquiry {
+  id           String   @id @default(cuid())
+  topic        String
+  email        String
+  fullName     String
+  message      String   @db.Text
+  adultConsent Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("contact_inquiry")
 }

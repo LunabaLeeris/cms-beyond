@@ -7,6 +7,7 @@ export const SECTION_KEYS = [
   'PROGRAMS',
   'NEWS',
   'ABOUT_CTA',
+  'CONTACT',
 ] as const;
 
 export const sectionKeySchema = z.enum(SECTION_KEYS);
