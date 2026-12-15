@@ -680,74 +680,85 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
               {stats.map((row, idx) => (
                 <div
                   key={row.clientId}
-                  className="flex flex-wrap items-center gap-3 rounded-lg border border-zinc-300 bg-zinc-100 p-3"
+                  className="flex flex-col gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-3.5"
                 >
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Input
+                      aria-label={`Stat ${idx + 1} value`}
+                      value={row.value}
+                      onChange={(e) => updateStatRow(row.clientId, 'value', e.target.value)}
+                      placeholder="98%"
+                      className="w-28 bg-white font-bold"
+                      disabled={isSaving}
+                    />
+                    <Input
+                      aria-label={`Stat ${idx + 1} label`}
+                      value={row.label}
+                      onChange={(e) => updateStatRow(row.clientId, 'label', e.target.value)}
+                      placeholder="Parent Satisfaction"
+                      className="min-w-[180px] flex-1 bg-white"
+                      disabled={isSaving}
+                    />
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={row.isVisible}
+                      aria-label={`Toggle stat ${idx + 1} visibility`}
+                      disabled={isSaving}
+                      onClick={() => updateStatRow(row.clientId, 'isVisible', !row.isVisible)}
+                      className={cn(
+                        'inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors',
+                        row.isVisible
+                          ? 'justify-end bg-[#040A38]'
+                          : 'justify-start border border-[#CBD5E1] bg-slate-200',
+                      )}
+                    >
+                      <span className="h-5 w-5 rounded-full bg-white" />
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label={`Move stat ${idx + 1} up`}
+                      disabled={idx === 0 || isSaving}
+                      onClick={() => moveStatRow(idx, -1)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#CBD5E1] bg-white text-[#040A38] hover:bg-slate-50 disabled:opacity-40"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label={`Move stat ${idx + 1} down`}
+                      disabled={idx === stats.length - 1 || isSaving}
+                      onClick={() => moveStatRow(idx, 1)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#CBD5E1] bg-white text-[#040A38] hover:bg-slate-50 disabled:opacity-40"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label={`Delete stat ${idx + 1}`}
+                      onClick={() => deleteStatRow(row.clientId)}
+                      disabled={isSaving}
+                      className="bg-white"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete
+                    </Button>
+                  </div>
+
                   <Input
-                    aria-label={`Stat ${idx + 1} value`}
-                    value={row.value}
-                    onChange={(e) => updateStatRow(row.clientId, 'value', e.target.value)}
-                    placeholder="98%"
-                    className="w-28 bg-white font-bold"
+                    aria-label={`Stat ${idx + 1} description`}
+                    value={row.description}
+                    onChange={(e) => updateStatRow(row.clientId, 'description', e.target.value)}
+                    placeholder="Short supporting description shown beneath the metric on the starry metrics strip..."
+                    className="h-9 bg-white text-xs text-[#4B5563]"
                     disabled={isSaving}
                   />
-                  <Input
-                    aria-label={`Stat ${idx + 1} label`}
-                    value={row.label}
-                    onChange={(e) => updateStatRow(row.clientId, 'label', e.target.value)}
-                    placeholder="Parent Satisfaction"
-                    className="min-w-[180px] flex-1 bg-white"
-                    disabled={isSaving}
-                  />
-
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={row.isVisible}
-                    aria-label={`Toggle stat ${idx + 1} visibility`}
-                    disabled={isSaving}
-                    onClick={() => updateStatRow(row.clientId, 'isVisible', !row.isVisible)}
-                    className={cn(
-                      'inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors',
-                      row.isVisible
-                        ? 'justify-end bg-zinc-900'
-                        : 'justify-start border border-zinc-400 bg-zinc-200',
-                    )}
-                  >
-                    <span className="h-5 w-5 rounded-full bg-white" />
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-label={`Move stat ${idx + 1} up`}
-                    disabled={idx === 0 || isSaving}
-                    onClick={() => moveStatRow(idx, -1)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 disabled:opacity-40"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-label={`Move stat ${idx + 1} down`}
-                    disabled={idx === stats.length - 1 || isSaving}
-                    onClick={() => moveStatRow(idx, 1)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 disabled:opacity-40"
-                  >
-                    <ArrowDown className="h-3.5 w-3.5" />
-                  </button>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    aria-label={`Delete stat ${idx + 1}`}
-                    onClick={() => deleteStatRow(row.clientId)}
-                    disabled={isSaving}
-                    className="bg-white"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete
-                  </Button>
                 </div>
               ))}
             </div>

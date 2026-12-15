@@ -8,7 +8,9 @@ import { SafeMarkdown } from '@/components/shared/safe-markdown';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { ProgramMetadata } from '@/modules/programs/metadata';
+import { CampusStatsSection } from '@/modules/public/components/campus-stats-section';
 import { HeroSection } from '@/modules/public/components/hero-section';
+import { NewsSection } from '@/modules/public/components/news-section';
 import { ProgramCard } from '@/modules/public/components/program-card';
 import { ProgramDetailContentBody } from '@/modules/public/components/program-detail-view';
 import type { PublicLandingDataDTO } from '@/modules/public/dal';
@@ -145,41 +147,57 @@ export function NewsPreviewCanvas({
   const displayExcerpt =
     item.excerpt.trim() || 'Add an excerpt to preview how this post appears on the landing page.';
   const formattedDate = formatPreviewDate(item.eventDate);
-  const metaLine = [formattedDate, item.eventLocation.trim()].filter(Boolean).join(' • ');
 
   if (mode === 'card') {
-    return (
-      <div className={cn('bg-zinc-50', isMobile ? 'p-4' : 'p-8')}>
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-          Landing Page Card Preview ({viewport})
-        </p>
-        <div className={cn('mx-auto', isDesktop ? 'max-w-[380px]' : 'w-full')}>
-          <article className="flex flex-col gap-3 rounded-xl border border-zinc-300 bg-white p-5">
-            <SafeImage
-              src={item.imageUrl || null}
-              alt={item.imageAlt || displayTitle}
-              placeholderLabel="News Photo"
-              className="h-[150px] w-full"
-            />
+    const kicker = [item.type, formattedDate ? formattedDate.toUpperCase() : null]
+      .filter(Boolean)
+      .join(' • ');
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="border-zinc-500 text-zinc-600">
-                {item.type}
-              </Badge>
-              {metaLine ? <span className="text-xs text-zinc-500">{metaLine}</span> : null}
+    return (
+      <div className={cn('bg-[#F4F6FA]', isMobile ? 'p-4' : 'p-8')}>
+        <p className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#4B5563]">
+          Landing Page Slide Preview ({viewport})
+        </p>
+        <div className={cn('mx-auto', isDesktop ? 'max-w-[520px]' : 'w-full')}>
+          <article className="overflow-hidden border border-[#CBD5E1] bg-white">
+            {/* Soft-sky top illustration band */}
+            <div className="flex h-[240px] flex-col justify-between border-b border-[#CBD5E1] bg-[#DDF0FF] px-6 pb-5 pt-4">
+              <div className="flex flex-1 items-center justify-center overflow-hidden">
+                {item.imageUrl ? (
+                  <SafeImage
+                    src={item.imageUrl}
+                    alt={item.imageAlt || displayTitle}
+                    placeholderLabel="Campus Illustration"
+                    className="h-[160px] w-full max-w-[300px] border-0 bg-transparent"
+                  />
+                ) : (
+                  <div className="flex h-[150px] w-full max-w-[260px] items-center justify-center rounded-xl border border-dashed border-[#93C5FD] bg-white/50 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#040A38]/60">
+                    Add Illustration
+                  </div>
+                )}
+              </div>
+              <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-[#040A38]">
+                {kicker}
+              </p>
             </div>
 
-            <h3 className="text-lg font-bold leading-6 text-zinc-900">{displayTitle}</h3>
-            <p className="text-sm leading-5 text-zinc-600">{displayExcerpt}</p>
-
-            <div className="flex items-center justify-between pt-1">
-              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-zinc-900">
-                Read More
-                <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-              <Badge variant="outline" className="text-[10px]">
-                {item.status}
-              </Badge>
+            {/* White reading panel */}
+            <div className="flex flex-col justify-between bg-white px-6 py-6">
+              <div>
+                <h3 className="text-[19px] font-bold leading-snug tracking-tight text-[#040A38]">
+                  {displayTitle}
+                </h3>
+                <p className="mt-3 text-[14px] leading-relaxed text-[#4B5563]">{displayExcerpt}</p>
+              </div>
+              <div className="mt-5 flex items-center justify-between pt-2">
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#040A38]">
+                  Read More
+                  <ArrowRight className="h-4 w-4 text-[#2ED45A]" />
+                </span>
+                <Badge variant="outline" className="text-[10px]">
+                  {item.status}
+                </Badge>
+              </div>
             </div>
           </article>
         </div>
@@ -189,77 +207,79 @@ export function NewsPreviewCanvas({
 
   return (
     <div className={cn('bg-white', isMobile ? 'px-4 py-6' : 'px-10 py-10')}>
-      <div className="mb-4 flex items-center justify-between gap-2 text-xs text-zinc-500">
-        <span className="inline-flex items-center gap-1 font-medium">
-          <ArrowLeft className="h-3.5 w-3.5" />
+      <div className="mb-5 flex items-center justify-between gap-2 text-xs text-[#4B5563]">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-[#040A38]">
+          <ArrowLeft className="h-3.5 w-3.5 text-[#2ED45A]" />
           Back to Beyond AI University
         </span>
-        <span className="font-mono">/news/{item.slug || 'post-slug'}</span>
+        <span className="font-mono text-[#64748B]">/news/{item.slug || 'post-slug'}</span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="secondary">{item.type}</Badge>
-        {formattedDate ? <Badge variant="outline">{formattedDate}</Badge> : null}
+        <Badge variant="default">{item.type}</Badge>
+        {formattedDate ? <Badge variant="secondary">{formattedDate}</Badge> : null}
         <Badge variant="outline">{item.status}</Badge>
       </div>
 
       <h1
         className={cn(
-          'mt-3 font-bold tracking-tight text-zinc-900',
-          isMobile ? 'text-2xl leading-8' : 'text-3xl leading-10',
+          'mt-4 font-extrabold tracking-tight text-[#040A38]',
+          isMobile ? 'text-2xl leading-8' : 'text-4xl leading-[1.15]',
         )}
       >
         {displayTitle}
       </h1>
-      <p className="mt-2.5 max-w-3xl text-sm leading-6 text-zinc-600">{displayExcerpt}</p>
+      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#4B5563]">{displayExcerpt}</p>
 
-      <SafeImage
-        src={item.imageUrl || null}
-        alt={item.imageAlt || displayTitle}
-        placeholderLabel="Campus Update Photo"
-        className={cn('mt-6 w-full', isMobile ? 'h-[190px]' : 'h-[300px]')}
-      />
+      <div className="mt-6 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#DDF0FF]">
+        <SafeImage
+          src={item.imageUrl || null}
+          alt={item.imageAlt || displayTitle}
+          placeholderLabel="Campus Update Illustration"
+          className={cn('w-full border-0 bg-transparent', isMobile ? 'h-[200px]' : 'h-[320px]')}
+        />
+      </div>
 
       <div
         className={cn(
           'mt-8 grid gap-8',
-          isDesktop ? 'grid-cols-[1fr_300px]' : 'grid-cols-1',
+          isDesktop ? 'grid-cols-[1fr_320px]' : 'grid-cols-1',
         )}
       >
         <div className="min-w-0">
           {item.bodyMarkdown.trim() ? (
             <SafeMarkdown content={item.bodyMarkdown} />
           ) : (
-            <p className="rounded-lg border border-dashed border-zinc-300 p-6 text-sm text-zinc-500">
+            <p className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F4F6FA] p-6 text-sm text-[#4B5563]">
               Add Safe Markdown body content to preview the full article here.
             </p>
           )}
         </div>
 
-        <aside className="rounded-xl border border-zinc-300 bg-zinc-100 p-5">
-          <h2 className="text-sm font-bold text-zinc-900">
+        <aside className="h-fit rounded-2xl border border-[#1E2B6B] bg-[#040A38] p-6 text-white">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#2ED45A]">
             {item.type === 'EVENT' ? 'Event Information' : 'Update Details'}
-          </h2>
-          <dl className="mt-3 space-y-2.5 text-xs">
-            <div className="flex justify-between gap-2 border-b border-zinc-300 pb-2">
-              <dt className="text-zinc-500">Category</dt>
-              <dd className="font-semibold text-zinc-900">{item.type}</dd>
+          </p>
+          <dl className="mt-4 space-y-3 text-xs">
+            <div className="flex justify-between gap-2 border-b border-white/10 pb-2.5">
+              <dt className="text-slate-300">Category</dt>
+              <dd className="font-semibold text-white">{item.type}</dd>
             </div>
             {formattedDate ? (
-              <div className="flex justify-between gap-2 border-b border-zinc-300 pb-2">
-                <dt className="text-zinc-500">Event Date</dt>
-                <dd className="font-semibold text-zinc-900">{formattedDate}</dd>
+              <div className="flex justify-between gap-2 border-b border-white/10 pb-2.5">
+                <dt className="text-slate-300">Event Date</dt>
+                <dd className="font-semibold text-white">{formattedDate}</dd>
               </div>
             ) : null}
             {item.eventLocation.trim() ? (
-              <div className="flex justify-between gap-2 border-b border-zinc-300 pb-2">
-                <dt className="text-zinc-500">Location</dt>
-                <dd className="font-semibold text-zinc-900">{item.eventLocation}</dd>
+              <div className="flex justify-between gap-2 border-b border-white/10 pb-2.5">
+                <dt className="text-slate-300">Location</dt>
+                <dd className="text-right font-semibold text-white">{item.eventLocation}</dd>
               </div>
             ) : null}
             <div className="flex justify-between gap-2">
-              <dt className="text-zinc-500">Status</dt>
-              <dd className="font-semibold text-zinc-900">{item.status}</dd>
+              <dt className="text-slate-300">Status</dt>
+              <dd className="font-semibold text-[#2ED45A]">{item.status}</dd>
             </div>
           </dl>
         </aside>
@@ -298,6 +318,7 @@ export interface SitePreviewSettingsData {
 export interface PreviewStatItem {
   value: string;
   label: string;
+  description?: string | null;
   isVisible: boolean;
 }
 
@@ -371,8 +392,8 @@ function PreviewPublicFooter({
   return (
     <footer
       className={cn(
-        'border-t border-zinc-300 bg-zinc-100 text-xs text-zinc-600',
-        isMobile ? 'px-4 py-6' : 'px-10 py-8',
+        'border-t border-[#1E2B6B] bg-[#040A38] text-xs text-slate-300',
+        isMobile ? 'px-4 py-8' : 'px-10 py-10',
       )}
     >
       <div
@@ -382,17 +403,21 @@ function PreviewPublicFooter({
         )}
       >
         <div>
-          <p className="text-sm font-bold text-zinc-900">{schoolName || 'Beyond AI University'}</p>
-          <p className="mt-1">{tagline}</p>
+          <p className="text-sm font-bold text-white">{schoolName || 'Beyond AI University'}</p>
+          <p className="mt-1.5 text-slate-300">{tagline}</p>
         </div>
         <div className="space-y-1">
-          <p className="font-semibold text-zinc-900">Contact</p>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#2ED45A]">
+            Contact
+          </p>
           <p>{contactEmail}</p>
           {contactPhone ? <p>{contactPhone}</p> : null}
           {campusAddress ? <p>{campusAddress}</p> : null}
         </div>
         <div className="space-y-1">
-          <p className="font-semibold text-zinc-900">Youth-Safe Commitment</p>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#2ED45A]">
+            Youth-Safe Commitment
+          </p>
           <p>{footerNote || 'Zero third-party trackers. Built for young learners and families.'}</p>
         </div>
       </div>
@@ -493,44 +518,27 @@ export function SiteHeroStatsPreviewCanvas({
 
       {/* Campus Stats Strip */}
       {visibleStats.length > 0 ? (
-        <section
-          className={cn(
-            'border-y border-zinc-300 bg-zinc-100',
-            isMobile ? 'px-4 py-6' : 'px-10 py-8',
-          )}
-        >
-          <div className={cn('grid gap-4', isDesktop ? 'grid-cols-4' : 'grid-cols-2')}>
-            {visibleStats.map((stat, idx) => (
-              <div
-                key={`${stat.label}-${idx}`}
-                className="flex flex-col gap-1 rounded-xl border border-zinc-300 bg-white p-4"
-              >
-                <span className={cn('font-bold text-zinc-900', isMobile ? 'text-xl' : 'text-2xl')}>
-                  {stat.value || '—'}
-                </span>
-                <span className="text-xs font-medium text-zinc-600">{stat.label || 'Metric'}</span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <CampusStatsSection stats={visibleStats} previewViewport={viewport} />
       ) : null}
 
       {/* About & Admissions CTA */}
-      <section className={cn('bg-white', isMobile ? 'px-4 py-8' : 'px-10 py-10')}>
+      <section className={cn('bg-white', isMobile ? 'px-4 py-8' : 'px-10 py-12')}>
         <div
           className={cn(
-            'flex justify-between gap-6 rounded-xl border border-zinc-300 bg-zinc-100',
+            'flex justify-between gap-6 rounded-3xl border border-[#1E2B6B] bg-[#040A38] text-white',
             isDesktop ? 'flex-row items-center p-10' : 'flex-col items-start p-6',
           )}
         >
-          <div className="max-w-xl space-y-2">
-            <Badge variant="secondary">Our Mission</Badge>
-            <h2 className="text-xl font-bold text-zinc-900">
+          <div className="max-w-xl space-y-2.5">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#2ED45A]">
+              Our Mission
+            </p>
+            <h2 className="text-xl font-extrabold text-white">
               {settings.aboutHeading.trim() || 'Our Mission'}
             </h2>
-            <p className="text-sm leading-6 text-zinc-600">{settings.aboutBody}</p>
+            <p className="text-sm leading-6 text-[#CBD5E1]">{settings.aboutBody}</p>
           </div>
-          <span className="inline-flex h-10 shrink-0 items-center justify-center rounded-md bg-zinc-900 px-5 text-xs font-semibold text-white">
+          <span className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#2ED45A] px-6 text-xs font-bold text-[#040A38]">
             {settings.admissionsCtaLabel.trim() || 'Admissions Info'}
           </span>
         </div>
@@ -572,10 +580,13 @@ export function LandingSectionsPreviewCanvas({
   return (
     <div className="flex flex-col">
       {announcementSection && settings.announcementEnabled && settings.announcementText ? (
-        <div className="bg-zinc-900 px-4 py-2.5 text-center text-xs text-white">
-          <span>{settings.announcementText}</span>
+        <div className="bg-[#040A38] px-4 py-2.5 text-center text-xs text-white">
+          <span className="inline-flex items-center gap-2 font-medium">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#2ED45A]" />
+            {settings.announcementText}
+          </span>
           {settings.announcementLinkLabel ? (
-            <span className="ml-2 font-semibold underline underline-offset-4">
+            <span className="ml-2 font-semibold text-[#2ED45A]">
               {settings.announcementLinkLabel} →
             </span>
           ) : null}
@@ -613,25 +624,11 @@ export function LandingSectionsPreviewCanvas({
 
             case 'STATS':
               return (
-                <section
+                <CampusStatsSection
                   key={section.key}
-                  className={cn(
-                    'border-y border-zinc-300 bg-zinc-100',
-                    isMobile ? 'px-4 py-6' : 'px-10 py-8',
-                  )}
-                >
-                  <div className={cn('grid gap-4', isDesktop ? 'grid-cols-4' : 'grid-cols-2')}>
-                    {stats.map((stat) => (
-                      <div
-                        key={stat.id}
-                        className="flex flex-col gap-1 rounded-xl border border-zinc-300 bg-white p-4"
-                      >
-                        <span className="text-2xl font-bold text-zinc-900">{stat.value}</span>
-                        <span className="text-xs font-medium text-zinc-600">{stat.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
+                  stats={stats}
+                  previewViewport={viewport}
+                />
               );
 
             case 'PROGRAMS':
@@ -670,70 +667,42 @@ export function LandingSectionsPreviewCanvas({
 
             case 'NEWS':
               return (
-                <section
+                <NewsSection
                   key={section.key}
-                  className={cn(
-                    'border-t border-zinc-300 bg-zinc-100',
-                    isMobile ? 'px-4 py-8' : 'px-10 py-12',
-                  )}
-                >
-                  <h2 className="text-2xl font-bold text-zinc-900">
-                    {section.heading?.trim() || 'News, Announcements & Events'}
-                  </h2>
-                  <p className="mt-1.5 text-sm text-zinc-600">
-                    {section.subtitle?.trim() ||
-                      'Latest campus updates, parent workshops, and upcoming showcases.'}
-                  </p>
-                  <div
-                    className={cn(
-                      'mt-6 grid gap-5',
-                      isDesktop ? 'grid-cols-3' : isMobile ? 'grid-cols-1' : 'grid-cols-2',
-                    )}
-                  >
-                    {news.slice(0, 3).map((item) => (
-                      <article
-                        key={item.id}
-                        className="flex flex-col gap-2.5 rounded-xl border border-zinc-300 bg-white p-4"
-                      >
-                        <SafeImage
-                          src={item.imageUrl}
-                          alt={item.imageAlt ?? item.title}
-                          placeholderLabel="News Photo"
-                          className="h-[120px] w-full"
-                        />
-                        <Badge variant="outline" className="w-fit text-[10px]">
-                          {item.type}
-                        </Badge>
-                        <h3 className="text-sm font-bold text-zinc-900">{item.title}</h3>
-                        <p className="line-clamp-2 text-xs text-zinc-600">{item.excerpt}</p>
-                      </article>
-                    ))}
-                  </div>
-                </section>
+                  heading={section.heading?.trim() || 'News, Announcements & Events'}
+                  subtitle={
+                    section.subtitle?.trim() ||
+                    'Latest campus updates, parent workshops, and upcoming showcases.'
+                  }
+                  news={news}
+                  previewViewport={viewport}
+                />
               );
 
             case 'ABOUT_CTA':
               return (
                 <section
                   key={section.key}
-                  className={cn('bg-white', isMobile ? 'px-4 py-8' : 'px-10 py-10')}
+                  className={cn('bg-white', isMobile ? 'px-4 py-8' : 'px-10 py-12')}
                 >
                   <div
                     className={cn(
-                      'flex justify-between gap-6 rounded-xl border border-zinc-300 bg-zinc-100',
+                      'flex justify-between gap-6 rounded-3xl border border-[#1E2B6B] bg-[#040A38] text-white',
                       isDesktop ? 'flex-row items-center p-10' : 'flex-col items-start p-6',
                     )}
                   >
-                    <div className="max-w-xl space-y-2">
-                      <Badge variant="secondary">Our Mission</Badge>
-                      <h2 className="text-xl font-bold text-zinc-900">
+                    <div className="max-w-xl space-y-2.5">
+                      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#2ED45A]">
+                        Our Mission
+                      </p>
+                      <h2 className="text-xl font-extrabold text-white">
                         {section.heading?.trim() || settings.aboutHeading}
                       </h2>
-                      <p className="text-sm leading-6 text-zinc-600">
+                      <p className="text-sm leading-6 text-[#CBD5E1]">
                         {section.subtitle?.trim() || settings.aboutBody}
                       </p>
                     </div>
-                    <span className="inline-flex h-10 shrink-0 items-center justify-center rounded-md bg-zinc-900 px-5 text-xs font-semibold text-white">
+                    <span className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#2ED45A] px-6 text-xs font-bold text-[#040A38]">
                       {settings.admissionsCtaLabel}
                     </span>
                   </div>

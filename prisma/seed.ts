@@ -202,10 +202,30 @@ async function main() {
 
   // 4. Seed Campus Stats (idempotent check by label)
   const starterStats = [
-    { value: '98%', label: 'Parent Satisfaction', description: 'Based on annual family surveys', sortOrder: 0 },
-    { value: '12:1', label: 'Mentor-to-Student Ratio', description: 'Live guidance in every studio', sortOrder: 1 },
-    { value: '100%', label: 'Hands-On Projects', description: 'Real code, circuits, and demos', sortOrder: 2 },
-    { value: '4', label: 'Core Tech Tracks', description: 'Tailored for ages 8 through 18', sortOrder: 3 },
+    {
+      value: '98%',
+      label: 'Parent Satisfaction',
+      description: 'Based on annual family surveys across all weekend studios and parent showcase demos.',
+      sortOrder: 0,
+    },
+    {
+      value: '12:1',
+      label: 'Mentor-to-Student Ratio',
+      description: 'Every cohort is led live by practicing engineers and educators—never automated video playlists.',
+      sortOrder: 1,
+    },
+    {
+      value: '100%',
+      label: 'Hands-On Projects',
+      description: 'Every young builder wires real hardware, writes verifiable code, and demos a working creation.',
+      sortOrder: 2,
+    },
+    {
+      value: '4',
+      label: 'Core Tech Tracks',
+      description: 'Age-grouped pathways tailored for curious learners ages 8 through 18, from circuits to AI ethics.',
+      sortOrder: 3,
+    },
   ];
 
   const existingStatCount = await prisma.campusStat.count();
@@ -436,7 +456,7 @@ This program is still under faculty review and must remain hidden from the publi
     });
   }
 
-  // 6. Seed News & Events (3 published + 1 draft)
+  // 6. Seed News & Events (4 published + 1 draft)
   const newsItems = [
     {
       slug: 'spring-open-house-2026',
@@ -455,6 +475,8 @@ Bring the whole family to explore Beyond AI University's hands-on studios. No pr
 - **12:00 PM** — Mentor Q&A for parents`,
       eventDate: new Date('2026-04-18T17:00:00Z'),
       eventLocation: 'Discovery Campus — Main Makerspace Hall',
+      imageUrl: '/images/news-open-house.jpg',
+      imageAlt: 'Young builders assembling a miniature wheeled rover on a glowing workbench',
       status: ContentStatus.PUBLISHED,
       isFeatured: true,
       publishedAt: new Date('2026-02-10T09:00:00Z'),
@@ -472,6 +494,8 @@ Twelve students from our Saturday Robotics Lab spent six weeks iterating on sens
 Judges specifically praised the team's clear engineering notebooks and their ability to diagnose a loose encoder wire between heats in under four minutes.`,
       eventDate: null,
       eventLocation: null,
+      imageUrl: '/images/news-robotics-win.jpg',
+      imageAlt: 'Autonomous wheeled robot raising a glowing green trophy ribbon with celebratory sparkles',
       status: ContentStatus.PUBLISHED,
       isFeatured: true,
       publishedAt: new Date('2026-02-04T14:30:00Z'),
@@ -489,13 +513,38 @@ We believe every young person deserves access to rigorous, joyful technology edu
 Contact **admissions@beyondai.edu** for details and dates.`,
       eventDate: null,
       eventLocation: null,
+      imageUrl: '/images/news-fellowships.jpg',
+      imageAlt: 'Open glowing science textbook launching a miniature paper rocket with emerald sparkles',
       status: ContentStatus.PUBLISHED,
       isFeatured: false,
       publishedAt: new Date('2026-01-28T11:00:00Z'),
     },
     {
-      slug: 'internal-winter-curriculum-preview-draft',
-      title: 'Internal Draft: Winter Cybersecurity Summit',
+      slug: 'winter-cybersecurity-summit-2026',
+      title: 'Winter Cybersecurity Summit & Digital Defenders Showcase',
+      type: NewsType.EVENT,
+      excerpt:
+        'Middle and high school defenders present live cryptography demos, web-hardening labs, and a friendly family Capture-the-Flag challenge.',
+      bodyMarkdown: `## Defending Tomorrow's Internet
+
+Join our Digital Defenders cohort for an afternoon of hands-on cybersecurity demonstrations built specifically for young learners and their families.
+
+### Summit Highlights
+- **1:00 PM** — Opening keynote: *How Encryption Keeps Everyday Life Safe*
+- **1:45 PM** — Live sandboxed web-hardening walkthroughs led by student mentors
+- **2:30 PM** — Family Capture-the-Flag puzzle arena (beginner-friendly!)
+- **3:30 PM** — Take-home digital hygiene checklist & Q&A with security engineers`,
+      eventDate: new Date('2026-12-12T18:00:00Z'),
+      eventLocation: 'Discovery Campus — Cyber Defense Studio',
+      imageUrl: '/images/news-cybersecurity-summit.jpg',
+      imageAlt: 'Faceted navy and emerald crystal shield with golden padlock and winter encryption nodes over a laptop terminal',
+      status: ContentStatus.PUBLISHED,
+      isFeatured: true,
+      publishedAt: new Date('2026-02-14T11:00:00Z'),
+    },
+    {
+      slug: 'autumn-ai-ethics-symposium-draft',
+      title: 'Internal Draft: Autumn Youth AI Ethics Symposium',
       type: NewsType.ANNOUNCEMENT,
       excerpt: 'Unpublished announcement draft under review by campus staff.',
       bodyMarkdown: 'Unpublished internal draft that should never appear on the public website.',
@@ -534,17 +583,36 @@ Contact **admissions@beyondai.edu** for details and dates.`,
   // 7b. Seed Built-In Campus Illustrations into Cloud Media Library (idempotent)
   const heroFolder = await prisma.mediaFolder.findUnique({ where: { slug: 'hero-banners' } });
   const programsFolder = await prisma.mediaFolder.findUnique({ where: { slug: 'programs' } });
+  const newsFolder = await prisma.mediaFolder.findUnique({ where: { slug: 'news-events' } });
   const uploadsDir = path.resolve(process.cwd(), 'uploads');
   fs.mkdirSync(uploadsDir, { recursive: true });
 
-  const starterMedia = [
+  const starterMedia: Array<{
+    sourceFile: string;
+    originalName: string;
+    altText: string;
+    folderId: string | null;
+    programSlug: string | null;
+    newsSlug: string | null;
+    isHeroBg: boolean;
+  }> = [
     {
       sourceFile: 'hero-space-bg.jpg',
       originalName: 'beyond-ai-hero-cosmos.jpg',
       altText: 'Deep space navy horizon with glowing planet and launching rockets',
       folderId: heroFolder?.id ?? null,
       programSlug: null,
+      newsSlug: null,
       isHeroBg: true,
+    },
+    {
+      sourceFile: 'metrics-stars-bg.jpg',
+      originalName: 'beyond-ai-metrics-stars.jpg',
+      altText: 'Deep space navy starry banner with subtle curved cosmic ribbons',
+      folderId: heroFolder?.id ?? null,
+      programSlug: null,
+      newsSlug: null,
+      isHeroBg: false,
     },
     {
       sourceFile: 'program-circuits.jpg',
@@ -552,6 +620,7 @@ Contact **admissions@beyondai.edu** for details and dates.`,
       altText: 'Glowing geometric circuit traces and LED microcontroller illustration',
       folderId: programsFolder?.id ?? null,
       programSlug: 'junior-inventors-computing-circuits',
+      newsSlug: null,
       isHeroBg: false,
     },
     {
@@ -560,6 +629,7 @@ Contact **admissions@beyondai.edu** for details and dates.`,
       altText: 'Minimalist autonomous wheeled rover with ultrasonic radar waves illustration',
       folderId: programsFolder?.id ?? null,
       programSlug: 'autonomous-robotics-embedded-systems',
+      newsSlug: null,
       isHeroBg: false,
     },
     {
@@ -568,6 +638,7 @@ Contact **admissions@beyondai.edu** for details and dates.`,
       altText: 'Luminous geometric prism splitting light into balanced computing nodes illustration',
       folderId: programsFolder?.id ?? null,
       programSlug: 'ethical-ai-critical-computing',
+      newsSlug: null,
       isHeroBg: false,
     },
     {
@@ -576,6 +647,43 @@ Contact **admissions@beyondai.edu** for details and dates.`,
       altText: 'Faceted cobalt and emerald crystal shield encircled by glowing orbital rings',
       folderId: programsFolder?.id ?? null,
       programSlug: 'cybersecurity-digital-defenders',
+      newsSlug: null,
+      isHeroBg: false,
+    },
+    {
+      sourceFile: 'news-open-house.jpg',
+      originalName: 'news-spring-open-house.jpg',
+      altText: 'Young builders assembling a miniature wheeled rover on a glowing workbench',
+      folderId: newsFolder?.id ?? null,
+      programSlug: null,
+      newsSlug: 'spring-open-house-2026',
+      isHeroBg: false,
+    },
+    {
+      sourceFile: 'news-robotics-win.jpg',
+      originalName: 'news-regional-robotics-win.jpg',
+      altText: 'Autonomous wheeled robot raising a glowing green trophy ribbon with celebratory sparkles',
+      folderId: newsFolder?.id ?? null,
+      programSlug: null,
+      newsSlug: 'middle-school-team-wins-regional-robotics',
+      isHeroBg: false,
+    },
+    {
+      sourceFile: 'news-fellowships.jpg',
+      originalName: 'news-community-fellowships.jpg',
+      altText: 'Open glowing science textbook launching a miniature paper rocket with emerald sparkles',
+      folderId: newsFolder?.id ?? null,
+      programSlug: null,
+      newsSlug: 'fall-scholarship-fellowships-open',
+      isHeroBg: false,
+    },
+    {
+      sourceFile: 'news-cybersecurity-summit.jpg',
+      originalName: 'news-winter-cybersecurity-summit.jpg',
+      altText: 'Faceted navy and emerald crystal shield with golden padlock and winter encryption nodes over a laptop terminal',
+      folderId: newsFolder?.id ?? null,
+      programSlug: null,
+      newsSlug: 'winter-cybersecurity-summit-2026',
       isHeroBg: false,
     },
   ];
@@ -614,6 +722,14 @@ Contact **admissions@beyondai.edu** for details and dates.`,
       await prisma.program.updateMany({
         where: {
           slug: item.programSlug,
+          OR: [{ imageUrl: null }, { imageUrl: { startsWith: '/images/' } }],
+        },
+        data: { imageUrl: mediaUrl, imageAlt: item.altText },
+      });
+    } else if (item.newsSlug) {
+      await prisma.newsItem.updateMany({
+        where: {
+          slug: item.newsSlug,
           OR: [{ imageUrl: null }, { imageUrl: { startsWith: '/images/' } }],
         },
         data: { imageUrl: mediaUrl, imageAlt: item.altText },

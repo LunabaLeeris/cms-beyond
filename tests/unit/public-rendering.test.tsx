@@ -126,6 +126,36 @@ function buildFixtureData(): PublicLandingDataDTO {
         publishedAt: '2026-01-28T10:00:00.000Z',
         updatedAt: '2026-01-28T10:00:00.000Z',
       },
+      {
+        id: 'news-3',
+        slug: 'regional-robotics-win',
+        title: 'Regional Robotics First Place',
+        type: 'NEWS',
+        excerpt: 'Students built an autonomous maze rover.',
+        bodyMarkdown: 'Full story inside.',
+        imageUrl: null,
+        imageAlt: null,
+        eventDate: null,
+        eventLocation: null,
+        isFeatured: true,
+        publishedAt: '2026-02-04T10:00:00.000Z',
+        updatedAt: '2026-02-04T10:00:00.000Z',
+      },
+      {
+        id: 'news-4',
+        slug: 'winter-cybersecurity-summit',
+        title: 'Winter Cybersecurity Summit',
+        type: 'NEWS',
+        excerpt: 'Family cryptography and capture-the-flag showcase.',
+        bodyMarkdown: 'Join our cyber studio.',
+        imageUrl: null,
+        imageAlt: null,
+        eventDate: '2026-12-12T18:00:00.000Z',
+        eventLocation: 'Cyber Defense Studio',
+        isFeatured: true,
+        publishedAt: '2026-02-14T10:00:00.000Z',
+        updatedAt: '2026-02-14T10:00:00.000Z',
+      },
     ],
   };
 }
@@ -199,5 +229,40 @@ describe('Public LandingPageView layout, section ordering, and interactive filte
     expect(screen.getByRole('dialog', { name: /mobile navigation/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /close navigation menu/i }));
     expect(screen.queryByRole('dialog', { name: /mobile navigation/i })).not.toBeInTheDocument();
+  });
+
+  it('navigates the News & Workshops carousel flush to the last panel and resets on filter change', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<LandingPageView data={buildFixtureData()} />);
+
+    const track = container.querySelector('[data-carousel-track="true"]');
+    const nextButton = screen.getAllByRole('button', { name: /next update/i })[0];
+    const prevButton = screen.getAllByRole('button', { name: /previous update/i })[0];
+    expect(nextButton).toBeDefined();
+    expect(prevButton).toBeDefined();
+
+    // 4 slides at 42% desktop width => total 168%, maxOffset 68% => 3 stops (01 / 03)
+    expect(screen.getAllByText('01 / 03').length).toBeGreaterThan(0);
+    expect(track?.getAttribute('data-offset-pct')).toBe('0');
+    expect(prevButton).toBeDisabled();
+    expect(nextButton).not.toBeDisabled();
+
+    // Stop 2: shifts 42%
+    await user.click(nextButton!);
+    expect(screen.getAllByText('02 / 03').length).toBeGreaterThan(0);
+    expect(track?.getAttribute('data-offset-pct')).toBe('42');
+    expect(prevButton).not.toBeDisabled();
+    expect(nextButton).not.toBeDisabled();
+
+    // Final stop 3: clamps at 68% (168% - 100%) so the last panel sits flush with zero blank space
+    await user.click(nextButton!);
+    expect(screen.getAllByText('03 / 03').length).toBeGreaterThan(0);
+    expect(track?.getAttribute('data-offset-pct')).toBe('68');
+    expect(nextButton).toBeDisabled();
+
+    // Filtering resets active slide and offset back to 01 / 01 (0%)
+    await user.click(screen.getByRole('button', { name: 'Event' }));
+    expect(screen.getAllByText('01 / 01').length).toBeGreaterThan(0);
+    expect(track?.getAttribute('data-offset-pct')).toBe('0');
   });
 });
