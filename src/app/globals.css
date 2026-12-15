@@ -1,18 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  --surface: #ffffff;
-  --surface-subtle: #f4f4f5;
-  --surface-muted: #e4e4e7;
-  --border: #d4d4d8;
-  --foreground: #18181b;
-  --muted-foreground: #71717a;
+  --brand-navy: #040a38;
+  --brand-navy-soft: #0b1554;
+  --brand-signal: #2ed45a;
+  --brand-signal-hover: #25ba4d;
+  --brand-signal-tint: #ecfdf5;
+  --brand-signal-ink: #14532d;
+  --surface-page: #ffffff;
+  --surface-subtle: #f4f6fa;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #040a38;
+  --text-muted: #4b5563;
+  --text-inverse: #ffffff;
+  --status-warning-bg: #fef3c7;
+  --status-warning-ink: #92400e;
+  --status-danger-bg: #fee2e2;
+  --status-danger-ink: #991b1b;
+
+  /* Compatibility aliases */
+  --surface: var(--surface-page);
+  --surface-muted: #e2e8f0;
+  --border: var(--border-default);
+  --foreground: var(--text-primary);
+  --muted-foreground: var(--text-muted);
+}
+
+@theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
-  background-color: var(--surface);
-  color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  background-color: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;
   -webkit-font-smoothing: antialiased;
 }

@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import type { NewsType, PrismaClient, SectionKey } from '@prisma/client';
+import { DEFAULT_HERO_CONFIG, parseHeroConfig, type HeroConfig } from '@/modules/settings/hero-config';
 import { CACHE_TAGS, cachedQuery } from '@/server/cache/tags';
 import { prisma } from '@/server/db/prisma';
 
@@ -23,6 +24,7 @@ export interface PublicSiteSettingsDTO {
   heroSecondaryCtaUrl: string | null;
   heroImageUrl: string | null;
   heroImageAlt: string | null;
+  heroConfig?: HeroConfig;
   aboutHeading: string;
   aboutBody: string;
   admissionsCtaLabel: string;
@@ -113,6 +115,7 @@ const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettingsDTO = {
   heroSecondaryCtaUrl: null,
   heroImageUrl: null,
   heroImageAlt: 'Beyond AI University Campus',
+  heroConfig: DEFAULT_HERO_CONFIG,
   aboutHeading: 'Why Beyond AI University?',
   aboutBody:
     'We help young learners build foundational computing intuition, engineering craft, and ethical judgment.',
@@ -140,6 +143,7 @@ const SITE_SETTINGS_SELECT = {
   heroSecondaryCtaUrl: true,
   heroImageUrl: true,
   heroImageAlt: true,
+  heroConfig: true,
   aboutHeading: true,
   aboutBody: true,
   admissionsCtaLabel: true,
@@ -185,7 +189,13 @@ async function fetchPublicSiteSettings(db: PrismaClient): Promise<PublicSiteSett
     where: { id: 'default' },
     select: SITE_SETTINGS_SELECT,
   });
-  return row ?? DEFAULT_PUBLIC_SETTINGS;
+  if (!row) {
+    return DEFAULT_PUBLIC_SETTINGS;
+  }
+  return {
+    ...row,
+    heroConfig: parseHeroConfig(row.heroConfig),
+  };
 }
 
 const getCachedPublicSiteSettings = cache(() =>

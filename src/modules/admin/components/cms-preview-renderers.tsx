@@ -7,8 +7,10 @@ import { SafeImage } from '@/components/shared/safe-image';
 import { SafeMarkdown } from '@/components/shared/safe-markdown';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { HeroSection } from '@/modules/public/components/hero-section';
 import type { PublicLandingDataDTO } from '@/modules/public/dal';
 import type { AdminLandingSectionDTO } from '@/modules/sections/dal';
+import type { HeroConfig } from '@/modules/settings/hero-config';
 
 /* -------------------------------------------------------------------------- */
 /* Program Card & Detail Preview                                              */
@@ -350,6 +352,7 @@ export interface SitePreviewSettingsData {
   heroSecondaryCtaLabel: string;
   heroImageUrl: string;
   heroImageAlt: string;
+  heroConfig?: HeroConfig;
   aboutHeading: string;
   aboutBody: string;
   admissionsCtaLabel: string;
@@ -373,31 +376,38 @@ function PreviewPublicHeader({
   return (
     <header
       className={cn(
-        'flex items-center justify-between border-b border-zinc-300 bg-white',
-        isMobile ? 'px-4 py-3.5' : 'px-10 py-4',
+        'flex items-center justify-between border-b border-[#E2E8F0] bg-white',
+        isMobile ? 'h-14 px-4' : 'h-16 px-10',
       )}
     >
       <div className="flex items-center gap-2.5">
-        <span className="flex h-7 w-7 items-center justify-center rounded bg-zinc-900 text-xs font-bold text-white">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#040A38] font-mono text-[10px] font-bold text-[#2ED45A]">
           BA
         </span>
-        <span className="text-sm font-bold text-zinc-900">
+        <span className="text-sm font-bold tracking-tight text-[#040A38]">
           {schoolName.trim() || 'Beyond AI University'}
         </span>
       </div>
 
       {isMobile ? (
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 text-zinc-700">
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F4F6FA] text-[#040A38]">
           <Menu className="h-4 w-4" />
         </span>
       ) : (
-        <div className="flex items-center gap-5 text-xs font-medium text-zinc-700">
-          <span>Programs</span>
-          <span>News &amp; Events</span>
-          <span>About</span>
-          <span className="rounded-md border border-zinc-500 px-3 py-1.5 font-semibold text-zinc-900">
-            Staff CMS
-          </span>
+        <div className="flex h-full items-center">
+          {['Programs', 'News & Events', 'About', 'Admissions'].map((label) => (
+            <span
+              key={label}
+              className="flex h-full items-center border-l border-[#E2E8F0] px-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#4B5563]"
+            >
+              {label}
+            </span>
+          ))}
+          <div className="flex h-full items-center border-l border-[#E2E8F0] pl-4">
+            <span className="rounded-full bg-[#040A38] px-3.5 py-1.5 text-[11px] font-semibold text-white">
+              Staff CMS
+            </span>
+          </div>
         </div>
       )}
     </header>
@@ -454,6 +464,49 @@ function PreviewPublicFooter({
   );
 }
 
+export function HeroOnlyPreviewCanvas({
+  settings,
+  viewport,
+}: {
+  settings: SitePreviewSettingsData;
+  viewport: PreviewViewport;
+}) {
+  return (
+    <div className="flex flex-col">
+      {settings.announcementEnabled && settings.announcementText.trim() ? (
+        <div className="bg-[#040A38] px-4 py-2 text-center text-xs text-white">
+          <span className="inline-flex items-center gap-2 font-medium">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#2ED45A]" />
+            {settings.announcementText}
+          </span>
+          {settings.announcementLinkLabel.trim() ? (
+            <span className="ml-2 font-semibold text-[#2ED45A]">
+              {settings.announcementLinkLabel} →
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
+      <PreviewPublicHeader schoolName={settings.schoolName} viewport={viewport} />
+
+      <HeroSection
+        schoolName={settings.schoolName}
+        eyebrow={settings.heroEyebrow}
+        headline={settings.heroHeadline}
+        subheadline={settings.heroSubheadline}
+        primaryCtaLabel={settings.heroPrimaryCtaLabel}
+        primaryCtaUrl="#programs"
+        secondaryCtaLabel={settings.heroSecondaryCtaLabel}
+        secondaryCtaUrl="#news"
+        imageUrl={settings.heroImageUrl || null}
+        imageAlt={settings.heroImageAlt || settings.schoolName}
+        heroConfig={settings.heroConfig}
+        previewViewport={viewport}
+      />
+    </div>
+  );
+}
+
 export function SiteHeroStatsPreviewCanvas({
   settings,
   stats,
@@ -471,10 +524,13 @@ export function SiteHeroStatsPreviewCanvas({
     <div className="flex flex-col">
       {/* Announcement Banner */}
       {settings.announcementEnabled && settings.announcementText.trim() ? (
-        <div className="bg-zinc-900 px-4 py-2.5 text-center text-xs text-white">
-          <span>{settings.announcementText}</span>
+        <div className="bg-[#040A38] px-4 py-2.5 text-center text-xs text-white">
+          <span className="inline-flex items-center gap-2 font-medium">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#2ED45A]" />
+            {settings.announcementText}
+          </span>
           {settings.announcementLinkLabel.trim() ? (
-            <span className="ml-2 font-semibold underline underline-offset-4">
+            <span className="ml-2 font-semibold text-[#2ED45A]">
               {settings.announcementLinkLabel} →
             </span>
           ) : null}
@@ -484,48 +540,20 @@ export function SiteHeroStatsPreviewCanvas({
       <PreviewPublicHeader schoolName={settings.schoolName} viewport={viewport} />
 
       {/* Hero Section */}
-      <section className={cn('bg-white', isMobile ? 'px-4 py-8' : 'px-10 py-12')}>
-        <div
-          className={cn(
-            'grid items-center gap-8',
-            isDesktop ? 'grid-cols-[1fr_460px]' : 'grid-cols-1',
-          )}
-        >
-          <div className="flex flex-col items-start gap-4">
-            {settings.heroEyebrow.trim() ? (
-              <Badge variant="secondary">{settings.heroEyebrow}</Badge>
-            ) : null}
-            <h1
-              className={cn(
-                'font-bold tracking-tight text-zinc-900',
-                isMobile ? 'text-2xl leading-8' : 'text-4xl leading-[44px]',
-              )}
-            >
-              {settings.heroHeadline.trim() || 'Hero Headline'}
-            </h1>
-            <p className="text-sm leading-6 text-zinc-600">
-              {settings.heroSubheadline.trim() || 'Hero subheadline preview.'}
-            </p>
-            <div className={cn('flex gap-2.5', isMobile ? 'w-full flex-col' : 'flex-row')}>
-              <span className="inline-flex h-10 items-center justify-center rounded-md bg-zinc-900 px-5 text-xs font-semibold text-white">
-                {settings.heroPrimaryCtaLabel.trim() || 'Explore Programs'}
-              </span>
-              {settings.heroSecondaryCtaLabel.trim() ? (
-                <span className="inline-flex h-10 items-center justify-center rounded-md border border-zinc-600 bg-white px-5 text-xs font-semibold text-zinc-900">
-                  {settings.heroSecondaryCtaLabel}
-                </span>
-              ) : null}
-            </div>
-          </div>
-
-          <SafeImage
-            src={settings.heroImageUrl || null}
-            alt={settings.heroImageAlt || settings.schoolName}
-            placeholderLabel="Hero Campus Photo"
-            className={cn('w-full', isMobile ? 'h-[210px]' : 'h-[300px]')}
-          />
-        </div>
-      </section>
+      <HeroSection
+        schoolName={settings.schoolName}
+        eyebrow={settings.heroEyebrow}
+        headline={settings.heroHeadline}
+        subheadline={settings.heroSubheadline}
+        primaryCtaLabel={settings.heroPrimaryCtaLabel}
+        primaryCtaUrl="#programs"
+        secondaryCtaLabel={settings.heroSecondaryCtaLabel}
+        secondaryCtaUrl="#news"
+        imageUrl={settings.heroImageUrl || null}
+        imageAlt={settings.heroImageAlt || settings.schoolName}
+        heroConfig={settings.heroConfig}
+        previewViewport={viewport}
+      />
 
       {/* Campus Stats Strip */}
       {visibleStats.length > 0 ? (
@@ -630,50 +658,21 @@ export function LandingSectionsPreviewCanvas({
           switch (section.key) {
             case 'HERO':
               return (
-                <section
+                <HeroSection
                   key={section.key}
-                  className={cn('bg-white', isMobile ? 'px-4 py-8' : 'px-10 py-12')}
-                >
-                  <div
-                    className={cn(
-                      'grid items-center gap-8',
-                      isDesktop ? 'grid-cols-[1fr_440px]' : 'grid-cols-1',
-                    )}
-                  >
-                    <div className="flex flex-col items-start gap-4">
-                      {settings.heroEyebrow ? (
-                        <Badge variant="secondary">{settings.heroEyebrow}</Badge>
-                      ) : null}
-                      <h1
-                        className={cn(
-                          'font-bold tracking-tight text-zinc-900',
-                          isMobile ? 'text-2xl leading-8' : 'text-4xl leading-[44px]',
-                        )}
-                      >
-                        {section.heading?.trim() || settings.heroHeadline}
-                      </h1>
-                      <p className="text-sm leading-6 text-zinc-600">
-                        {section.subtitle?.trim() || settings.heroSubheadline}
-                      </p>
-                      <div className={cn('flex gap-2.5', isMobile ? 'w-full flex-col' : 'flex-row')}>
-                        <span className="inline-flex h-10 items-center justify-center rounded-md bg-zinc-900 px-5 text-xs font-semibold text-white">
-                          {settings.heroPrimaryCtaLabel}
-                        </span>
-                        {settings.heroSecondaryCtaLabel ? (
-                          <span className="inline-flex h-10 items-center justify-center rounded-md border border-zinc-600 bg-white px-5 text-xs font-semibold text-zinc-900">
-                            {settings.heroSecondaryCtaLabel}
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-                    <SafeImage
-                      src={settings.heroImageUrl}
-                      alt={settings.heroImageAlt ?? settings.schoolName}
-                      placeholderLabel="Hero Campus Photo"
-                      className={cn('w-full', isMobile ? 'h-[200px]' : 'h-[280px]')}
-                    />
-                  </div>
-                </section>
+                  schoolName={settings.schoolName}
+                  eyebrow={settings.heroEyebrow}
+                  headline={section.heading?.trim() || settings.heroHeadline}
+                  subheadline={section.subtitle?.trim() || settings.heroSubheadline}
+                  primaryCtaLabel={settings.heroPrimaryCtaLabel}
+                  primaryCtaUrl={settings.heroPrimaryCtaUrl}
+                  secondaryCtaLabel={settings.heroSecondaryCtaLabel}
+                  secondaryCtaUrl={settings.heroSecondaryCtaUrl}
+                  imageUrl={settings.heroImageUrl}
+                  imageAlt={settings.heroImageAlt}
+                  heroConfig={settings.heroConfig}
+                  previewViewport={viewport}
+                />
               );
 
             case 'STATS':

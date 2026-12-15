@@ -83,6 +83,26 @@ async function main() {
   });
 
   // 2. Seed SiteSettings (Singleton)
+  const defaultHeroConfig = {
+    height: 'FULLSCREEN',
+    columns: 2,
+    leftSlot: 'TEXT',
+    rightSlot: 'NONE',
+    textAlign: 'LEFT',
+    headlineScale: 'DISPLAY',
+    textTone: 'AUTO',
+    imageStyle: 'BORDERED',
+    bgType: 'IMAGE',
+    bgColor: '#040A38',
+    bgImageUrl: '/images/hero-space-bg.jpg',
+    bgOverlayOpacity: 16,
+    bgEffect: 'STARFIELD',
+    bgEffectDensity: 72,
+    bgEffectSpeed: 55,
+    bgEffectOpacity: 85,
+    showScrollCue: true,
+  };
+
   await prisma.siteSettings.upsert({
     where: { id: 'default' },
     update: {},
@@ -94,19 +114,20 @@ async function main() {
       contactPhone: '(555) 204-8890',
       campusAddress: '420 Innovation Way, Discovery Campus, CA 94107',
       announcementEnabled: true,
-      announcementText: 'Spring 2026 Youth Robotics & Ethical Computing Open House — Registration Open',
-      announcementLinkLabel: 'View Event Details',
+      announcementText: 'Spring 2026 Admissions Open — Limited hands-on studio cohorts for ages 8–18.',
+      announcementLinkLabel: 'Explore Open House',
       announcementLinkUrl: '/news/spring-open-house-2026',
-      heroEyebrow: 'Ages 8–18 • Hands-On Tech & Critical Computing',
-      heroHeadline: 'Preparing Kids to Thrive in a Tech World Beyond AI',
+      heroEyebrow: 'YOUTH TECH ACADEMY  •  AGES 8–18',
+      heroHeadline: 'Preparing kids to thrive in a tech world beyond AI.',
       heroSubheadline:
-        'At Beyond AI University, young learners go far past prompt typing. Students build real robotics, explore computer science fundamentals, practice digital safety, and design ethical technology with live mentors.',
-      heroPrimaryCtaLabel: 'Explore Programs',
+        'Hands-on pathways in critical computing, autonomous robotics, hardware circuits, and ethical technology — built for curious young creators, not passive prompt users.',
+      heroPrimaryCtaLabel: 'Explore programs',
       heroPrimaryCtaUrl: '#programs',
       heroSecondaryCtaLabel: 'Upcoming Open House',
       heroSecondaryCtaUrl: '/news/spring-open-house-2026',
       heroImageUrl: null,
       heroImageAlt: 'Students collaborating at the Beyond AI University robotics and computing lab',
+      heroConfig: defaultHeroConfig,
       aboutHeading: 'Why Beyond AI University?',
       aboutBody:
         'AI tools change every few months, but engineering intuition, critical thinking, hardware literacy, and ethical judgment last a lifetime. Our project-based studios empower students ages 8 to 18 to understand how technology works under the hood—and to shape it responsibly.',

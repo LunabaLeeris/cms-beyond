@@ -8,15 +8,16 @@ import {
   ArrowUp,
   CheckCircle2,
   Eye,
-  Image as ImageIcon,
   Plus,
   RotateCcw,
   Trash2,
 } from 'lucide-react';
 import { FormErrorSummary } from '@/components/shared/form-error-summary';
 import { ResponsivePreviewModal } from '@/components/shared/responsive-preview-modal';
-import { SafeImage } from '@/components/shared/safe-image';
-import { SiteHeroStatsPreviewCanvas } from '@/modules/admin/components/cms-preview-renderers';
+import {
+  HeroOnlyPreviewCanvas,
+  SiteHeroStatsPreviewCanvas,
+} from '@/modules/admin/components/cms-preview-renderers';
 import { MediaPickerModal } from '@/modules/media/components/media-picker-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import type { AdminCampusStatDTO, AdminSiteSettingsDTO } from '@/modules/settings/dal';
+import { parseHeroConfig, type HeroConfig } from '@/modules/settings/hero-config';
+import { HeroStudioPanel } from './hero-studio-panel';
 
 type SettingsTab = 'branding' | 'hero' | 'stats';
 
@@ -56,6 +59,7 @@ interface SettingsFormState {
   heroSecondaryCtaUrl: string;
   heroImageUrl: string;
   heroImageAlt: string;
+  heroConfig: HeroConfig;
   aboutHeading: string;
   aboutBody: string;
   admissionsCtaLabel: string;
@@ -88,6 +92,7 @@ function toFormState(s: AdminSiteSettingsDTO): SettingsFormState {
     heroSecondaryCtaUrl: s.heroSecondaryCtaUrl ?? '',
     heroImageUrl: s.heroImageUrl ?? '',
     heroImageAlt: s.heroImageAlt ?? '',
+    heroConfig: parseHeroConfig(s.heroConfig),
     aboutHeading: s.aboutHeading,
     aboutBody: s.aboutBody,
     admissionsCtaLabel: s.admissionsCtaLabel,
@@ -122,8 +127,10 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
   );
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = React.useState(false);
-  const [mediaPickerOpen, setMediaPickerOpen] = React.useState(false);
-  const [previewOpen, setPreviewOpen] = React.useState(false);
+  const [mediaPickerTarget, setMediaPickerTarget] = React.useState<'featured' | 'background' | null>(
+    null,
+  );
+  const [previewMode, setPreviewMode] = React.useState<'site' | 'hero' | null>(null);
   const [feedback, setFeedback] = React.useState<{
     type: 'success' | 'error';
     text: string;
@@ -141,6 +148,17 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
       delete copy[key];
       return copy;
     });
+    setFeedback(null);
+  }
+
+  function updateHeroConfig(patch: Partial<HeroConfig>) {
+    setForm((prev) => ({
+      ...prev,
+      heroConfig: {
+        ...prev.heroConfig,
+        ...patch,
+      },
+    }));
     setFeedback(null);
   }
 
@@ -227,6 +245,10 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
             heroSecondaryCtaUrl: form.heroSecondaryCtaUrl.trim(),
             heroImageUrl: form.heroImageUrl.trim(),
             heroImageAlt: form.heroImageAlt.trim() || null,
+            heroConfig: {
+              ...form.heroConfig,
+              bgImageUrl: form.heroConfig.bgImageUrl?.trim() || null,
+            },
             aboutHeading: form.aboutHeading,
             aboutBody: form.aboutBody,
             admissionsCtaLabel: form.admissionsCtaLabel,
@@ -350,7 +372,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
             variant="outline"
             size="sm"
             className="bg-white"
-            onClick={() => setPreviewOpen(true)}
+            onClick={() => setPreviewMode('site')}
           >
             <Eye className="h-3.5 w-3.5" />
             Preview Site &amp; Hero
@@ -601,189 +623,30 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
         </div>
       ) : null}
 
-      {/* Tab 2: Hero Content */}
+      {/* Tab 2: Hero Content (Hero Studio) */}
       {activeTab === 'hero' ? (
-        <div className="flex flex-col gap-5 rounded-xl border border-zinc-300 bg-white p-6">
-          <h2 className="text-base font-bold text-zinc-900">2. Hero Content &amp; Campus Photo</h2>
-
-          <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
-            <div className="flex flex-col gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="heroEyebrow" className="text-xs font-semibold">
-                  Eyebrow Badge
-                </Label>
-                <Input
-                  id="heroEyebrow"
-                  value={form.heroEyebrow}
-                  onChange={(e) => updateField('heroEyebrow', e.target.value)}
-                  placeholder="Ages 8–18 • Hands-On Tech"
-                  disabled={isSaving}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="heroHeadline" className="text-xs font-semibold">
-                  Hero Headline
-                </Label>
-                <Input
-                  id="heroHeadline"
-                  value={form.heroHeadline}
-                  onChange={(e) => updateField('heroHeadline', e.target.value)}
-                  disabled={isSaving}
-                />
-                {fieldErrors.heroHeadline ? (
-                  <p className="text-xs font-medium text-red-700">{fieldErrors.heroHeadline}</p>
-                ) : null}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="heroSubheadline" className="text-xs font-semibold">
-                  Hero Subheadline
-                </Label>
-                <Textarea
-                  id="heroSubheadline"
-                  value={form.heroSubheadline}
-                  onChange={(e) => updateField('heroSubheadline', e.target.value)}
-                  disabled={isSaving}
-                />
-                {fieldErrors.heroSubheadline ? (
-                  <p className="text-xs font-medium text-red-700">{fieldErrors.heroSubheadline}</p>
-                ) : null}
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="heroPrimaryCtaLabel" className="text-xs font-semibold">
-                    Primary CTA Label
-                  </Label>
-                  <Input
-                    id="heroPrimaryCtaLabel"
-                    value={form.heroPrimaryCtaLabel}
-                    onChange={(e) => updateField('heroPrimaryCtaLabel', e.target.value)}
-                    disabled={isSaving}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="heroPrimaryCtaUrl" className="text-xs font-semibold">
-                    Primary CTA URL
-                  </Label>
-                  <Input
-                    id="heroPrimaryCtaUrl"
-                    value={form.heroPrimaryCtaUrl}
-                    onChange={(e) => updateField('heroPrimaryCtaUrl', e.target.value)}
-                    placeholder="#programs"
-                    disabled={isSaving}
-                  />
-                  {fieldErrors.heroPrimaryCtaUrl ? (
-                    <p className="text-xs font-medium text-red-700">
-                      {fieldErrors.heroPrimaryCtaUrl}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="heroSecondaryCtaLabel" className="text-xs font-semibold">
-                    Secondary CTA Label (Optional)
-                  </Label>
-                  <Input
-                    id="heroSecondaryCtaLabel"
-                    value={form.heroSecondaryCtaLabel}
-                    onChange={(e) => updateField('heroSecondaryCtaLabel', e.target.value)}
-                    disabled={isSaving}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="heroSecondaryCtaUrl" className="text-xs font-semibold">
-                    Secondary CTA URL (Optional)
-                  </Label>
-                  <Input
-                    id="heroSecondaryCtaUrl"
-                    value={form.heroSecondaryCtaUrl}
-                    onChange={(e) => updateField('heroSecondaryCtaUrl', e.target.value)}
-                    placeholder="/news/spring-open-house-2026"
-                    disabled={isSaving}
-                  />
-                  {fieldErrors.heroSecondaryCtaUrl ? (
-                    <p className="text-xs font-medium text-red-700">
-                      {fieldErrors.heroSecondaryCtaUrl}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-
-            {/* Hero Image Column */}
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-zinc-900">Hero Campus Image</span>
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-7 px-2.5 text-[11px]"
-                    disabled={isSaving}
-                    onClick={() => setMediaPickerOpen(true)}
-                  >
-                    <ImageIcon className="h-3.5 w-3.5" />
-                    Choose / Upload Image
-                  </Button>
-                  {form.heroImageUrl ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 px-2 text-[11px]"
-                      disabled={isSaving}
-                      onClick={() => {
-                        updateField('heroImageUrl', '');
-                        updateField('heroImageAlt', '');
-                      }}
-                    >
-                      Clear
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
-              <SafeImage
-                src={form.heroImageUrl || null}
-                alt={form.heroImageAlt || form.schoolName}
-                placeholderLabel="Hero Photo Preview"
-                className="h-[180px] w-full"
-              />
-              <div className="space-y-1.5">
-                <Label htmlFor="heroImageUrl" className="text-xs font-semibold">
-                  Hero Image URL (https:// or /api/v1/media/...)
-                </Label>
-                <Input
-                  id="heroImageUrl"
-                  value={form.heroImageUrl}
-                  onChange={(e) => updateField('heroImageUrl', e.target.value)}
-                  placeholder="https://... or /api/v1/media/..."
-                  disabled={isSaving}
-                />
-                {fieldErrors.heroImageUrl ? (
-                  <p className="text-xs font-medium text-red-700">{fieldErrors.heroImageUrl}</p>
-                ) : null}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="heroImageAlt" className="text-xs font-semibold">
-                  Image Alt Text
-                </Label>
-                <Input
-                  id="heroImageAlt"
-                  value={form.heroImageAlt}
-                  onChange={(e) => updateField('heroImageAlt', e.target.value)}
-                  placeholder="Describe the campus photo for screen readers"
-                  disabled={isSaving}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        <HeroStudioPanel
+          values={{
+            schoolName: form.schoolName,
+            heroEyebrow: form.heroEyebrow,
+            heroHeadline: form.heroHeadline,
+            heroSubheadline: form.heroSubheadline,
+            heroPrimaryCtaLabel: form.heroPrimaryCtaLabel,
+            heroPrimaryCtaUrl: form.heroPrimaryCtaUrl,
+            heroSecondaryCtaLabel: form.heroSecondaryCtaLabel,
+            heroSecondaryCtaUrl: form.heroSecondaryCtaUrl,
+            heroImageUrl: form.heroImageUrl,
+            heroImageAlt: form.heroImageAlt,
+            heroConfig: form.heroConfig,
+          }}
+          fieldErrors={fieldErrors}
+          disabled={isSaving}
+          onFieldChange={(key, value) => updateField(key, value)}
+          onConfigChange={updateHeroConfig}
+          onOpenFeaturedMediaPicker={() => setMediaPickerTarget('featured')}
+          onOpenBgMediaPicker={() => setMediaPickerTarget('background')}
+          onOpenHeroPreview={() => setPreviewMode('hero')}
+        />
       ) : null}
 
       {/* Tab 3: Campus Stats */}
@@ -926,31 +789,55 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
       </div>
 
       <MediaPickerModal
-        open={mediaPickerOpen}
-        onClose={() => setMediaPickerOpen(false)}
+        open={mediaPickerTarget !== null}
+        onClose={() => setMediaPickerTarget(null)}
         defaultFolderSlug="hero-banners"
-        title="Choose or Upload Hero Campus Image"
-        initialUrl={form.heroImageUrl}
-        initialAltText={form.heroImageAlt}
+        title={
+          mediaPickerTarget === 'background'
+            ? 'Choose or Upload Hero Background Image'
+            : 'Choose or Upload Hero Featured Image'
+        }
+        initialUrl={
+          mediaPickerTarget === 'background'
+            ? (form.heroConfig.bgImageUrl ?? '')
+            : form.heroImageUrl
+        }
+        initialAltText={mediaPickerTarget === 'background' ? '' : form.heroImageAlt}
         onSelect={({ url, altText }) => {
-          updateField('heroImageUrl', url);
-          updateField('heroImageAlt', altText);
+          if (mediaPickerTarget === 'background') {
+            updateHeroConfig({ bgType: 'IMAGE', bgImageUrl: url });
+          } else {
+            updateField('heroImageUrl', url);
+            updateField('heroImageAlt', altText);
+          }
         }}
       />
 
       <ResponsivePreviewModal
-        open={previewOpen}
-        onClose={() => setPreviewOpen(false)}
-        title="Site Branding, Hero & Campus Stats Preview"
-        subtitle="Reflects your live unsaved edits across Branding, Hero Content, and Campus Stats"
+        open={previewMode !== null}
+        onClose={() => setPreviewMode(null)}
+        title={
+          previewMode === 'hero'
+            ? 'Hero Studio Responsive Preview'
+            : 'Site Branding, Hero & Campus Stats Preview'
+        }
+        subtitle={
+          previewMode === 'hero'
+            ? 'Live Desktop (1200px), Tablet (768px), and Mobile (390px) preview of your Hero layout, background, and animated canvas'
+            : 'Reflects your live unsaved edits across Branding, Hero Content, and Campus Stats'
+        }
       >
-        {(viewport) => (
-          <SiteHeroStatsPreviewCanvas
-            settings={form}
-            stats={stats}
-            viewport={viewport}
-          />
-        )}
+        {(viewport) =>
+          previewMode === 'hero' ? (
+            <HeroOnlyPreviewCanvas settings={form} viewport={viewport} />
+          ) : (
+            <SiteHeroStatsPreviewCanvas
+              settings={form}
+              stats={stats}
+              viewport={viewport}
+            />
+          )
+        }
       </ResponsivePreviewModal>
     </div>
   );

@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { SafeImage } from '@/components/shared/safe-image';
 import { Badge } from '@/components/ui/badge';
 import { isSafeUrl } from '@/lib/validation/url';
 import type { PublicLandingDataDTO, PublicLandingSectionDTO } from '@/modules/public/dal';
+import { HeroSection } from './hero-section';
 import { NewsSection } from './news-section';
 import { ProgramsSection } from './programs-section';
 import { PublicFooter } from './public-footer';
@@ -79,49 +79,20 @@ export function LandingPageView({ data }: LandingPageViewProps) {
     switch (section.key) {
       case 'HERO':
         return (
-          <section key={section.key} data-section-key="HERO" className="bg-white py-12 lg:py-[72px]">
-            <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 lg:grid-cols-[1fr_560px] lg:gap-16 lg:px-20">
-              <div className="flex flex-col items-start gap-5">
-                {settings.heroEyebrow ? (
-                  <Badge variant="secondary">{settings.heroEyebrow}</Badge>
-                ) : null}
-                <h1 className="text-3xl font-bold leading-tight tracking-tight text-zinc-900 sm:text-[44px] sm:leading-[54px]">
-                  {settings.heroHeadline}
-                </h1>
-                <p className="text-base leading-7 text-zinc-600 sm:text-[17px]">
-                  {settings.heroSubheadline}
-                </p>
-
-                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                  <SafeCtaLink
-                    href={settings.heroPrimaryCtaUrl}
-                    label={settings.heroPrimaryCtaLabel}
-                    variant="primary"
-                    analyticsSlug="hero-primary-cta"
-                  />
-                  {settings.heroSecondaryCtaLabel && settings.heroSecondaryCtaUrl ? (
-                    <SafeCtaLink
-                      href={settings.heroSecondaryCtaUrl}
-                      label={settings.heroSecondaryCtaLabel}
-                      variant="secondary"
-                      analyticsSlug="hero-secondary-cta"
-                    />
-                  ) : null}
-                </div>
-
-                <p className="text-xs font-medium text-zinc-500">
-                  All content managed live via Staff CMS • Youth-safe public site
-                </p>
-              </div>
-
-              <SafeImage
-                src={settings.heroImageUrl}
-                alt={settings.heroImageAlt ?? settings.schoolName}
-                placeholderLabel="Hero Campus Photo"
-                className="h-[260px] w-full sm:h-[340px] lg:h-[380px]"
-              />
-            </div>
-          </section>
+          <HeroSection
+            key={section.key}
+            schoolName={settings.schoolName}
+            eyebrow={settings.heroEyebrow}
+            headline={section.heading?.trim() || settings.heroHeadline}
+            subheadline={section.subtitle?.trim() || settings.heroSubheadline}
+            primaryCtaLabel={settings.heroPrimaryCtaLabel}
+            primaryCtaUrl={settings.heroPrimaryCtaUrl}
+            secondaryCtaLabel={settings.heroSecondaryCtaLabel}
+            secondaryCtaUrl={settings.heroSecondaryCtaUrl}
+            imageUrl={settings.heroImageUrl}
+            imageAlt={settings.heroImageAlt}
+            heroConfig={settings.heroConfig}
+          />
         );
 
       case 'STATS':
@@ -228,10 +199,13 @@ export function LandingPageView({ data }: LandingPageViewProps) {
       {showAnnouncement ? (
         <div
           data-section-key="ANNOUNCEMENT"
-          className="bg-zinc-900 px-5 py-2.5 text-center text-[13px] text-white lg:px-20"
+          className="bg-[#040A38] px-5 py-2.5 text-center text-xs text-white lg:px-20"
         >
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-4 gap-y-1">
-            <span className="font-medium">{settings.announcementText}</span>
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-2 font-medium">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#2ED45A]" />
+              {settings.announcementText}
+            </span>
             {settings.announcementLinkLabel && settings.announcementLinkUrl && isSafeUrl(settings.announcementLinkUrl) ? (
               <Link
                 href={settings.announcementLinkUrl}
@@ -239,7 +213,7 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                 data-analytics-type="LANDING"
                 data-analytics-slug="announcement-banner"
                 data-analytics-path="/"
-                className="inline-flex items-center gap-1 font-semibold underline underline-offset-4 hover:text-zinc-300"
+                className="inline-flex items-center gap-1 font-semibold text-[#2ED45A] transition-colors hover:text-[#6EE7B7]"
               >
                 {settings.announcementLinkLabel}
                 <ArrowRight className="h-3.5 w-3.5" />

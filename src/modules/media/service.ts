@@ -1,7 +1,8 @@
 import 'server-only';
 
-import type { Role } from '@prisma/client';
+import type { Prisma, Role } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
+import { parseHeroConfig } from '@/modules/settings/hero-config';
 import { CACHE_TAGS, invalidateTags } from '@/server/cache/tags';
 import { prisma } from '@/server/db/prisma';
 import {
@@ -401,6 +402,16 @@ export async function deleteMediaAsset(id: string, actor: MediaActor): Promise<v
 
   const assetUrl = getMediaAssetUrl(existing);
 
+  const currentSettings = await prisma.siteSettings.findUnique({
+    where: { id: 'default' },
+    select: { heroConfig: true },
+  });
+  const parsedHeroConfig = currentSettings ? parseHeroConfig(currentSettings.heroConfig) : null;
+  const clearBgImage = Boolean(parsedHeroConfig && parsedHeroConfig.bgImageUrl === assetUrl);
+  const nextHeroConfig = clearBgImage && parsedHeroConfig
+    ? { ...parsedHeroConfig, bgType: 'COLOR' as const, bgImageUrl: null }
+    : null;
+
   const [clearedSettings, clearedPrograms, clearedNews] = await prisma.$transaction([
     prisma.siteSettings.updateMany({
       where: { heroImageUrl: assetUrl },
@@ -414,6 +425,14 @@ export async function deleteMediaAsset(id: string, actor: MediaActor): Promise<v
       where: { imageUrl: assetUrl },
       data: { imageUrl: null, imageAlt: null },
     }),
+    ...(clearBgImage && nextHeroConfig
+      ? [
+          prisma.siteSettings.update({
+            where: { id: 'default' },
+            data: { heroConfig: nextHeroConfig as unknown as Prisma.InputJsonValue },
+          }),
+        ]
+      : []),
     prisma.mediaAsset.delete({ where: { id } }),
   ]);
 
@@ -421,11 +440,15 @@ export async function deleteMediaAsset(id: string, actor: MediaActor): Promise<v
     await deleteUploadedImage(existing.storageKey).catch(() => undefined);
   }
 
-  const clearedRefs = clearedSettings.count + clearedPrograms.count + clearedNews.count;
+  const clearedRefs =
+    clearedSettings.count +
+    (clearBgImage ? 1 : 0) +
+    clearedPrograms.count +
+    clearedNews.count;
 
   invalidateTags(
     CACHE_TAGS.MEDIA,
-    ...(clearedSettings.count > 0 ? [CACHE_TAGS.SETTINGS] : []),
+    ...(clearedSettings.count > 0 || clearBgImage ? [CACHE_TAGS.SETTINGS] : []),
     ...(clearedPrograms.count > 0 ? [CACHE_TAGS.PROGRAMS] : []),
     ...(clearedNews.count > 0 ? [CACHE_TAGS.NEWS] : []),
   );

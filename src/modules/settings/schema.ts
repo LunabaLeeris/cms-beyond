@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { optionalSafeUrlSchema, safeUrlSchema } from '@/lib/validation/url';
+import { heroConfigSchema } from './hero-config';
 
 export const siteSettingsUpdateSchema = z
   .object({
@@ -21,6 +22,7 @@ export const siteSettingsUpdateSchema = z
     heroSecondaryCtaUrl: optionalSafeUrlSchema,
     heroImageUrl: optionalSafeUrlSchema,
     heroImageAlt: z.string().trim().max(200).nullable().optional(),
+    heroConfig: heroConfigSchema.optional(),
     aboutHeading: z.string().trim().min(4, 'About heading is required').max(140),
     aboutBody: z.string().trim().min(10, 'About description is required').max(1200),
     admissionsCtaLabel: z.string().trim().min(1, 'Admissions CTA label is required').max(60),

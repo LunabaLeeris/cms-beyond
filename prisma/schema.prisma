@@ -142,6 +142,7 @@ model SiteSettings {
   heroSecondaryCtaUrl   String?
   heroImageUrl          String?
   heroImageAlt          String?
+  heroConfig            Json?
   aboutHeading          String
   aboutBody             String
   admissionsCtaLabel    String

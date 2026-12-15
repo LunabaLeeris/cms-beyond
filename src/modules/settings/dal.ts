@@ -1,8 +1,9 @@
 import 'server-only';
-import type { PrismaClient } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 import { assertStaffRole, type StaffSessionUser } from '@/server/auth/guard';
 import { prisma } from '@/server/db/prisma';
 import { NotFoundError } from '@/server/http/errors';
+import { DEFAULT_HERO_CONFIG, parseHeroConfig, type HeroConfig } from './hero-config';
 import type {
   CampusStatCreateInput,
   CampusStatsBatchInput,
@@ -30,6 +31,7 @@ export interface AdminSiteSettingsDTO {
   heroSecondaryCtaUrl: string | null;
   heroImageUrl: string | null;
   heroImageAlt: string | null;
+  heroConfig?: HeroConfig;
   aboutHeading: string;
   aboutBody: string;
   admissionsCtaLabel: string;
@@ -68,6 +70,7 @@ const DEFAULT_SETTINGS_CREATE = {
   heroSecondaryCtaUrl: null,
   heroImageUrl: null,
   heroImageAlt: null,
+  heroConfig: DEFAULT_HERO_CONFIG as unknown as Prisma.InputJsonValue,
   aboutHeading: 'Why Beyond AI University?',
   aboutBody: 'Teaching foundational computing and engineering craft for ages 8-18.',
   admissionsCtaLabel: 'Explore Learning Tracks',
@@ -87,6 +90,7 @@ export async function getAdminSettings(
 
   return {
     ...row,
+    heroConfig: parseHeroConfig(row.heroConfig),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -117,6 +121,9 @@ export async function updateAdminSettings(
     heroSecondaryCtaUrl: input.heroSecondaryCtaUrl ?? null,
     heroImageUrl: input.heroImageUrl ?? null,
     heroImageAlt: input.heroImageAlt || null,
+    ...(input.heroConfig !== undefined
+      ? { heroConfig: input.heroConfig as unknown as Prisma.InputJsonValue }
+      : {}),
     aboutHeading: input.aboutHeading,
     aboutBody: input.aboutBody,
     admissionsCtaLabel: input.admissionsCtaLabel,
@@ -153,6 +160,7 @@ export async function updateAdminSettings(
 
   return {
     ...updated,
+    heroConfig: parseHeroConfig(updated.heroConfig),
     updatedAt: updated.updatedAt.toISOString(),
   };
 }

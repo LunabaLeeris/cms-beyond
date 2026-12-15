@@ -30,3 +30,11 @@ if (process.env.TEST_DATABASE_URL) {
 
 // Allow server-only DAL modules to be unit-tested cleanly inside Vitest
 vi.mock('server-only', () => ({}));
+
+// Silence jsdom's unimplemented canvas getContext warning while keeping canvas rendering graceful
+if (typeof HTMLCanvasElement !== 'undefined') {
+  Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+    configurable: true,
+    value: () => null,
+  });
+}
