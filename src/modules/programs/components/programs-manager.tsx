@@ -7,6 +7,7 @@ import {
   AlertCircle,
   CheckCircle2,
   ExternalLink,
+  Eye,
   Image as ImageIcon,
   Plus,
   Search,
@@ -15,7 +16,12 @@ import {
 } from 'lucide-react';
 import { FormErrorSummary } from '@/components/shared/form-error-summary';
 import { MarkdownEditor } from '@/components/shared/markdown-editor';
+import { ResponsivePreviewModal } from '@/components/shared/responsive-preview-modal';
 import { SafeImage } from '@/components/shared/safe-image';
+import {
+  ProgramPreviewCanvas,
+  type ProgramPreviewData,
+} from '@/modules/admin/components/cms-preview-renderers';
 import { MediaPickerModal } from '@/modules/media/components/media-picker-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -99,6 +105,8 @@ export function ProgramsManager({ initialPrograms }: ProgramsManagerProps) {
   const [drawerErrorMessage, setDrawerErrorMessage] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [mediaPickerOpen, setMediaPickerOpen] = React.useState(false);
+  const [previewTarget, setPreviewTarget] = React.useState<ProgramPreviewData | null>(null);
+  const [previewMode, setPreviewMode] = React.useState<'card' | 'detail'>('card');
   const [deleteTarget, setDeleteTarget] = React.useState<AdminProgramDTO | null>(null);
   const [feedback, setFeedback] = React.useState<{
     type: 'success' | 'error';
@@ -403,6 +411,28 @@ export function ProgramsManager({ initialPrograms }: ProgramsManagerProps) {
                               ) : null}
                               <button
                                 type="button"
+                                onClick={() => {
+                                  setPreviewMode('card');
+                                  setPreviewTarget({
+                                    title: program.title,
+                                    slug: program.slug,
+                                    ageGroup: program.ageGroup,
+                                    duration: program.duration ?? '',
+                                    format: program.format ?? '',
+                                    summary: program.summary,
+                                    bodyMarkdown: program.bodyMarkdown,
+                                    imageUrl: program.imageUrl ?? '',
+                                    imageAlt: program.imageAlt ?? '',
+                                    status: program.status,
+                                  });
+                                }}
+                                className="inline-flex items-center gap-1 rounded border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100"
+                              >
+                                <Eye className="h-3 w-3" />
+                                Preview
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => openEditDrawer(program)}
                                 className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100"
                               >
@@ -449,14 +479,40 @@ export function ProgramsManager({ initialPrograms }: ProgramsManagerProps) {
                   {form.status}
                 </Badge>
               </div>
-              <button
-                type="button"
-                aria-label="Close editor"
-                onClick={() => setDrawerOpen(false)}
-                className="rounded border border-zinc-300 bg-white p-1 text-zinc-700 hover:bg-zinc-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 px-2.5 text-[11px]"
+                  onClick={() => {
+                    setPreviewMode('card');
+                    setPreviewTarget({
+                      title: form.title,
+                      slug: form.slug,
+                      ageGroup: form.ageGroup,
+                      duration: form.duration,
+                      format: form.format,
+                      summary: form.summary,
+                      bodyMarkdown: form.bodyMarkdown,
+                      imageUrl: form.imageUrl,
+                      imageAlt: form.imageAlt,
+                      status: form.status,
+                    });
+                  }}
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  Preview Card
+                </Button>
+                <button
+                  type="button"
+                  aria-label="Close editor"
+                  onClick={() => setDrawerOpen(false)}
+                  className="rounded border border-zinc-300 bg-white p-1 text-zinc-700 hover:bg-zinc-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             <div className="space-y-3.5">
@@ -789,6 +845,28 @@ export function ProgramsManager({ initialPrograms }: ProgramsManagerProps) {
           setForm((prev) => ({ ...prev, imageUrl: url, imageAlt: altText }));
         }}
       />
+
+      <ResponsivePreviewModal
+        open={Boolean(previewTarget)}
+        onClose={() => setPreviewTarget(null)}
+        title={`Program Preview: ${previewTarget?.title.trim() || 'Untitled Program'}`}
+        viewModes={[
+          { id: 'card', label: 'Landing Card' },
+          { id: 'detail', label: 'Detail Page' },
+        ]}
+        activeViewMode={previewMode}
+        onViewModeChange={(mode) => setPreviewMode(mode as 'card' | 'detail')}
+      >
+        {(viewport) =>
+          previewTarget ? (
+            <ProgramPreviewCanvas
+              program={previewTarget}
+              viewport={viewport}
+              mode={previewMode}
+            />
+          ) : null
+        }
+      </ResponsivePreviewModal>
     </div>
   );
 }

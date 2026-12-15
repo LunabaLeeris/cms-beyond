@@ -2,19 +2,32 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, ArrowDown, ArrowUp, CheckCircle2, GripVertical, Pencil, RotateCcw } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowDown,
+  ArrowUp,
+  CheckCircle2,
+  Eye,
+  GripVertical,
+  Pencil,
+  RotateCcw,
+} from 'lucide-react';
+import { ResponsivePreviewModal } from '@/components/shared/responsive-preview-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { LandingSectionsPreviewCanvas } from '@/modules/admin/components/cms-preview-renderers';
+import type { PublicLandingDataDTO } from '@/modules/public/dal';
 import type { AdminLandingSectionDTO } from '@/modules/sections/dal';
 
 export interface SectionManagerProps {
   initialSections: AdminLandingSectionDTO[];
+  initialLandingData?: PublicLandingDataDTO;
 }
 
-export function SectionManager({ initialSections }: SectionManagerProps) {
+export function SectionManager({ initialSections, initialLandingData }: SectionManagerProps) {
   const router = useRouter();
   const [sections, setSections] = React.useState<AdminLandingSectionDTO[]>(() =>
     [...initialSections].sort((a, b) => a.sortOrder - b.sortOrder),
@@ -23,6 +36,7 @@ export function SectionManager({ initialSections }: SectionManagerProps) {
     [...initialSections].sort((a, b) => a.sortOrder - b.sortOrder),
   );
   const [editingKey, setEditingKey] = React.useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = React.useState(false);
   const [isSaving, setIsSaving] = React.useState(false);
   const [statusMessage, setStatusMessage] = React.useState<{
     type: 'success' | 'error';
@@ -126,9 +140,23 @@ export function SectionManager({ initialSections }: SectionManagerProps) {
           Toggle any landing page section Visible/Hidden or reorder using Up/Down buttons. Saving
           updates the live public landing page immediately.
         </p>
-        <Badge variant="outline" className="border-zinc-500 bg-white text-zinc-700">
-          {visibleCount} of {sections.length} Visible
-        </Badge>
+        <div className="flex items-center gap-2">
+          {initialLandingData ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="bg-white"
+              onClick={() => setPreviewOpen(true)}
+            >
+              <Eye className="h-3.5 w-3.5" />
+              Preview Landing Page
+            </Button>
+          ) : null}
+          <Badge variant="outline" className="border-zinc-500 bg-white text-zinc-700">
+            {visibleCount} of {sections.length} Visible
+          </Badge>
+        </div>
       </div>
 
       {/* Save Feedback */}
@@ -306,6 +334,23 @@ export function SectionManager({ initialSections }: SectionManagerProps) {
           </Button>
         </div>
       </div>
+
+      {initialLandingData ? (
+        <ResponsivePreviewModal
+          open={previewOpen}
+          onClose={() => setPreviewOpen(false)}
+          title="Landing Page Sections Layout Preview"
+          subtitle="Reflects your live unsaved visibility toggles, section order, and custom headings"
+        >
+          {(viewport) => (
+            <LandingSectionsPreviewCanvas
+              draftSections={sections}
+              landingData={initialLandingData}
+              viewport={viewport}
+            />
+          )}
+        </ResponsivePreviewModal>
+      ) : null}
     </div>
   );
 }

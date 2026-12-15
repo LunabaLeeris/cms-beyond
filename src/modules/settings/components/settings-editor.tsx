@@ -7,13 +7,16 @@ import {
   ArrowDown,
   ArrowUp,
   CheckCircle2,
+  Eye,
   Image as ImageIcon,
   Plus,
   RotateCcw,
   Trash2,
 } from 'lucide-react';
 import { FormErrorSummary } from '@/components/shared/form-error-summary';
+import { ResponsivePreviewModal } from '@/components/shared/responsive-preview-modal';
 import { SafeImage } from '@/components/shared/safe-image';
+import { SiteHeroStatsPreviewCanvas } from '@/modules/admin/components/cms-preview-renderers';
 import { MediaPickerModal } from '@/modules/media/components/media-picker-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -120,6 +123,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = React.useState(false);
   const [mediaPickerOpen, setMediaPickerOpen] = React.useState(false);
+  const [previewOpen, setPreviewOpen] = React.useState(false);
   const [feedback, setFeedback] = React.useState<{
     type: 'success' | 'error';
     text: string;
@@ -340,7 +344,19 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
           })}
         </div>
 
-        <Badge variant="default">ADMIN ONLY</Badge>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="bg-white"
+            onClick={() => setPreviewOpen(true)}
+          >
+            <Eye className="h-3.5 w-3.5" />
+            Preview Site &amp; Hero
+          </Button>
+          <Badge variant="default">ADMIN ONLY</Badge>
+        </div>
       </div>
 
       {/* Feedback Banner */}
@@ -921,6 +937,21 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
           updateField('heroImageAlt', altText);
         }}
       />
+
+      <ResponsivePreviewModal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        title="Site Branding, Hero & Campus Stats Preview"
+        subtitle="Reflects your live unsaved edits across Branding, Hero Content, and Campus Stats"
+      >
+        {(viewport) => (
+          <SiteHeroStatsPreviewCanvas
+            settings={form}
+            stats={stats}
+            viewport={viewport}
+          />
+        )}
+      </ResponsivePreviewModal>
     </div>
   );
 }

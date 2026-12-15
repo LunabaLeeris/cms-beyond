@@ -7,6 +7,7 @@ import {
   AlertCircle,
   CheckCircle2,
   ExternalLink,
+  Eye,
   Image as ImageIcon,
   Plus,
   Search,
@@ -15,7 +16,12 @@ import {
 } from 'lucide-react';
 import { FormErrorSummary } from '@/components/shared/form-error-summary';
 import { MarkdownEditor } from '@/components/shared/markdown-editor';
+import { ResponsivePreviewModal } from '@/components/shared/responsive-preview-modal';
 import { SafeImage } from '@/components/shared/safe-image';
+import {
+  NewsPreviewCanvas,
+  type NewsPreviewData,
+} from '@/modules/admin/components/cms-preview-renderers';
 import { MediaPickerModal } from '@/modules/media/components/media-picker-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -101,6 +107,8 @@ export function NewsManager({ initialNews }: NewsManagerProps) {
   const [drawerErrorMessage, setDrawerErrorMessage] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [mediaPickerOpen, setMediaPickerOpen] = React.useState(false);
+  const [previewTarget, setPreviewTarget] = React.useState<NewsPreviewData | null>(null);
+  const [previewMode, setPreviewMode] = React.useState<'card' | 'detail'>('card');
   const [deleteTarget, setDeleteTarget] = React.useState<AdminNewsDTO | null>(null);
   const [feedback, setFeedback] = React.useState<{
     type: 'success' | 'error';
@@ -405,6 +413,28 @@ export function NewsManager({ initialNews }: NewsManagerProps) {
                               ) : null}
                               <button
                                 type="button"
+                                onClick={() => {
+                                  setPreviewMode('card');
+                                  setPreviewTarget({
+                                    title: item.title,
+                                    slug: item.slug,
+                                    type: item.type,
+                                    eventDate: toDateInputValue(item.eventDate),
+                                    eventLocation: item.eventLocation ?? '',
+                                    excerpt: item.excerpt,
+                                    bodyMarkdown: item.bodyMarkdown,
+                                    imageUrl: item.imageUrl ?? '',
+                                    imageAlt: item.imageAlt ?? '',
+                                    status: item.status,
+                                  });
+                                }}
+                                className="inline-flex items-center gap-1 rounded border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100"
+                              >
+                                <Eye className="h-3 w-3" />
+                                Preview
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => openEditDrawer(item)}
                                 className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100"
                               >
@@ -451,14 +481,40 @@ export function NewsManager({ initialNews }: NewsManagerProps) {
                   {form.status}
                 </Badge>
               </div>
-              <button
-                type="button"
-                aria-label="Close editor"
-                onClick={() => setDrawerOpen(false)}
-                className="rounded border border-zinc-300 bg-white p-1 text-zinc-700 hover:bg-zinc-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 px-2.5 text-[11px]"
+                  onClick={() => {
+                    setPreviewMode('card');
+                    setPreviewTarget({
+                      title: form.title,
+                      slug: form.slug,
+                      type: form.type,
+                      eventDate: form.eventDate,
+                      eventLocation: form.eventLocation,
+                      excerpt: form.excerpt,
+                      bodyMarkdown: form.bodyMarkdown,
+                      imageUrl: form.imageUrl,
+                      imageAlt: form.imageAlt,
+                      status: form.status,
+                    });
+                  }}
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  Preview Card
+                </Button>
+                <button
+                  type="button"
+                  aria-label="Close editor"
+                  onClick={() => setDrawerOpen(false)}
+                  className="rounded border border-zinc-300 bg-white p-1 text-zinc-700 hover:bg-zinc-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             <div className="space-y-3.5">
@@ -791,6 +847,24 @@ export function NewsManager({ initialNews }: NewsManagerProps) {
           setForm((prev) => ({ ...prev, imageUrl: url, imageAlt: altText }));
         }}
       />
+
+      <ResponsivePreviewModal
+        open={Boolean(previewTarget)}
+        onClose={() => setPreviewTarget(null)}
+        title={`News Preview: ${previewTarget?.title.trim() || 'Untitled Post'}`}
+        viewModes={[
+          { id: 'card', label: 'Landing Card' },
+          { id: 'detail', label: 'Detail Page' },
+        ]}
+        activeViewMode={previewMode}
+        onViewModeChange={(mode) => setPreviewMode(mode as 'card' | 'detail')}
+      >
+        {(viewport) =>
+          previewTarget ? (
+            <NewsPreviewCanvas item={previewTarget} viewport={viewport} mode={previewMode} />
+          ) : null
+        }
+      </ResponsivePreviewModal>
     </div>
   );
 }
