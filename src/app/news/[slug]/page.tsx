@@ -5,7 +5,7 @@ import { DetailPageShell } from '@/modules/public/components/detail-page-shell';
 import {
   getPublicSiteSettings,
   getPublishedNewsBySlug,
-  getRelatedPublicItems,
+  getRelatedPublishedNews,
 } from '@/modules/public/dal';
 
 export const dynamic = 'force-dynamic';
@@ -44,10 +44,10 @@ export async function generateMetadata({ params }: NewsDetailPageProps): Promise
 
 export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
   const { slug } = await params;
-  const [item, settings, relatedItems] = await Promise.all([
+  const [item, settings, relatedNews] = await Promise.all([
     getPublishedNewsBySlug(slug),
     getPublicSiteSettings(),
-    getRelatedPublicItems(slug),
+    getRelatedPublishedNews(slug, 3),
   ]);
 
   if (!item) {
@@ -85,7 +85,7 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
         bodyMarkdown={item.bodyMarkdown}
         sidebarTitle={item.type === 'EVENT' ? 'Event Information' : 'Update Details'}
         facts={facts}
-        relatedItems={relatedItems}
+        relatedNews={relatedNews}
       />
     </>
   );

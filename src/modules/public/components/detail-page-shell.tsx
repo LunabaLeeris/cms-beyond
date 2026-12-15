@@ -2,7 +2,11 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { SafeMarkdown } from '@/components/shared/safe-markdown';
 import { isSafeUrl } from '@/lib/validation/url';
-import type { PublicSiteSettingsDTO, RelatedPublicItemDTO } from '@/modules/public/dal';
+import type {
+  PublicNewsDTO,
+  PublicSiteSettingsDTO,
+  RelatedPublicItemDTO,
+} from '@/modules/public/dal';
 import { PublicFooter } from './public-footer';
 import { PublicHeader } from './public-header';
 
@@ -24,7 +28,19 @@ export interface DetailPageShellProps {
   bodyMarkdown: string;
   sidebarTitle: string;
   facts: DetailFactRow[];
-  relatedItems: RelatedPublicItemDTO[];
+  relatedItems?: RelatedPublicItemDTO[];
+  relatedNews?: PublicNewsDTO[];
+}
+
+function formatShortDate(iso: string | null): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
 }
 
 export function DetailPageShell({
@@ -40,7 +56,8 @@ export function DetailPageShell({
   bodyMarkdown,
   sidebarTitle,
   facts,
-  relatedItems,
+  relatedItems = [],
+  relatedNews = [],
 }: DetailPageShellProps) {
   const ctaHref = isSafeUrl(settings.admissionsCtaUrl) ? settings.admissionsCtaUrl : '/#programs';
   const isExternalCta = ctaHref.startsWith('http://') || ctaHref.startsWith('https://');
@@ -101,13 +118,13 @@ export function DetailPageShell({
         </section>
 
         {/* Two-Column Article + Space Navy Info Rail */}
-        <section className="mx-auto grid max-w-[1440px] items-start gap-10 px-5 pb-16 pt-2 lg:grid-cols-[1fr_360px] lg:gap-12 lg:px-20">
+        <section className="mx-auto grid max-w-[1440px] items-start gap-10 px-5 pb-12 pt-2 lg:grid-cols-[1fr_360px] lg:gap-12 lg:px-20">
           <div className="flex flex-col gap-8">
             <article>
               <SafeMarkdown content={bodyMarkdown} />
             </article>
 
-            {relatedItems.length > 0 ? (
+            {relatedNews.length === 0 && relatedItems.length > 0 ? (
               <div className="space-y-4 border-t border-[#E2E8F0] pt-8">
                 <h2 className="text-lg font-bold tracking-tight text-[#040A38]">
                   Related Updates &amp; Tracks
@@ -184,6 +201,100 @@ export function DetailPageShell({
             </p>
           </aside>
         </section>
+
+        {/* Full-Width Bottom Showcase: More Campus Updates & Events (Up to 3 Visual Cards + "See more") */}
+        {relatedNews.length > 0 ? (
+          <section
+            aria-labelledby="more-campus-updates-heading"
+            className="mx-auto max-w-[1440px] px-5 pb-16 pt-2 lg:px-20"
+          >
+            <div className="border-t border-[#E2E8F0] pt-12">
+              <div className="mb-6">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#14532D]">
+                  Continue Reading
+                </span>
+                <h2
+                  id="more-campus-updates-heading"
+                  className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[#040A38]"
+                >
+                  More Campus Updates &amp; Events
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+                {relatedNews.slice(0, 3).map((rel) => {
+                  const relImg =
+                    rel.imageUrl && isSafeUrl(rel.imageUrl) && !rel.imageUrl.startsWith('#')
+                      ? rel.imageUrl
+                      : null;
+                  const relDate = formatShortDate(rel.eventDate ?? rel.publishedAt);
+
+                  return (
+                    <Link
+                      key={rel.id}
+                      href={`/news/${rel.slug}`}
+                      data-analytics-click="true"
+                      data-analytics-type="NEWS"
+                      data-analytics-slug={rel.slug}
+                      data-analytics-path={`/news/${rel.slug}`}
+                      className="group flex flex-col gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 transition-all duration-200 hover:border-[#040A38]/40 hover:shadow-md hover:shadow-[#040A38]/5"
+                    >
+                      <div className="relative flex h-[152px] w-full items-center justify-center overflow-hidden rounded-xl bg-[#DDF0FF] p-3">
+                        {relImg ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={relImg}
+                            alt={rel.imageAlt ?? rel.title}
+                            className="h-full w-full object-contain"
+                          />
+                        ) : (
+                          <span className="rounded-full border border-[#040A38]/15 bg-white/90 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-[#040A38]">
+                            {rel.type}
+                          </span>
+                        )}
+                        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-1.5">
+                          <span className="inline-flex items-center rounded-full bg-white/95 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#040A38]">
+                            {rel.type}
+                          </span>
+                          {relDate ? (
+                            <span className="inline-flex items-center rounded-full bg-[#040A38]/85 px-2 py-0.5 font-mono text-[10px] font-bold text-[#2ED45A]">
+                              {relDate}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-1 flex-col gap-1.5">
+                        <h3 className="text-base font-bold leading-snug tracking-tight text-[#040A38] group-hover:text-[#0B1554]">
+                          {rel.title}
+                        </h3>
+                        <p className="line-clamp-2 text-xs leading-5 text-[#4B5563]">
+                          {rel.excerpt}
+                        </p>
+                      </div>
+
+                      <span className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-[#040A38] group-hover:text-[#14532D]">
+                        Read article
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </Link>
+                  );
+                })}
+
+                {/* Minimal right-side "See more" link with plain dark arrow gliding together */}
+                <Link
+                  href="/#news"
+                  className="inline-flex items-center justify-center gap-1.5 self-center px-3 py-2 text-[#040A38] transition-transform duration-200 hover:translate-x-1 lg:flex-col"
+                >
+                  <ArrowRight className="h-6 w-6 text-[#040A38]" />
+                  <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-[#040A38]">
+                    See more
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </section>
+        ) : null}
       </main>
 
       <PublicFooter settings={settings} compact />

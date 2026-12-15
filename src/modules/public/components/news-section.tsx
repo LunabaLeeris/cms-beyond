@@ -189,12 +189,18 @@ export function NewsSection({
 
       {/* Full-Width Architectural Horizontal Split-Band Carousel */}
       {filteredNews.length === 0 ? (
-        <div className="border-y border-[#040A38]/20 bg-[#F4F6FA] px-5 py-14 text-center text-sm text-[#4B5563]">
+        <div className="border-y border-[#040A38]/55 bg-[#F4F6FA] px-5 py-14 text-center text-sm text-[#4B5563]">
           No published updates in this category yet.
         </div>
       ) : (
-        <div className="relative border-y border-[#040A38]/20 bg-white">
-          <div className="mx-auto flex max-w-[1440px]">
+        <div className="relative border-y border-[#040A38]/55 bg-white">
+          {/* Full-bleed soft-sky top band backdrop so ultrawide viewports stay seamless edge-to-edge */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[270px] border-b border-[#040A38]/55 bg-[#DDF0FF] sm:h-[300px]"
+          />
+
+          <div className="relative mx-auto flex max-w-[1440px] border-l border-[#040A38]/55">
             {/* Horizontally Sliding Split-Band Track */}
             <div className="min-w-0 flex-1 overflow-hidden">
               <div
@@ -220,12 +226,12 @@ export function NewsSection({
                     <article
                       key={item.id}
                       className={cn(
-                        'flex shrink-0 flex-col border-r border-[#040A38]/20 bg-white last:border-r-0',
+                        'flex shrink-0 flex-col border-r border-[#040A38]/55 bg-white last:border-r-0',
                         slideWidthClass,
                       )}
                     >
                       {/* Top Soft-Sky Illustration Band */}
-                      <div className="flex h-[270px] flex-col justify-between border-b border-[#040A38]/20 bg-[#DDF0FF] px-7 pb-5 pt-6 sm:h-[300px] sm:px-8">
+                      <div className="flex h-[270px] flex-col justify-between border-b border-[#040A38]/55 bg-[#DDF0FF] px-7 pb-5 pt-6 sm:h-[300px] sm:px-8">
                         <div className="flex flex-1 items-center justify-center overflow-hidden">
                           {validImg ? (
                             // eslint-disable-next-line @next/next/no-img-element
@@ -235,7 +241,7 @@ export function NewsSection({
                               className="max-h-[195px] w-full object-contain"
                             />
                           ) : (
-                            <span className="rounded-full border border-[#040A38]/15 bg-white/80 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#040A38]">
+                            <span className="rounded-full border border-[#040A38]/20 bg-white/80 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#040A38]">
                               {item.type}
                             </span>
                           )}
@@ -291,7 +297,7 @@ export function NewsSection({
             {/* Right Architectural Control Rail (Desktop) */}
             <div
               className={cn(
-                'w-[144px] shrink-0 flex-col border-l border-[#040A38]/20 bg-white',
+                'w-[144px] shrink-0 flex-col border-l border-[#040A38]/55 bg-white',
                 previewViewport
                   ? isDesktopPreview
                     ? 'flex'
@@ -301,7 +307,7 @@ export function NewsSection({
             >
               <div
                 aria-hidden="true"
-                className="h-[270px] border-b border-[#040A38]/20 bg-[#DDF0FF] sm:h-[300px]"
+                className="h-[270px] border-b border-[#040A38]/55 bg-[#DDF0FF] sm:h-[300px]"
               />
               <div className="flex flex-1 flex-col items-center justify-start gap-3 px-4 pt-8">
                 <div className="flex items-center gap-2.5">
@@ -334,7 +340,7 @@ export function NewsSection({
           {/* Mobile / Tablet Bottom Control Bar */}
           <div
             className={cn(
-              'items-center justify-between border-t border-[#040A38]/15 bg-white px-5 py-4',
+              'items-center justify-between border-t border-[#040A38]/55 bg-white px-5 py-4',
               previewViewport
                 ? isDesktopPreview
                   ? 'hidden'

@@ -584,6 +584,7 @@ Join our Digital Defenders cohort for an afternoon of hands-on cybersecurity dem
   const heroFolder = await prisma.mediaFolder.findUnique({ where: { slug: 'hero-banners' } });
   const programsFolder = await prisma.mediaFolder.findUnique({ where: { slug: 'programs' } });
   const newsFolder = await prisma.mediaFolder.findUnique({ where: { slug: 'news-events' } });
+  const campusFolder = await prisma.mediaFolder.findUnique({ where: { slug: 'campus-life' } });
   const uploadsDir = path.resolve(process.cwd(), 'uploads');
   fs.mkdirSync(uploadsDir, { recursive: true });
 
@@ -686,6 +687,33 @@ Join our Digital Defenders cohort for an afternoon of hands-on cybersecurity dem
       newsSlug: 'winter-cybersecurity-summit-2026',
       isHeroBg: false,
     },
+    {
+      sourceFile: 'why-vision-studio.jpg',
+      originalName: 'why-us-vision-studio.jpg',
+      altText: 'Isometric robotics wheel, glowing emerald microchip, and miniature robotic arm on a studio platform',
+      folderId: campusFolder?.id ?? null,
+      programSlug: null,
+      newsSlug: null,
+      isHeroBg: false,
+    },
+    {
+      sourceFile: 'why-mission-arc.png',
+      originalName: 'why-us-mission-orbital-arc.png',
+      altText: 'Luminous emerald orbital arc with an explorer craft gliding across deep space',
+      folderId: campusFolder?.id ?? null,
+      programSlug: null,
+      newsSlug: null,
+      isHeroBg: false,
+    },
+    {
+      sourceFile: 'why-values-birds.png',
+      originalName: 'why-us-values-teamwork.png',
+      altText: 'Two minimalist geometric birds working together to lift a glowing emerald cube',
+      folderId: campusFolder?.id ?? null,
+      programSlug: null,
+      newsSlug: null,
+      isHeroBg: false,
+    },
   ];
 
   for (const item of starterMedia) {
@@ -697,7 +725,10 @@ Join our Digital Defenders cohort for an afternoon of hands-on cybersecurity dem
     });
 
     if (!asset) {
-      const storageKey = `${crypto.randomUUID()}.jpg`;
+      const isPng = item.sourceFile.toLowerCase().endsWith('.png');
+      const ext = isPng ? 'png' : 'jpg';
+      const mimeType = isPng ? 'image/png' : 'image/jpeg';
+      const storageKey = `${crypto.randomUUID()}.${ext}`;
       const destPath = path.join(uploadsDir, storageKey);
       fs.copyFileSync(srcPath, destPath);
       const stat = fs.statSync(destPath);
@@ -708,7 +739,7 @@ Join our Digital Defenders cohort for an afternoon of hands-on cybersecurity dem
           originalName: item.originalName,
           storageKey,
           externalUrl: null,
-          mimeType: 'image/jpeg',
+          mimeType,
           sizeBytes: stat.size,
           altText: item.altText,
           folderId: item.folderId,

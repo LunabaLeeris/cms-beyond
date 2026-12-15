@@ -503,3 +503,42 @@ export async function getRelatedPublishedPrograms(
   }
   return fetchRelatedPublishedPrograms(excludeSlug, limit, db);
 }
+
+async function fetchRelatedPublishedNews(
+  excludeSlug: string,
+  limit: number,
+  db: PrismaClient,
+): Promise<PublicNewsDTO[]> {
+  const rows = await db.newsItem.findMany({
+    where: { status: 'PUBLISHED', slug: { not: excludeSlug } },
+    orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+    take: limit,
+    select: NEWS_PUBLIC_SELECT,
+  });
+
+  return rows.map((n) => ({
+    ...n,
+    eventDate: n.eventDate ? n.eventDate.toISOString() : null,
+    publishedAt: n.publishedAt ? n.publishedAt.toISOString() : null,
+    updatedAt: n.updatedAt.toISOString(),
+  }));
+}
+
+/**
+ * Fetches up to three published sibling news/event items (with thumbnails and excerpts)
+ * for the bottom Related Updates showcase on news detail pages.
+ */
+export async function getRelatedPublishedNews(
+  excludeSlug: string,
+  limit = 3,
+  db: PrismaClient = prisma,
+): Promise<PublicNewsDTO[]> {
+  if (db === prisma) {
+    return cachedQuery(
+      ['public:related-news', excludeSlug, String(limit)],
+      [CACHE_TAGS.NEWS],
+      () => fetchRelatedPublishedNews(excludeSlug, limit, prisma),
+    );
+  }
+  return fetchRelatedPublishedNews(excludeSlug, limit, db);
+}

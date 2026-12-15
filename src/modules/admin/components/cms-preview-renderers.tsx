@@ -13,6 +13,7 @@ import { HeroSection } from '@/modules/public/components/hero-section';
 import { NewsSection } from '@/modules/public/components/news-section';
 import { ProgramCard } from '@/modules/public/components/program-card';
 import { ProgramDetailContentBody } from '@/modules/public/components/program-detail-view';
+import { WhyChooseUsSection } from '@/modules/public/components/why-choose-us-section';
 import type { PublicLandingDataDTO } from '@/modules/public/dal';
 import type { AdminLandingSectionDTO } from '@/modules/sections/dal';
 import type { HeroConfig } from '@/modules/settings/hero-config';
@@ -477,8 +478,6 @@ export function SiteHeroStatsPreviewCanvas({
   stats: PreviewStatItem[];
   viewport: PreviewViewport;
 }) {
-  const isMobile = viewport === 'mobile';
-  const isDesktop = viewport === 'desktop';
   const visibleStats = stats.filter((s) => s.isVisible && (s.value.trim() || s.label.trim()));
 
   return (
@@ -521,28 +520,14 @@ export function SiteHeroStatsPreviewCanvas({
         <CampusStatsSection stats={visibleStats} previewViewport={viewport} />
       ) : null}
 
-      {/* About & Admissions CTA */}
-      <section className={cn('bg-white', isMobile ? 'px-4 py-8' : 'px-10 py-12')}>
-        <div
-          className={cn(
-            'flex justify-between gap-6 rounded-3xl border border-[#1E2B6B] bg-[#040A38] text-white',
-            isDesktop ? 'flex-row items-center p-10' : 'flex-col items-start p-6',
-          )}
-        >
-          <div className="max-w-xl space-y-2.5">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#2ED45A]">
-              Our Mission
-            </p>
-            <h2 className="text-xl font-extrabold text-white">
-              {settings.aboutHeading.trim() || 'Our Mission'}
-            </h2>
-            <p className="text-sm leading-6 text-[#CBD5E1]">{settings.aboutBody}</p>
-          </div>
-          <span className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#2ED45A] px-6 text-xs font-bold text-[#040A38]">
-            {settings.admissionsCtaLabel.trim() || 'Admissions Info'}
-          </span>
-        </div>
-      </section>
+      {/* Why Choose Us — Vision / Mission / Values */}
+      <WhyChooseUsSection
+        heading={settings.aboutHeading.trim() || 'Why choose us'}
+        missionBody={settings.aboutBody}
+        admissionsCtaLabel={settings.admissionsCtaLabel.trim() || 'Explore Admissions'}
+        admissionsCtaUrl="#admissions"
+        previewViewport={viewport}
+      />
 
       <PreviewPublicFooter
         schoolName={settings.schoolName}
@@ -567,7 +552,6 @@ export function LandingSectionsPreviewCanvas({
   viewport: PreviewViewport;
 }) {
   const isMobile = viewport === 'mobile';
-  const isDesktop = viewport === 'desktop';
   const { settings, stats, programs, news } = landingData;
 
   const visibleOrdered = [...draftSections]
@@ -681,32 +665,15 @@ export function LandingSectionsPreviewCanvas({
 
             case 'ABOUT_CTA':
               return (
-                <section
+                <WhyChooseUsSection
                   key={section.key}
-                  className={cn('bg-white', isMobile ? 'px-4 py-8' : 'px-10 py-12')}
-                >
-                  <div
-                    className={cn(
-                      'flex justify-between gap-6 rounded-3xl border border-[#1E2B6B] bg-[#040A38] text-white',
-                      isDesktop ? 'flex-row items-center p-10' : 'flex-col items-start p-6',
-                    )}
-                  >
-                    <div className="max-w-xl space-y-2.5">
-                      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#2ED45A]">
-                        Our Mission
-                      </p>
-                      <h2 className="text-xl font-extrabold text-white">
-                        {section.heading?.trim() || settings.aboutHeading}
-                      </h2>
-                      <p className="text-sm leading-6 text-[#CBD5E1]">
-                        {section.subtitle?.trim() || settings.aboutBody}
-                      </p>
-                    </div>
-                    <span className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#2ED45A] px-6 text-xs font-bold text-[#040A38]">
-                      {settings.admissionsCtaLabel}
-                    </span>
-                  </div>
-                </section>
+                  heading={section.heading?.trim() || settings.aboutHeading}
+                  introSubtitle={section.subtitle}
+                  missionBody={settings.aboutBody}
+                  admissionsCtaLabel={settings.admissionsCtaLabel}
+                  admissionsCtaUrl={settings.admissionsCtaUrl}
+                  previewViewport={viewport}
+                />
               );
 
             default:
