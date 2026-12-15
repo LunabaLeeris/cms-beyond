@@ -12,20 +12,29 @@ export interface CmsShellProps {
   children: React.ReactNode;
 }
 
+const IS_DEV = process.env.NODE_ENV === 'development';
+
 export function CmsShell({ user, children }: CmsShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [pendingHref, setPendingHref] = React.useState<string | null>(null);
+  const [isCompilingTab, setIsCompilingTab] = React.useState(false);
+  const visitedPathsRef = React.useRef<Set<string>>(new Set([pathname]));
 
-  // Clear optimistic loading skeleton the instant Next.js finishes switching routes
+  // Record visited routes and clear optimistic loading skeleton once navigation finishes
   React.useEffect(() => {
+    visitedPathsRef.current.add(pathname);
     setPendingHref(null);
+    setIsCompilingTab(false);
   }, [pathname]);
 
   // Safety timeout so an aborted navigation never stays on the skeleton
   React.useEffect(() => {
     if (!pendingHref) return;
-    const timer = window.setTimeout(() => setPendingHref(null), 15000);
+    const timer = window.setTimeout(() => {
+      setPendingHref(null);
+      setIsCompilingTab(false);
+    }, 15000);
     return () => window.clearTimeout(timer);
   }, [pendingHref]);
 
@@ -33,6 +42,7 @@ export function CmsShell({ user, children }: CmsShellProps) {
     (href: string) => {
       if (href !== pathname) {
         setPendingHref(href);
+        setIsCompilingTab(IS_DEV && !visitedPathsRef.current.has(href));
       }
       setMobileOpen(false);
     },
@@ -40,6 +50,11 @@ export function CmsShell({ user, children }: CmsShellProps) {
   );
 
   const isSwitchingRoute = Boolean(pendingHref && pendingHref !== pathname);
+  const statusLabel = isSwitchingRoute
+    ? isCompilingTab
+      ? 'Compiling tab...'
+      : 'Loading tab...'
+    : null;
 
   return (
     <div className="flex min-h-screen bg-white text-zinc-900">
@@ -76,10 +91,15 @@ export function CmsShell({ user, children }: CmsShellProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         <CmsTopbar
           activePathnameOverride={pendingHref}
+          navigationStatus={statusLabel}
           onOpenMobileMenu={() => setMobileOpen(true)}
         />
         <main className="flex-1 px-5 pb-10 pt-7 lg:px-8">
-          {isSwitchingRoute ? <AdminPageSkeleton /> : children}
+          {isSwitchingRoute ? (
+            <AdminPageSkeleton statusLabel={statusLabel ?? 'Loading tab...'} />
+          ) : (
+            children
+          )}
         </main>
       </div>
     </div>

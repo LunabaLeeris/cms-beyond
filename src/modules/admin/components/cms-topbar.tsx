@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, Menu } from 'lucide-react';
+import { ArrowRight, Loader2, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export interface CmsTopbarProps {
   activePathnameOverride?: string | null;
+  navigationStatus?: string | null;
   onOpenMobileMenu?: () => void;
 }
 
@@ -22,7 +23,11 @@ const ROUTE_META: Array<{ match: string; title: string }> = [
   { match: '/admin', title: 'Dashboard' },
 ];
 
-export function CmsTopbar({ activePathnameOverride = null, onOpenMobileMenu }: CmsTopbarProps) {
+export function CmsTopbar({
+  activePathnameOverride = null,
+  navigationStatus = null,
+  onOpenMobileMenu,
+}: CmsTopbarProps) {
   const currentPathname = usePathname();
   const pathname = activePathnameOverride ?? currentPathname;
   const activeRoute =
@@ -45,7 +50,15 @@ export function CmsTopbar({ activePathnameOverride = null, onOpenMobileMenu }: C
           </Button>
         ) : null}
         <div>
-          <h1 className="text-xl font-bold leading-7 text-zinc-900">{activeRoute.title}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl font-bold leading-7 text-zinc-900">{activeRoute.title}</h1>
+            {navigationStatus ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-400 bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-800">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                {navigationStatus}
+              </span>
+            ) : null}
+          </div>
           <p className="text-xs text-zinc-500">{pathname} • Beyond AI University Staff CMS</p>
         </div>
       </div>
