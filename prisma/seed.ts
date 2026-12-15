@@ -1,0 +1,440 @@
+import crypto from 'node:crypto';
+import {
+  ContentStatus,
+  NewsType,
+  PrismaClient,
+  Role,
+  SectionKey,
+} from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+/**
+ * Hashes a password with Node's built-in scrypt using the exact salt:key
+ * parameters expected by Better Auth's credential provider.
+ */
+function hashSeedPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const key = crypto
+    .scryptSync(password.normalize('NFKC'), salt, 64, {
+      N: 16384,
+      r: 16,
+      p: 1,
+      maxmem: 64 * 1024 * 1024,
+    })
+    .toString('hex');
+  return `${salt}:${key}`;
+}
+
+async function seedStaffUser(input: {
+  email: string;
+  name: string;
+  role: Role;
+  password: string;
+}) {
+  const existing = await prisma.user.findUnique({ where: { email: input.email } });
+  const user =
+    existing ??
+    (await prisma.user.create({
+      data: {
+        email: input.email,
+        name: input.name,
+        role: input.role,
+        emailVerified: true,
+        isActive: true,
+      },
+    }));
+
+  await prisma.account.upsert({
+    where: {
+      providerId_accountId: {
+        providerId: 'credential',
+        accountId: user.id,
+      },
+    },
+    update: {},
+    create: {
+      userId: user.id,
+      providerId: 'credential',
+      accountId: user.id,
+      password: hashSeedPassword(input.password),
+    },
+  });
+
+  return user;
+}
+
+async function main() {
+  console.log('Seeding Beyond AI University database...');
+
+  // 1. Seed Staff Accounts (ADMIN + EDITOR)
+  const admin = await seedStaffUser({
+    email: 'admin@beyondai.edu',
+    name: 'Dr. Elena Reyes',
+    role: Role.ADMIN,
+    password: 'BeyondAI-Admin-2026!',
+  });
+
+  await seedStaffUser({
+    email: 'editor@beyondai.edu',
+    name: 'Marcus Chen',
+    role: Role.EDITOR,
+    password: 'BeyondAI-Editor-2026!',
+  });
+
+  // 2. Seed SiteSettings (Singleton)
+  await prisma.siteSettings.upsert({
+    where: { id: 'default' },
+    update: {},
+    create: {
+      id: 'default',
+      schoolName: 'Beyond AI University',
+      tagline: 'Preparing Kids to Thrive in a Tech World Beyond AI',
+      contactEmail: 'admissions@beyondai.edu',
+      contactPhone: '(555) 204-8890',
+      campusAddress: '420 Innovation Way, Discovery Campus, CA 94107',
+      announcementEnabled: true,
+      announcementText: 'Spring 2026 Youth Robotics & Ethical Computing Open House — Registration Open',
+      announcementLinkLabel: 'View Event Details',
+      announcementLinkUrl: '/news/spring-open-house-2026',
+      heroEyebrow: 'Ages 8–18 • Hands-On Tech & Critical Computing',
+      heroHeadline: 'Preparing Kids to Thrive in a Tech World Beyond AI',
+      heroSubheadline:
+        'At Beyond AI University, young learners go far past prompt typing. Students build real robotics, explore computer science fundamentals, practice digital safety, and design ethical technology with live mentors.',
+      heroPrimaryCtaLabel: 'Explore Programs',
+      heroPrimaryCtaUrl: '#programs',
+      heroSecondaryCtaLabel: 'Upcoming Open House',
+      heroSecondaryCtaUrl: '/news/spring-open-house-2026',
+      heroImageUrl: null,
+      heroImageAlt: 'Students collaborating at the Beyond AI University robotics and computing lab',
+      aboutHeading: 'Why Beyond AI University?',
+      aboutBody:
+        'AI tools change every few months, but engineering intuition, critical thinking, hardware literacy, and ethical judgment last a lifetime. Our project-based studios empower students ages 8 to 18 to understand how technology works under the hood—and to shape it responsibly.',
+      admissionsCtaLabel: 'Explore Learning Tracks',
+      admissionsCtaUrl: '#programs',
+      footerNote: '© Beyond AI University. Youth-safe campus portal — zero third-party ad trackers.',
+    },
+  });
+
+  // 3. Seed Landing Sections (6 core blocks)
+  const sections = [
+    {
+      key: SectionKey.ANNOUNCEMENT,
+      label: 'Announcement Banner',
+      heading: null,
+      subtitle: null,
+      isVisible: true,
+      sortOrder: 0,
+    },
+    {
+      key: SectionKey.HERO,
+      label: 'Hero Banner',
+      heading: null,
+      subtitle: null,
+      isVisible: true,
+      sortOrder: 1,
+    },
+    {
+      key: SectionKey.STATS,
+      label: 'Campus Metrics Strip',
+      heading: 'Built for Young Builders',
+      subtitle: 'Small studio cohorts guided by working engineers and educators.',
+      isVisible: true,
+      sortOrder: 2,
+    },
+    {
+      key: SectionKey.PROGRAMS,
+      label: 'Featured Programs',
+      heading: 'Learning Tracks by Age Group',
+      subtitle: 'Hands-on curricula designed for every stage from curious beginners to teen builders.',
+      isVisible: true,
+      sortOrder: 3,
+    },
+    {
+      key: SectionKey.NEWS,
+      label: 'News & Events',
+      heading: 'Campus News, Workshops & Events',
+      subtitle: 'See what our students are building and join upcoming family showcases.',
+      isVisible: true,
+      sortOrder: 4,
+    },
+    {
+      key: SectionKey.ABOUT_CTA,
+      label: 'About & Admissions CTA',
+      heading: 'Why Beyond AI University?',
+      subtitle: 'Teaching foundational computing and human judgment alongside modern AI.',
+      isVisible: true,
+      sortOrder: 5,
+    },
+  ];
+
+  for (const section of sections) {
+    await prisma.landingSection.upsert({
+      where: { key: section.key },
+      update: {},
+      create: section,
+    });
+  }
+
+  // 4. Seed Campus Stats (idempotent check by label)
+  const starterStats = [
+    { value: '98%', label: 'Parent Satisfaction', description: 'Based on annual family surveys', sortOrder: 0 },
+    { value: '12:1', label: 'Mentor-to-Student Ratio', description: 'Live guidance in every studio', sortOrder: 1 },
+    { value: '100%', label: 'Hands-On Projects', description: 'Real code, circuits, and demos', sortOrder: 2 },
+    { value: '4', label: 'Core Tech Tracks', description: 'Tailored for ages 8 through 18', sortOrder: 3 },
+  ];
+
+  const existingStatCount = await prisma.campusStat.count();
+  if (existingStatCount === 0) {
+    await prisma.campusStat.createMany({
+      data: starterStats.map((s) => ({ ...s, isVisible: true })),
+    });
+  }
+
+  // 5. Seed Programs (4 published + 1 draft for draft-isolation verification)
+  const programs = [
+    {
+      slug: 'junior-inventors-computing-circuits',
+      title: 'Junior Inventors: Logic, Code & Circuits',
+      ageGroup: 'Ages 8-11',
+      summary:
+        'A playful studio where young learners discover how computers think through tactile circuits, visual logic, and interactive storytelling.',
+      bodyMarkdown: `## What Students Build
+
+Young creators move from being passive screen users to confident builders. Each Saturday studio combines physical microcontrollers with foundational problem solving.
+
+### Core Topics
+- Binary thinking and algorithmic puzzles without screens
+- Building LED, sensor, and sound projects with safe starter electronics
+- Creating interactive mini-games and learning how software instructions execute
+- Healthy digital habits and understanding what computers can and cannot decide
+
+### Showcase Day
+Every cohort concludes with a family demo morning where students explain how their invention works from scratch.`,
+      duration: '10 Weeks • Saturdays',
+      format: 'On-Campus Studio',
+      status: ContentStatus.PUBLISHED,
+      isFeatured: true,
+      sortOrder: 0,
+      publishedAt: new Date('2026-01-15T10:00:00Z'),
+    },
+    {
+      slug: 'autonomous-robotics-embedded-systems',
+      title: 'Autonomous Robotics & Sensor Engineering',
+      ageGroup: 'Ages 11-14',
+      summary:
+        'Design, wire, and program wheeled robots that navigate obstacle courses using ultrasonic sensors, feedback loops, and Python.',
+      bodyMarkdown: `## From Hardware to Autonomous Motion
+
+Middle-school builders dive into real mechatronics—learning how mechanical frames, motors, sensors, and code work together in the physical world.
+
+### Core Topics
+- Mechanical design, torque, and chassis prototyping
+- Reading real-world sensor data and filtering noise
+- Writing clean Python control loops for autonomous navigation
+- Debugging hardware vs. software failures systematically
+
+### Team Challenge
+Students partner in pairs to complete the Campus Autonomous Delivery Maze in front of parents and mentors.`,
+      duration: '12 Weeks • Saturdays',
+      format: 'Robotics Lab',
+      status: ContentStatus.PUBLISHED,
+      isFeatured: true,
+      sortOrder: 1,
+      publishedAt: new Date('2026-01-20T10:00:00Z'),
+    },
+    {
+      slug: 'ethical-ai-critical-computing',
+      title: 'Critical Computing & Ethical AI Lab',
+      ageGroup: 'Ages 14-18',
+      summary:
+        'Look beneath the hype of modern AI: train small transparent models, audit dataset bias, and engineer full-stack web tools with real verification.',
+      bodyMarkdown: `## Understanding AI From First Principles
+
+High school students learn how machine learning actually works mathematically and architecturally—and where deterministic software engineering is stronger, safer, and more reliable.
+
+### Core Topics
+- Data pipelines, classification models, and why hallucinations happen
+- Auditing bias, privacy risks, and verification techniques
+- Building full-stack TypeScript web apps that integrate tools safely
+- Evaluating when *not* to use AI in safety-critical systems
+
+### Capstone Portfolio
+Graduates publish a documented open-source engineering project and present a technical design review.`,
+      duration: '14 Weeks • Evenings or Saturdays',
+      format: 'Hybrid Engineering Lab',
+      status: ContentStatus.PUBLISHED,
+      isFeatured: true,
+      sortOrder: 2,
+      publishedAt: new Date('2026-01-25T10:00:00Z'),
+    },
+    {
+      slug: 'cybersecurity-digital-defenders',
+      title: 'Cybersecurity & Digital Defenders Academy',
+      ageGroup: 'Ages 14-18',
+      summary:
+        'Learn how the internet works, how encryption protects privacy, and how ethical defenders secure websites and networks against attacks.',
+      bodyMarkdown: `## Defending the Digital World
+
+Students explore networking, cryptography, and web security through safe sandboxed capture-the-flag challenges guided by security engineers.
+
+### Core Topics
+- How HTTP, DNS, TLS, and authentication actually work
+- Common web vulnerabilities (XSS, SQL injection, broken access control) and how to fix them
+- Threat modeling and responsible disclosure ethics
+- Protecting personal and family privacy online`,
+      duration: '12 Weeks • Saturdays',
+      format: 'On-Campus Lab',
+      status: ContentStatus.PUBLISHED,
+      isFeatured: true,
+      sortOrder: 3,
+      publishedAt: new Date('2026-02-01T10:00:00Z'),
+    },
+    {
+      slug: 'summer-aerospace-drones-draft',
+      title: 'Summer Aerospace & Micro-Drone Telemetry (Draft)',
+      ageGroup: 'Ages 14-18',
+      summary:
+        'Internal curriculum draft for an upcoming summer flight-dynamics and telemetry intensive.',
+      bodyMarkdown: `## Internal Draft
+
+This program is still under faculty review and must remain hidden from the public site until published.`,
+      duration: '4 Weeks • Summer Intensive',
+      format: 'Campus Hangar Studio',
+      status: ContentStatus.DRAFT,
+      isFeatured: false,
+      sortOrder: 4,
+      publishedAt: null,
+    },
+  ];
+
+  for (const program of programs) {
+    await prisma.program.upsert({
+      where: { slug: program.slug },
+      update: {},
+      create: program,
+    });
+  }
+
+  // 6. Seed News & Events (3 published + 1 draft)
+  const newsItems = [
+    {
+      slug: 'spring-open-house-2026',
+      title: 'Spring 2026 Youth Robotics & Computing Open House',
+      type: NewsType.EVENT,
+      excerpt:
+        'Tour our student robotics studios, meet engineering mentors, and let kids try a 20-minute circuit challenge.',
+      bodyMarkdown: `## Join Us on Campus
+
+Bring the whole family to explore Beyond AI University's hands-on studios. No prior coding experience is needed!
+
+### Schedule Highlights
+- **10:00 AM** — Welcome talk: *Raising Builders in the Age of AI*
+- **10:30 AM** — Live student robotics & web engineering demos
+- **11:15 AM** — Interactive mini-labs for ages 8–11, 11–14, and 14–18
+- **12:00 PM** — Mentor Q&A for parents`,
+      eventDate: new Date('2026-04-18T17:00:00Z'),
+      eventLocation: 'Discovery Campus — Main Makerspace Hall',
+      status: ContentStatus.PUBLISHED,
+      isFeatured: true,
+      publishedAt: new Date('2026-02-10T09:00:00Z'),
+    },
+    {
+      slug: 'middle-school-team-wins-regional-robotics',
+      title: 'Beyond AI Middle School Cohort Takes First Place in Regional Robotics Challenge',
+      type: NewsType.NEWS,
+      excerpt:
+        'Our Ages 11–14 Autonomous Robotics students engineered a sensor-guided rover that completed every navigation gate without remote control.',
+      bodyMarkdown: `## Autonomous Precision Under Pressure
+
+Twelve students from our Saturday Robotics Lab spent six weeks iterating on sensor calibration, chassis balance, and fallback error recovery.
+
+Judges specifically praised the team's clear engineering notebooks and their ability to diagnose a loose encoder wire between heats in under four minutes.`,
+      eventDate: null,
+      eventLocation: null,
+      status: ContentStatus.PUBLISHED,
+      isFeatured: true,
+      publishedAt: new Date('2026-02-04T14:30:00Z'),
+    },
+    {
+      slug: 'fall-scholarship-fellowships-open',
+      title: 'Community Computing Fellowships Now Open for Fall Cohort',
+      type: NewsType.ANNOUNCEMENT,
+      excerpt:
+        'Need-based studio fellowships cover full lab tuition and take-home hardware kits for motivated young builders.',
+      bodyMarkdown: `## Access for Every Curious Learner
+
+We believe every young person deserves access to rigorous, joyful technology education. Fellowships are awarded on curiosity and community need—no prior coding background required.
+
+Contact **admissions@beyondai.edu** for details and dates.`,
+      eventDate: null,
+      eventLocation: null,
+      status: ContentStatus.PUBLISHED,
+      isFeatured: false,
+      publishedAt: new Date('2026-01-28T11:00:00Z'),
+    },
+    {
+      slug: 'internal-winter-curriculum-preview-draft',
+      title: 'Internal Draft: Winter Cybersecurity Summit',
+      type: NewsType.ANNOUNCEMENT,
+      excerpt: 'Unpublished announcement draft under review by campus staff.',
+      bodyMarkdown: 'Unpublished internal draft that should never appear on the public website.',
+      eventDate: null,
+      eventLocation: null,
+      status: ContentStatus.DRAFT,
+      isFeatured: false,
+      publishedAt: null,
+    },
+  ];
+
+  for (const item of newsItems) {
+    await prisma.newsItem.upsert({
+      where: { slug: item.slug },
+      update: {},
+      create: item,
+    });
+  }
+
+  // 7. Seed Default Media Library Folders
+  const folders = [
+    { name: 'Hero & Banners', slug: 'hero-banners' },
+    { name: 'Programs', slug: 'programs' },
+    { name: 'News & Events', slug: 'news-events' },
+    { name: 'Campus Life', slug: 'campus-life' },
+  ];
+
+  for (const folder of folders) {
+    await prisma.mediaFolder.upsert({
+      where: { slug: folder.slug },
+      update: {},
+      create: folder,
+    });
+  }
+
+  // 8. Seed Initial Audit Log Entry (only if empty)
+  const auditCount = await prisma.auditLog.count();
+  if (auditCount === 0) {
+    await prisma.auditLog.create({
+      data: {
+        actorId: admin.id,
+        actorEmail: admin.email,
+        actorRole: admin.role,
+        action: 'SYSTEM_SEEDED',
+        entityType: 'SiteSettings',
+        entityId: 'default',
+        summary: 'Initialized Beyond AI University campus content and staff roles',
+      },
+    });
+  }
+
+  console.log('Seed completed successfully.');
+}
+
+main()
+  .catch((error) => {
+    console.error('Seed failed:', error);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
