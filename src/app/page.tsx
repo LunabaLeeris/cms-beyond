@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AnalyticsTracker } from '@/modules/analytics/components/analytics-tracker';
 import { LandingPageView } from '@/modules/public/components/landing-page-view';
 import { getPublicSiteSettings, getPublishedLandingData } from '@/modules/public/dal';
 
@@ -19,5 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PublicLandingPage() {
   const data = await getPublishedLandingData();
-  return <LandingPageView data={data} />;
+  return (
+    <>
+      <AnalyticsTracker path="/" contentType="LANDING" />
+      <LandingPageView data={data} />
+    </>
+  );
 }

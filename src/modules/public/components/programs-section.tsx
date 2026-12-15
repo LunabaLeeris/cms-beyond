@@ -95,6 +95,10 @@ export function ProgramsSection({ heading, subtitle, programs }: ProgramsSection
                 <div className="border-t border-zinc-200 pt-3">
                   <Link
                     href={`/programs/${program.slug}`}
+                    data-analytics-click="true"
+                    data-analytics-type="PROGRAM"
+                    data-analytics-slug={program.slug}
+                    data-analytics-path={`/programs/${program.slug}`}
                     className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-zinc-900 hover:text-zinc-600"
                   >
                     View Program

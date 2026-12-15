@@ -24,10 +24,12 @@ function SafeCtaLink({
   href,
   label,
   variant = 'primary',
+  analyticsSlug,
 }: {
   href: string;
   label: string;
   variant?: 'primary' | 'secondary';
+  analyticsSlug?: string;
 }) {
   const safeHref = getSafeHref(href);
   const isExternal = safeHref.startsWith('http://') || safeHref.startsWith('https://');
@@ -36,16 +38,31 @@ function SafeCtaLink({
       ? 'inline-flex h-10 items-center justify-center rounded-md bg-zinc-900 px-5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800'
       : 'inline-flex h-10 items-center justify-center rounded-md border border-zinc-600 bg-white px-5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-100';
 
+  const trackingProps = analyticsSlug
+    ? {
+        'data-analytics-click': 'true',
+        'data-analytics-type': 'LANDING',
+        'data-analytics-slug': analyticsSlug,
+        'data-analytics-path': '/',
+      }
+    : {};
+
   if (isExternal) {
     return (
-      <a href={safeHref} target="_blank" rel="noopener noreferrer" className={className}>
+      <a
+        href={safeHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+        {...trackingProps}
+      >
         {label}
       </a>
     );
   }
 
   return (
-    <Link href={safeHref} className={className}>
+    <Link href={safeHref} className={className} {...trackingProps}>
       {label}
     </Link>
   );
@@ -80,12 +97,14 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                     href={settings.heroPrimaryCtaUrl}
                     label={settings.heroPrimaryCtaLabel}
                     variant="primary"
+                    analyticsSlug="hero-primary-cta"
                   />
                   {settings.heroSecondaryCtaLabel && settings.heroSecondaryCtaUrl ? (
                     <SafeCtaLink
                       href={settings.heroSecondaryCtaUrl}
                       label={settings.heroSecondaryCtaLabel}
                       variant="secondary"
+                      analyticsSlug="hero-secondary-cta"
                     />
                   ) : null}
                 </div>
@@ -180,11 +199,13 @@ export function LandingPageView({ data }: LandingPageViewProps) {
                     href={settings.admissionsCtaUrl}
                     label={settings.admissionsCtaLabel}
                     variant="primary"
+                    analyticsSlug="admissions-cta"
                   />
                   <SafeCtaLink
                     href={`mailto:${settings.contactEmail}`.startsWith('http') ? '#programs' : '/#news'}
                     label="Upcoming Events"
                     variant="secondary"
+                    analyticsSlug="admissions-events-cta"
                   />
                 </div>
               </div>
@@ -214,6 +235,10 @@ export function LandingPageView({ data }: LandingPageViewProps) {
             {settings.announcementLinkLabel && settings.announcementLinkUrl && isSafeUrl(settings.announcementLinkUrl) ? (
               <Link
                 href={settings.announcementLinkUrl}
+                data-analytics-click="true"
+                data-analytics-type="LANDING"
+                data-analytics-slug="announcement-banner"
+                data-analytics-path="/"
                 className="inline-flex items-center gap-1 font-semibold underline underline-offset-4 hover:text-zinc-300"
               >
                 {settings.announcementLinkLabel}

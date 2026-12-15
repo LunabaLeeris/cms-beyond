@@ -113,6 +113,10 @@ export function NewsSection({ heading, subtitle, news }: NewsSectionProps) {
 
                   <Link
                     href={`/news/${item.slug}`}
+                    data-analytics-click="true"
+                    data-analytics-type="NEWS"
+                    data-analytics-slug={item.slug}
+                    data-analytics-path={`/news/${item.slug}`}
                     className="inline-flex items-center gap-1.5 pt-1 text-[13px] font-semibold text-zinc-900 hover:text-zinc-600"
                   >
                     Read More

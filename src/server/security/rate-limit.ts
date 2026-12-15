@@ -136,3 +136,9 @@ export const uploadRateLimiter = new SlidingWindowRateLimiter({
   maxAttempts: 20,
   windowMs: 15 * 60 * 1000,
 });
+
+// 60 public privacy-first analytics beacons per minute per ephemeral IP (IP never persisted)
+export const analyticsRateLimiter = new SlidingWindowRateLimiter({
+  maxAttempts: 60,
+  windowMs: 60 * 1000,
+});

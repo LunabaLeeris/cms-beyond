@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { AnalyticsTracker } from '@/modules/analytics/components/analytics-tracker';
 import { DetailPageShell } from '@/modules/public/components/detail-page-shell';
 import {
   getPublicSiteSettings,
@@ -65,20 +66,27 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
   ];
 
   return (
-    <DetailPageShell
-      settings={settings}
-      primaryBadge={item.type}
-      secondaryBadge={eventLabel}
-      metaText={publishedLabel ? `Published ${publishedLabel}` : null}
-      title={item.title}
-      lead={item.excerpt}
-      imageUrl={item.imageUrl}
-      imageAlt={item.imageAlt ?? item.title}
-      imagePlaceholderLabel="Campus Update Photo"
-      bodyMarkdown={item.bodyMarkdown}
-      sidebarTitle={item.type === 'EVENT' ? 'Event Information' : 'Update Details'}
-      facts={facts}
-      relatedItems={relatedItems}
-    />
+    <>
+      <AnalyticsTracker
+        path={`/news/${item.slug}`}
+        contentType="NEWS"
+        contentSlug={item.slug}
+      />
+      <DetailPageShell
+        settings={settings}
+        primaryBadge={item.type}
+        secondaryBadge={eventLabel}
+        metaText={publishedLabel ? `Published ${publishedLabel}` : null}
+        title={item.title}
+        lead={item.excerpt}
+        imageUrl={item.imageUrl}
+        imageAlt={item.imageAlt ?? item.title}
+        imagePlaceholderLabel="Campus Update Photo"
+        bodyMarkdown={item.bodyMarkdown}
+        sidebarTitle={item.type === 'EVENT' ? 'Event Information' : 'Update Details'}
+        facts={facts}
+        relatedItems={relatedItems}
+      />
+    </>
   );
 }

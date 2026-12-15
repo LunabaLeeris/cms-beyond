@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { AnalyticsTracker } from '@/modules/analytics/components/analytics-tracker';
 import { DetailPageShell } from '@/modules/public/components/detail-page-shell';
 import {
   getPublicSiteSettings,
@@ -52,26 +53,33 @@ export default async function ProgramDetailPage({ params }: ProgramDetailPagePro
   const updatedLabel = formatMonthYear(program.updatedAt);
 
   return (
-    <DetailPageShell
-      settings={settings}
-      primaryBadge={program.ageGroup}
-      secondaryBadge={program.duration}
-      metaText={updatedLabel ? `Updated ${updatedLabel}` : null}
-      title={program.title}
-      lead={program.summary}
-      imageUrl={program.imageUrl}
-      imageAlt={program.imageAlt ?? program.title}
-      imagePlaceholderLabel="Program Feature Photo"
-      bodyMarkdown={program.bodyMarkdown}
-      sidebarTitle="Program Details"
-      facts={[
-        { label: 'Age Group', value: program.ageGroup },
-        { label: 'Duration', value: program.duration ?? 'Flexible Cohort' },
-        { label: 'Format', value: program.format ?? 'On-Campus Studio' },
-        { label: 'Prerequisites', value: 'None Required' },
-        { label: 'Admissions Contact', value: settings.contactEmail },
-      ]}
-      relatedItems={relatedItems}
-    />
+    <>
+      <AnalyticsTracker
+        path={`/programs/${program.slug}`}
+        contentType="PROGRAM"
+        contentSlug={program.slug}
+      />
+      <DetailPageShell
+        settings={settings}
+        primaryBadge={program.ageGroup}
+        secondaryBadge={program.duration}
+        metaText={updatedLabel ? `Updated ${updatedLabel}` : null}
+        title={program.title}
+        lead={program.summary}
+        imageUrl={program.imageUrl}
+        imageAlt={program.imageAlt ?? program.title}
+        imagePlaceholderLabel="Program Feature Photo"
+        bodyMarkdown={program.bodyMarkdown}
+        sidebarTitle="Program Details"
+        facts={[
+          { label: 'Age Group', value: program.ageGroup },
+          { label: 'Duration', value: program.duration ?? 'Flexible Cohort' },
+          { label: 'Format', value: program.format ?? 'On-Campus Studio' },
+          { label: 'Prerequisites', value: 'None Required' },
+          { label: 'Admissions Contact', value: settings.contactEmail },
+        ]}
+        relatedItems={relatedItems}
+      />
+    </>
   );
 }
