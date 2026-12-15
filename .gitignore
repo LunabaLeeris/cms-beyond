@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js build output
+.next/
+out/
+build/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment secrets
+.env*
+!.env.example
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+
+# Local uploaded raster media (keep directory placeholder only)
+uploads/*
+!uploads/.gitkeep
+
+# Logs & OS artifacts
+npm-debug.log*
+.DS_Store
+Thumbs.db
