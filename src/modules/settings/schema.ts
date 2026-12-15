@@ -41,6 +41,24 @@ export const campusStatCreateSchema = z
 
 export const campusStatUpdateSchema = campusStatCreateSchema.partial().strict();
 
+export const campusStatBatchItemSchema = z
+  .object({
+    id: z.string().trim().min(1).optional(),
+    value: z.string().trim().min(1, 'Value is required').max(32),
+    label: z.string().trim().min(2, 'Label is required').max(80),
+    description: z.string().trim().max(160).nullable().optional(),
+    isVisible: z.boolean(),
+    sortOrder: z.number().int().min(0).max(1000),
+  })
+  .strict();
+
+export const campusStatsBatchSchema = z
+  .object({
+    stats: z.array(campusStatBatchItemSchema).max(12, 'At most 12 campus stats are allowed'),
+  })
+  .strict();
+
 export type SiteSettingsUpdateInput = z.infer<typeof siteSettingsUpdateSchema>;
 export type CampusStatCreateInput = z.infer<typeof campusStatCreateSchema>;
 export type CampusStatUpdateInput = z.infer<typeof campusStatUpdateSchema>;
+export type CampusStatsBatchInput = z.infer<typeof campusStatsBatchSchema>;

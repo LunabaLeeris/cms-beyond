@@ -3,6 +3,7 @@ import { ArrowRight, Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { AdminDashboardDataDTO } from '@/modules/admin/dal';
 import type { StaffSessionUser } from '@/server/auth/guard';
+import { DashboardSectionToggles } from './dashboard-section-toggles';
 
 export interface DashboardOverviewProps {
   data: AdminDashboardDataDTO;
@@ -173,43 +174,7 @@ export function DashboardOverview({ data, user }: DashboardOverviewProps) {
         </section>
 
         {/* Live Landing Sections Status */}
-        <section
-          aria-label="Landing Page Sections"
-          className="flex flex-col gap-3.5 rounded-xl border border-zinc-300 bg-white p-5"
-        >
-          <h2 className="text-[15px] font-bold text-zinc-900">Landing Page Sections</h2>
-
-          <ul className="divide-y divide-zinc-200">
-            {sections.map((section, idx) => (
-              <li
-                key={section.key}
-                className="flex items-center justify-between gap-3 py-2.5 first:pt-0"
-              >
-                <span className="text-[13px] font-medium text-zinc-900">
-                  {idx + 1}. {section.label}
-                </span>
-                <span
-                  aria-label={section.isVisible ? 'Visible on landing page' : 'Hidden'}
-                  className={
-                    section.isVisible
-                      ? 'inline-flex h-5 w-9 items-center justify-end rounded-full bg-zinc-900 p-0.5'
-                      : 'inline-flex h-5 w-9 items-center justify-start rounded-full border border-zinc-400 bg-zinc-200 p-0.5'
-                  }
-                >
-                  <span className="h-4 w-4 rounded-full bg-white" />
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <Link
-            href="/admin/sections"
-            className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md border border-zinc-500 bg-white px-4 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"
-          >
-            Manage Sections
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </section>
+        <DashboardSectionToggles initialSections={sections} />
       </div>
     </div>
   );

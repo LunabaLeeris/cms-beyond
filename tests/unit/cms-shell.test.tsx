@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CmsSidebar } from '@/modules/admin/components/cms-sidebar';
 import { CmsTopbar } from '@/modules/admin/components/cms-topbar';
 import { DashboardOverview } from '@/modules/admin/components/dashboard-overview';
@@ -86,6 +87,10 @@ describe('CMS Shell role-aware navigation & topbar', () => {
 });
 
 describe('DashboardOverview live metrics rendering', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('renders live KPI counts, quick actions, audit entries, and landing section statuses', () => {
     render(<DashboardOverview data={sampleDashboard} user={adminUser} />);
 
@@ -102,5 +107,46 @@ describe('DashboardOverview live metrics rendering', () => {
     render(<DashboardOverview data={sampleDashboard} user={editorUser} />);
 
     expect(screen.queryByRole('link', { name: /view all/i })).not.toBeInTheDocument();
+  });
+
+  it('stages dashboard section toggles locally and only persists when Save Changes is clicked', async () => {
+    const user = userEvent.setup();
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          sections: [
+            { key: 'ANNOUNCEMENT', label: 'Announcement Banner', isVisible: true, sortOrder: 0 },
+            { key: 'HERO', label: 'Hero Banner', isVisible: false, sortOrder: 1 },
+            { key: 'STATS', label: 'Campus Metrics Strip', isVisible: false, sortOrder: 2 },
+          ],
+        }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      ),
+    );
+
+    render(<DashboardOverview data={sampleDashboard} user={adminUser} />);
+
+    const heroSwitch = screen.getByRole('switch', { name: /toggle hero banner visibility/i });
+    expect(heroSwitch).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByRole('button', { name: /save changes/i })).not.toBeInTheDocument();
+
+    // Toggling does not immediately fire PATCH
+    await user.click(heroSwitch);
+    expect(heroSwitch).toHaveAttribute('aria-checked', 'false');
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Clicking Save Changes sends PATCH
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith(
+        '/api/v1/admin/sections',
+        expect.objectContaining({ method: 'PATCH' }),
+      );
+    });
+    expect(screen.getByRole('status')).toHaveTextContent(/section visibility saved/i);
   });
 });
