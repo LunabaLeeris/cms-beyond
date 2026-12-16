@@ -7,7 +7,6 @@ import {
   Image as ImageIcon,
   Monitor,
   Smartphone,
-  Sparkles,
   Tablet,
 } from 'lucide-react';
 import type { PreviewViewport } from '@/components/shared/responsive-preview-modal';
@@ -124,22 +123,22 @@ export function HeroStudioPanel({
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.85fr)]">
       {/* LEFT: Structured Hero Studio Controls */}
       <div className="flex flex-col gap-5">
-        {/* 1. Size & Column Layout */}
-        <section className="flex flex-col gap-5 rounded-2xl border border-[#E2E8F0] bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* 1. Hero Layout & Typography */}
+        <section className="flex flex-col gap-5 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F1F5F9] pb-4">
             <div>
-              <h2 className="text-base font-bold text-[#040A38]">
-                1. Hero Size &amp; Column Layout
+              <h2 className="text-base font-bold tracking-tight text-[#040A38]">
+                1. Hero Layout &amp; Typography
               </h2>
-              <p className="text-xs text-[#4B5563]">
-                Control viewport height, 1- or 2-column structure, slot assignment, and display styles.
+              <p className="mt-0.5 text-xs text-[#4B5563]">
+                Configure viewport height, column structure, text alignment, and image frame style.
               </p>
             </div>
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="rounded-full border-[#040A38] bg-white text-xs font-semibold text-[#040A38] hover:bg-[#F4F6FA]"
+              className="h-9 rounded-full border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#040A38] hover:border-[#040A38] hover:bg-[#F4F6FA]"
               onClick={onOpenHeroPreview}
             >
               <Eye className="h-3.5 w-3.5" />
@@ -147,54 +146,53 @@ export function HeroStudioPanel({
             </Button>
           </div>
 
-          {/* Viewport Height */}
-          <div className="space-y-2">
-            <span className="text-xs font-semibold text-[#4B5563]">Viewport Height</span>
-            <div className="flex flex-wrap gap-2">
-              {HEIGHT_OPTIONS.map((opt) => {
-                const active = heroConfig.height === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    disabled={disabled}
-                    aria-pressed={active}
-                    onClick={() => onConfigChange({ height: opt.value })}
-                    className={cn(
-                      'inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors',
-                      active
-                        ? 'border-[#040A38] bg-[#040A38] text-[#2ED45A]'
-                        : 'border-[#E2E8F0] bg-[#F4F6FA] text-[#040A38] hover:bg-slate-200/70',
-                    )}
-                  >
-                    <span>{opt.label}</span>
-                    <span className={cn('font-mono text-[10px]', active ? 'text-white/80' : 'text-[#4B5563]')}>
-                      ({opt.hint})
-                    </span>
-                  </button>
-                );
-              })}
-
-              {heroConfig.height === 'FULLSCREEN' ? (
-                <label className="ml-auto inline-flex items-center gap-2 text-xs font-medium text-[#4B5563]">
-                  <input
-                    type="checkbox"
-                    checked={heroConfig.showScrollCue}
-                    disabled={disabled}
-                    onChange={(e) => onConfigChange({ showScrollCue: e.target.checked })}
-                    className="h-4 w-4 rounded border-[#CBD5E1] accent-[#040A38]"
-                  />
-                  Show bottom scroll cue
-                </label>
-              ) : null}
+          {/* Row 1: Viewport Height + Column Count */}
+          <div className="grid gap-4 sm:grid-cols-[1.5fr_1fr]">
+            <div className="space-y-2">
+              <span className="block text-xs font-semibold text-[#040A38]">Viewport Height</span>
+              <div
+                role="group"
+                aria-label="Viewport Height"
+                className="grid grid-cols-3 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-1"
+              >
+                {HEIGHT_OPTIONS.map((opt) => {
+                  const active = heroConfig.height === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      disabled={disabled}
+                      aria-pressed={active}
+                      onClick={() => onConfigChange({ height: opt.value })}
+                      className={cn(
+                        'flex flex-col items-center justify-center rounded-lg px-2 py-1.5 text-center transition-colors',
+                        active
+                          ? 'bg-[#040A38] text-white shadow-xs'
+                          : 'text-[#4B5563] hover:bg-white hover:text-[#040A38]',
+                      )}
+                    >
+                      <span className="text-xs font-semibold leading-tight">{opt.label}</span>
+                      <span
+                        className={cn(
+                          'font-mono text-[10px] leading-tight',
+                          active ? 'text-white/75' : 'text-[#64748B]',
+                        )}
+                      >
+                        {opt.hint}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          {/* Columns + Slot Selectors */}
-          <div className="grid gap-4 sm:grid-cols-[auto_1fr_1fr]">
-            <div className="space-y-1.5">
-              <span className="text-xs font-semibold text-[#4B5563]">Columns</span>
-              <div className="flex gap-1.5">
+            <div className="space-y-2">
+              <span className="block text-xs font-semibold text-[#040A38]">Columns</span>
+              <div
+                role="group"
+                aria-label="Columns"
+                className="grid grid-cols-2 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-1"
+              >
                 {([1, 2] as const).map((col) => {
                   const active = heroConfig.columns === col;
                   return (
@@ -205,10 +203,10 @@ export function HeroStudioPanel({
                       aria-pressed={active}
                       onClick={() => handleColumnsChange(col)}
                       className={cn(
-                        'rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
+                        'flex h-[42px] items-center justify-center rounded-lg px-3 text-xs font-semibold transition-colors',
                         active
-                          ? 'border-[#040A38] bg-[#040A38] text-white'
-                          : 'border-[#E2E8F0] bg-[#F4F6FA] text-[#040A38] hover:bg-slate-200/70',
+                          ? 'bg-[#040A38] text-white shadow-xs'
+                          : 'text-[#4B5563] hover:bg-white hover:text-[#040A38]',
                       )}
                     >
                       {col === 1 ? '1 Col' : '2 Cols'}
@@ -217,11 +215,14 @@ export function HeroStudioPanel({
                 })}
               </div>
             </div>
+          </div>
 
+          {/* Row 2: Column Slot Assignment Inset */}
+          <div className="flex flex-col gap-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
             {heroConfig.columns === 2 ? (
-              <>
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="heroLeftSlot" className="text-xs font-semibold text-[#4B5563]">
+                  <Label htmlFor="heroLeftSlot" className="text-xs font-semibold text-[#040A38]">
                     Left Column
                   </Label>
                   <select
@@ -229,7 +230,7 @@ export function HeroStudioPanel({
                     value={heroConfig.leftSlot}
                     disabled={disabled}
                     onChange={(e) => onConfigChange({ leftSlot: e.target.value as HeroSlot })}
-                    className="flex h-9 w-full rounded-lg border border-[#CBD5E1] bg-[#F4F6FA] px-3 text-xs font-semibold text-[#040A38] focus:border-[#040A38] focus:outline-none"
+                    className="flex h-9 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#040A38] focus:border-[#040A38] focus:outline-none focus:ring-2 focus:ring-[#040A38]/15"
                   >
                     {SLOT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -241,7 +242,7 @@ export function HeroStudioPanel({
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="heroRightSlot" className="text-xs font-semibold text-[#4B5563]">
+                    <Label htmlFor="heroRightSlot" className="text-xs font-semibold text-[#040A38]">
                       Right Column
                     </Label>
                     <button
@@ -259,7 +260,7 @@ export function HeroStudioPanel({
                     value={heroConfig.rightSlot}
                     disabled={disabled}
                     onChange={(e) => onConfigChange({ rightSlot: e.target.value as HeroSlot })}
-                    className="flex h-9 w-full rounded-lg border border-[#CBD5E1] bg-[#F4F6FA] px-3 text-xs font-semibold text-[#040A38] focus:border-[#040A38] focus:outline-none"
+                    className="flex h-9 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#040A38] focus:border-[#040A38] focus:outline-none focus:ring-2 focus:ring-[#040A38]/15"
                   >
                     {SLOT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -268,10 +269,10 @@ export function HeroStudioPanel({
                     ))}
                   </select>
                 </div>
-              </>
+              </div>
             ) : (
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="heroSingleSlot" className="text-xs font-semibold text-[#4B5563]">
+              <div className="space-y-1.5">
+                <Label htmlFor="heroSingleSlot" className="text-xs font-semibold text-[#040A38]">
                   Single-Column Content
                 </Label>
                 <select
@@ -294,7 +295,7 @@ export function HeroStudioPanel({
                       onConfigChange({ leftSlot: 'TEXT', rightSlot: 'NONE' });
                     }
                   }}
-                  className="flex h-9 w-full rounded-lg border border-[#CBD5E1] bg-[#F4F6FA] px-3 text-xs font-semibold text-[#040A38] focus:border-[#040A38] focus:outline-none"
+                  className="flex h-9 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#040A38] focus:border-[#040A38] focus:outline-none focus:ring-2 focus:ring-[#040A38]/15"
                 >
                   <option value="TEXT_ONLY">Text &amp; CTAs Only</option>
                   <option value="TEXT_AND_IMAGE">Text &amp; CTAs Above Featured Image</option>
@@ -302,30 +303,47 @@ export function HeroStudioPanel({
                 </select>
               </div>
             )}
+
+            {heroConfig.height === 'FULLSCREEN' ? (
+              <label className="inline-flex cursor-pointer items-center gap-2 border-t border-[#E2E8F0] pt-3 text-xs font-medium text-[#4B5563]">
+                <input
+                  type="checkbox"
+                  checked={heroConfig.showScrollCue}
+                  disabled={disabled}
+                  onChange={(e) => onConfigChange({ showScrollCue: e.target.checked })}
+                  className="h-4 w-4 rounded border-[#CBD5E1] accent-[#040A38]"
+                />
+                Show bottom scroll cue on full-screen hero
+              </label>
+            ) : null}
           </div>
 
-          {/* Image & Text Display Styles */}
-          <div className="grid gap-4 border-t border-[#E2E8F0] pt-4 sm:grid-cols-2">
+          {/* Row 3: Typography (3 Separated, Clearly Labeled Tracks) */}
+          <div className="grid gap-4 border-t border-[#F1F5F9] pt-4 sm:grid-cols-3">
             <div className="space-y-2">
-              <span className="text-xs font-semibold text-[#4B5563]">Image Display Style</span>
-              <div className="flex flex-wrap gap-1.5">
-                {IMAGE_STYLE_OPTIONS.map((opt) => {
-                  const active = heroConfig.imageStyle === opt.value;
+              <span className="block text-xs font-semibold text-[#040A38]">Text Alignment</span>
+              <div
+                role="group"
+                aria-label="Text Alignment"
+                className="grid grid-cols-2 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-1"
+              >
+                {(['LEFT', 'CENTER'] as HeroTextAlign[]).map((align) => {
+                  const active = heroConfig.textAlign === align;
                   return (
                     <button
-                      key={opt.value}
+                      key={align}
                       type="button"
                       disabled={disabled}
                       aria-pressed={active}
-                      onClick={() => onConfigChange({ imageStyle: opt.value })}
+                      onClick={() => onConfigChange({ textAlign: align })}
                       className={cn(
-                        'rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                        'rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors',
                         active
-                          ? 'border-[#040A38] bg-[#040A38] text-white'
-                          : 'border-[#E2E8F0] bg-[#F4F6FA] text-[#040A38] hover:bg-slate-200/70',
+                          ? 'bg-[#040A38] text-white shadow-xs'
+                          : 'text-[#4B5563] hover:bg-white hover:text-[#040A38]',
                       )}
                     >
-                      {opt.label}
+                      {align === 'LEFT' ? 'Left' : 'Center'}
                     </button>
                   );
                 })}
@@ -333,230 +351,286 @@ export function HeroStudioPanel({
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-semibold text-[#4B5563]">Text Alignment, Scale &amp; Ink</span>
-              <div className="flex flex-wrap gap-1.5">
-                {(['LEFT', 'CENTER'] as HeroTextAlign[]).map((align) => (
-                  <button
-                    key={align}
-                    type="button"
-                    disabled={disabled}
-                    aria-pressed={heroConfig.textAlign === align}
-                    onClick={() => onConfigChange({ textAlign: align })}
-                    className={cn(
-                      'rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors',
-                      heroConfig.textAlign === align
-                        ? 'border-[#040A38] bg-[#040A38] text-white'
-                        : 'border-[#E2E8F0] bg-[#F4F6FA] text-[#040A38] hover:bg-slate-200/70',
-                    )}
-                  >
-                    {align === 'LEFT' ? 'Left' : 'Center'}
-                  </button>
-                ))}
-                {(['STANDARD', 'DISPLAY'] as HeroHeadlineScale[]).map((scale) => (
-                  <button
-                    key={scale}
-                    type="button"
-                    disabled={disabled}
-                    aria-pressed={heroConfig.headlineScale === scale}
-                    onClick={() => onConfigChange({ headlineScale: scale })}
-                    className={cn(
-                      'rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors',
-                      heroConfig.headlineScale === scale
-                        ? 'border-[#14532D]/30 bg-[#ECFDF5] text-[#14532D]'
-                        : 'border-[#E2E8F0] bg-[#F4F6FA] text-[#040A38] hover:bg-slate-200/70',
-                    )}
-                  >
-                    {scale === 'DISPLAY' ? 'Display XL' : 'Standard'}
-                  </button>
-                ))}
-                {(['AUTO', 'LIGHT', 'DARK'] as HeroTextTone[]).map((tone) => (
-                  <button
-                    key={tone}
-                    type="button"
-                    disabled={disabled}
-                    aria-pressed={heroConfig.textTone === tone}
-                    onClick={() => onConfigChange({ textTone: tone })}
-                    className={cn(
-                      'rounded-md border px-2 py-1.5 text-[11px] font-semibold transition-colors',
-                      heroConfig.textTone === tone
-                        ? 'border-[#040A38] bg-[#040A38] text-white'
-                        : 'border-[#E2E8F0] bg-white text-[#4B5563] hover:bg-[#F4F6FA]',
-                    )}
-                  >
-                    {tone === 'AUTO' ? 'Auto Ink' : tone === 'LIGHT' ? 'Light Ink' : 'Dark Ink'}
-                  </button>
-                ))}
+              <span className="block text-xs font-semibold text-[#040A38]">Heading Scale</span>
+              <div
+                role="group"
+                aria-label="Heading Scale"
+                className="grid grid-cols-2 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-1"
+              >
+                {(['STANDARD', 'DISPLAY'] as HeroHeadlineScale[]).map((scale) => {
+                  const active = heroConfig.headlineScale === scale;
+                  return (
+                    <button
+                      key={scale}
+                      type="button"
+                      disabled={disabled}
+                      aria-pressed={active}
+                      onClick={() => onConfigChange({ headlineScale: scale })}
+                      className={cn(
+                        'rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                        active
+                          ? 'bg-[#040A38] text-white shadow-xs'
+                          : 'text-[#4B5563] hover:bg-white hover:text-[#040A38]',
+                      )}
+                    >
+                      {scale === 'DISPLAY' ? 'Display XL' : 'Standard'}
+                    </button>
+                  );
+                })}
               </div>
+            </div>
+
+            <div className="space-y-2">
+              <span className="block text-xs font-semibold text-[#040A38]">Text Tone</span>
+              <div
+                role="group"
+                aria-label="Text Tone"
+                className="grid grid-cols-3 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-1"
+              >
+                {(['AUTO', 'LIGHT', 'DARK'] as HeroTextTone[]).map((tone) => {
+                  const active = heroConfig.textTone === tone;
+                  return (
+                    <button
+                      key={tone}
+                      type="button"
+                      disabled={disabled}
+                      aria-pressed={active}
+                      onClick={() => onConfigChange({ textTone: tone })}
+                      className={cn(
+                        'rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-colors',
+                        active
+                          ? 'bg-[#040A38] text-white shadow-xs'
+                          : 'text-[#4B5563] hover:bg-white hover:text-[#040A38]',
+                      )}
+                    >
+                      {tone === 'AUTO' ? 'Auto' : tone === 'LIGHT' ? 'Light' : 'Dark'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Row 4: Image Display Style */}
+          <div className="space-y-2 border-t border-[#F1F5F9] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#040A38]">Image Display Style</span>
+              {!hasImageSlotActive ? (
+                <span className="text-[11px] text-[#64748B]">
+                  Applies when a column is set to Featured Image
+                </span>
+              ) : null}
+            </div>
+            <div
+              role="group"
+              aria-label="Image Display Style"
+              className="grid grid-cols-2 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-1 sm:grid-cols-4"
+            >
+              {IMAGE_STYLE_OPTIONS.map((opt) => {
+                const active = heroConfig.imageStyle === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    disabled={disabled}
+                    aria-pressed={active}
+                    onClick={() => onConfigChange({ imageStyle: opt.value })}
+                    className={cn(
+                      'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
+                      active
+                        ? 'bg-[#040A38] text-white shadow-xs'
+                        : 'text-[#4B5563] hover:bg-white hover:text-[#040A38]',
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* 2. Background & Animated Canvas Engine */}
-        <section className="flex flex-col gap-5 rounded-2xl border border-[#E2E8F0] bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-bold text-[#040A38]">
-                2. Background &amp; Animated Canvas Effect
-              </h2>
-              <p className="text-xs text-[#4B5563]">
-                Switch between solid brand colors, full-bleed background artwork, and live flickering canvas effects.
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#ECFDF5] px-2.5 py-1 font-mono text-[10px] font-bold text-[#14532D]">
-              <Sparkles className="h-3 w-3" />
-              CSP-SAFE CANVAS ENGINE
-            </span>
+        {/* 2. Background & Animated Canvas Effect */}
+        <section className="flex flex-col gap-5 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+          <div className="border-b border-[#F1F5F9] pb-4">
+            <h2 className="text-base font-bold tracking-tight text-[#040A38]">
+              2. Background &amp; Animated Canvas Effect
+            </h2>
+            <p className="mt-0.5 text-xs text-[#4B5563]">
+              Choose a solid brand color or background artwork, plus an optional animated starfield overlay.
+            </p>
           </div>
 
-          {/* Background Source + Color Swatches */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                disabled={disabled}
-                aria-pressed={heroConfig.bgType === 'COLOR'}
-                onClick={() => onConfigChange({ bgType: 'COLOR' })}
-                className={cn(
-                  'rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
-                  heroConfig.bgType === 'COLOR'
-                    ? 'border-[#040A38] bg-[#040A38] text-white'
-                    : 'border-[#E2E8F0] bg-[#F4F6FA] text-[#040A38] hover:bg-slate-200/70',
-                )}
+          {/* Part A: Background Source */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-semibold text-[#040A38]">Background Source</span>
+              <div
+                role="group"
+                aria-label="Background Source"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-1"
               >
-                Solid Color
-              </button>
-              <button
-                type="button"
-                disabled={disabled}
-                aria-pressed={heroConfig.bgType === 'IMAGE'}
-                onClick={() => onConfigChange({ bgType: 'IMAGE' })}
-                className={cn(
-                  'rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
-                  heroConfig.bgType === 'IMAGE'
-                    ? 'border-[#040A38] bg-[#040A38] text-white'
-                    : 'border-[#E2E8F0] bg-[#F4F6FA] text-[#040A38] hover:bg-slate-200/70',
-                )}
-              >
-                Background Image
-              </button>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={heroConfig.bgType === 'COLOR'}
+                  onClick={() => onConfigChange({ bgType: 'COLOR' })}
+                  className={cn(
+                    'rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                    heroConfig.bgType === 'COLOR'
+                      ? 'bg-[#040A38] text-white shadow-xs'
+                      : 'text-[#4B5563] hover:bg-white hover:text-[#040A38]',
+                  )}
+                >
+                  Solid Color
+                </button>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={heroConfig.bgType === 'IMAGE'}
+                  onClick={() => onConfigChange({ bgType: 'IMAGE' })}
+                  className={cn(
+                    'rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                    heroConfig.bgType === 'IMAGE'
+                      ? 'bg-[#040A38] text-white shadow-xs'
+                      : 'text-[#4B5563] hover:bg-white hover:text-[#040A38]',
+                  )}
+                >
+                  Background Image
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              {HERO_COLOR_SWATCHES.map((swatch) => {
-                const selected = heroConfig.bgColor.toUpperCase() === swatch.hex;
-                return (
-                  <button
-                    key={swatch.hex}
-                    type="button"
-                    title={`${swatch.label} (${swatch.hex})`}
-                    aria-label={`Set hero background color to ${swatch.label}`}
-                    disabled={disabled}
-                    onClick={() => onConfigChange({ bgColor: swatch.hex })}
-                    style={{ backgroundColor: swatch.hex }}
-                    className={cn(
-                      'h-6 w-6 rounded-full border transition-transform hover:scale-110',
-                      selected
-                        ? 'ring-2 ring-[#2ED45A] ring-offset-2 border-[#040A38]'
-                        : 'border-[#CBD5E1]',
-                    )}
-                  />
-                );
-              })}
-
-              <label className="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F4F6FA] px-2 py-1">
-                <input
-                  type="color"
-                  aria-label="Custom hero background hex color"
-                  value={heroConfig.bgColor}
-                  disabled={disabled}
-                  onChange={(e) => onConfigChange({ bgColor: e.target.value.toUpperCase() })}
-                  className="h-5 w-5 cursor-pointer border-0 bg-transparent p-0"
-                />
-                <span className="font-mono text-[11px] font-medium text-[#040A38]">
-                  {heroConfig.bgColor}
-                </span>
-              </label>
-            </div>
-          </div>
-
-          {/* Background Image Controls */}
-          {heroConfig.bgType === 'IMAGE' ? (
-            <div className="grid gap-3 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-4 sm:grid-cols-[1fr_auto]">
-              <div className="space-y-1.5">
-                <Label htmlFor="heroBgImageUrl" className="text-xs font-semibold text-[#040A38]">
-                  Background Image URL (/images/..., /api/v1/media/..., or https://)
-                </Label>
-                <Input
-                  id="heroBgImageUrl"
-                  value={heroConfig.bgImageUrl ?? ''}
-                  disabled={disabled}
-                  onChange={(e) =>
-                    onConfigChange({ bgImageUrl: e.target.value.trim() || null })
-                  }
-                  placeholder="/images/hero-space-bg.jpg"
-                  className="bg-white font-mono text-xs"
-                />
-                {fieldErrors['heroConfig.bgImageUrl'] ? (
-                  <p className="text-xs font-medium text-red-700">
-                    {fieldErrors['heroConfig.bgImageUrl']}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="flex flex-wrap items-end gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="bg-white"
-                  disabled={disabled}
-                  onClick={onOpenBgMediaPicker}
-                >
-                  <ImageIcon className="h-3.5 w-3.5" />
-                  Choose / Upload BG
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  disabled={disabled}
-                  onClick={() => onConfigChange({ bgImageUrl: '/images/hero-space-bg.jpg' })}
-                >
-                  Default Cosmos
-                </Button>
-              </div>
-
-              <div className="space-y-1 sm:col-span-2">
-                <div className="flex items-center justify-between text-xs">
-                  <Label htmlFor="heroBgOverlayOpacity" className="font-semibold text-[#4B5563]">
-                    Readability Overlay Tint
-                  </Label>
-                  <span className="font-mono font-bold text-[#040A38]">
-                    {heroConfig.bgOverlayOpacity}%
-                  </span>
+            {/* Contextual Panel: Solid Color Swatches OR Background Image */}
+            {heroConfig.bgType === 'COLOR' ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="text-xs font-medium text-[#4B5563]">Brand Swatches</span>
+                  <div className="flex items-center gap-2">
+                    {HERO_COLOR_SWATCHES.map((swatch) => {
+                      const selected = heroConfig.bgColor.toUpperCase() === swatch.hex;
+                      return (
+                        <button
+                          key={swatch.hex}
+                          type="button"
+                          title={`${swatch.label} (${swatch.hex})`}
+                          aria-label={`Set hero background color to ${swatch.label}`}
+                          disabled={disabled}
+                          onClick={() => onConfigChange({ bgColor: swatch.hex })}
+                          style={{ backgroundColor: swatch.hex }}
+                          className={cn(
+                            'h-7 w-7 rounded-full border transition-transform hover:scale-105',
+                            selected
+                              ? 'border-[#040A38] ring-2 ring-[#040A38] ring-offset-2'
+                              : 'border-[#CBD5E1]',
+                          )}
+                        />
+                      );
+                    })}
+                  </div>
                 </div>
-                <input
-                  id="heroBgOverlayOpacity"
-                  type="range"
-                  min={0}
-                  max={85}
-                  value={heroConfig.bgOverlayOpacity}
-                  disabled={disabled}
-                  onChange={(e) =>
-                    onConfigChange({ bgOverlayOpacity: Number(e.target.value) })
-                  }
-                  className="w-full accent-[#040A38]"
-                />
-              </div>
-            </div>
-          ) : null}
 
-          {/* Animated Canvas Presets & Sliders */}
-          <div className="space-y-3 border-t border-[#E2E8F0] pt-4">
-            <span className="text-xs font-semibold text-[#4B5563]">
-              Animated Canvas Overlay (respects prefers-reduced-motion)
-            </span>
-            <div className="flex flex-wrap gap-2">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5">
+                  <input
+                    type="color"
+                    aria-label="Custom hero background hex color"
+                    value={heroConfig.bgColor}
+                    disabled={disabled}
+                    onChange={(e) => onConfigChange({ bgColor: e.target.value.toUpperCase() })}
+                    className="h-5 w-5 cursor-pointer border-0 bg-transparent p-0"
+                  />
+                  <span className="font-mono text-xs font-semibold text-[#040A38]">
+                    {heroConfig.bgColor}
+                  </span>
+                </label>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="heroBgImageUrl" className="text-xs font-semibold text-[#040A38]">
+                      Background Image URL
+                    </Label>
+                    <Input
+                      id="heroBgImageUrl"
+                      value={heroConfig.bgImageUrl ?? ''}
+                      disabled={disabled}
+                      onChange={(e) =>
+                        onConfigChange({ bgImageUrl: e.target.value.trim() || null })
+                      }
+                      placeholder="/images/hero-space-bg.jpg"
+                      className="rounded-xl border-[#CBD5E1] bg-white font-mono text-xs text-[#040A38]"
+                    />
+                    {fieldErrors['heroConfig.bgImageUrl'] ? (
+                      <p className="text-xs font-medium text-[#991B1B]">
+                        {fieldErrors['heroConfig.bgImageUrl']}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="flex flex-wrap items-end gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-10 rounded-xl border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#040A38] hover:border-[#040A38]"
+                      disabled={disabled}
+                      onClick={onOpenBgMediaPicker}
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      Choose / Upload BG
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-10 rounded-xl px-3 text-xs font-semibold text-[#4B5563] hover:bg-white hover:text-[#040A38]"
+                      disabled={disabled}
+                      onClick={() => onConfigChange({ bgImageUrl: '/images/hero-space-bg.jpg' })}
+                    >
+                      Default Cosmos
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 border-t border-[#E2E8F0] pt-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <Label htmlFor="heroBgOverlayOpacity" className="font-semibold text-[#4B5563]">
+                      Readability Overlay Tint
+                    </Label>
+                    <span className="font-mono font-bold text-[#040A38]">
+                      {heroConfig.bgOverlayOpacity}%
+                    </span>
+                  </div>
+                  <input
+                    id="heroBgOverlayOpacity"
+                    type="range"
+                    min={0}
+                    max={85}
+                    value={heroConfig.bgOverlayOpacity}
+                    disabled={disabled}
+                    onChange={(e) =>
+                      onConfigChange({ bgOverlayOpacity: Number(e.target.value) })
+                    }
+                    className="w-full accent-[#040A38]"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Part B: Animated Canvas Overlay */}
+          <div className="space-y-3 border-t border-[#F1F5F9] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#040A38]">Animated Canvas Overlay</span>
+              <span className="text-[11px] text-[#64748B]">Respects prefers-reduced-motion</span>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Animated Canvas Overlay"
+              className="grid grid-cols-2 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-1 sm:grid-cols-5"
+            >
               {EFFECT_OPTIONS.map((opt) => {
                 const active = heroConfig.bgEffect === opt.value;
                 return (
@@ -567,10 +641,10 @@ export function HeroStudioPanel({
                     aria-pressed={active}
                     onClick={() => onConfigChange({ bgEffect: opt.value })}
                     className={cn(
-                      'rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
+                      'rounded-lg px-2 py-2 text-xs font-semibold transition-colors',
                       active
-                        ? 'border-[#040A38] bg-[#040A38] text-[#2ED45A]'
-                        : 'border-[#E2E8F0] bg-[#F4F6FA] text-[#040A38] hover:bg-slate-200/70',
+                        ? 'bg-[#040A38] text-white shadow-xs'
+                        : 'text-[#4B5563] hover:bg-white hover:text-[#040A38]',
                     )}
                   >
                     {opt.label}
@@ -580,8 +654,8 @@ export function HeroStudioPanel({
             </div>
 
             {heroConfig.bgEffect !== 'NONE' ? (
-              <div className="grid gap-4 pt-1 sm:grid-cols-3">
-                <div className="space-y-1">
+              <div className="grid gap-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:grid-cols-3">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <Label htmlFor="heroEffectDensity" className="font-semibold text-[#4B5563]">
                       Density
@@ -604,7 +678,7 @@ export function HeroStudioPanel({
                   />
                 </div>
 
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <Label htmlFor="heroEffectSpeed" className="font-semibold text-[#4B5563]">
                       Flicker Speed
@@ -627,7 +701,7 @@ export function HeroStudioPanel({
                   />
                 </div>
 
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <Label htmlFor="heroEffectOpacity" className="font-semibold text-[#4B5563]">
                       Opacity
@@ -866,7 +940,7 @@ export function HeroStudioPanel({
       </div>
 
       {/* RIGHT: Sticky Live Hero Preview Panel */}
-      <aside className="flex flex-col gap-4 rounded-2xl border border-[#E2E8F0] bg-[#F4F6FA] p-5 xl:sticky xl:top-20">
+      <aside className="flex flex-col gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs xl:sticky xl:top-24">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-[#040A38]">Live Hero Preview</h3>

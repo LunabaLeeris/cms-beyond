@@ -1223,7 +1223,7 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                 >
                   {copiedId === selectedAsset.id ? (
                     <>
-                      <Check className="h-4 w-4 text-[#2ED45A]" />
+                      <Check className="h-4 w-4 text-white" />
                       Copied Media URL
                     </>
                   ) : (
@@ -1355,7 +1355,7 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                     className="h-32 w-auto max-w-full rounded-xl border border-[#E2E8F0] object-contain shadow-xs"
                   />
                 ) : (
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#040A38] text-[#2ED45A]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#040A38] text-white">
                     <Upload className="h-5 w-5" />
                   </div>
                 )}

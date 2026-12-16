@@ -505,7 +505,7 @@ export function MediaPickerModal({
                     : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#040A38]/40',
                 )}
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#040A38] text-[#2ED45A]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#040A38] text-white">
                   <Upload className="h-5 w-5" />
                 </div>
                 <p className="text-sm font-bold text-[#040A38]">
