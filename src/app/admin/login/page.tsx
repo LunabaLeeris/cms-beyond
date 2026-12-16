@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
+import { getSafeNextPath } from '@/lib/safe-next-path';
 import { getPublicSiteSettings } from '@/modules/public/dal';
 import { getCurrentSession } from '@/server/auth/guard';
-import { getSafeNextPath, LoginForm } from './login-form';
+import { LoginForm } from './login-form';
 
 interface LoginPageProps {
   searchParams: Promise<{ next?: string }>;

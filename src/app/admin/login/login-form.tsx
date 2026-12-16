@@ -5,20 +5,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { BrandLogoMark } from '@/components/shared/brand-logo-mark';
+import { ErrorStateView } from '@/components/shared/error-state-view';
 import { HeroBackgroundCanvas } from '@/components/shared/hero-background-canvas';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { getSafeNextPath } from '@/lib/safe-next-path';
+
+export { getSafeNextPath };
 
 export interface LoginFormProps {
   nextPath?: string;
   schoolName?: string;
-}
-
-export function getSafeNextPath(raw?: string): string {
-  if (!raw || !raw.startsWith('/admin') || raw.startsWith('//') || raw.startsWith('/\\')) {
-    return '/admin';
-  }
-  return raw;
 }
 
 function LoginCosmicPanel({ schoolName }: { schoolName: string }) {
@@ -89,11 +86,15 @@ export function LoginForm({
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [rateLimitSeconds, setRateLimitSeconds] = React.useState<number | null>(null);
+  const [timedOut, setTimedOut] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
+    setRateLimitSeconds(null);
+    setTimedOut(false);
     setIsSubmitting(true);
 
     try {
@@ -104,6 +105,19 @@ export function LoginForm({
         },
         body: JSON.stringify({ email, password }),
       });
+
+      if (response.status === 429) {
+        const retryHeader = Number(response.headers.get('Retry-After'));
+        setRateLimitSeconds(
+          Number.isFinite(retryHeader) && retryHeader > 0 ? Math.ceil(retryHeader) : 165,
+        );
+        return;
+      }
+
+      if (response.status === 504) {
+        setTimedOut(true);
+        return;
+      }
 
       const payload = (await response.json().catch(() => null)) as
         | { error?: { message?: string } }
@@ -121,6 +135,27 @@ export function LoginForm({
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (rateLimitSeconds !== null) {
+    return (
+      <ErrorStateView
+        variant="429"
+        schoolName={schoolName}
+        retryAfterSeconds={rateLimitSeconds}
+        onRetry={() => setRateLimitSeconds(null)}
+      />
+    );
+  }
+
+  if (timedOut) {
+    return (
+      <ErrorStateView
+        variant="504"
+        schoolName={schoolName}
+        onRetry={() => setTimedOut(false)}
+      />
+    );
   }
 
   return (
