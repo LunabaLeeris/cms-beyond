@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { ScrollReveal } from '@/components/shared/scroll-reveal';
 import { isSafeUrl } from '@/lib/validation/url';
 import type { PublicLandingDataDTO, PublicLandingSectionDTO } from '@/modules/public/dal';
 import { CampusStatsSection } from './campus-stats-section';
@@ -45,32 +46,38 @@ export function LandingPageView({ data }: LandingPageViewProps) {
 
       case 'STATS':
         if (stats.length === 0) return null;
-        return <CampusStatsSection key={section.key} stats={stats} />;
+        return (
+          <ScrollReveal key={section.key}>
+            <CampusStatsSection stats={stats} />
+          </ScrollReveal>
+        );
 
       case 'PROGRAMS':
         return (
-          <ProgramsSection
-            key={section.key}
-            heading={section.heading ?? 'Programs Built for Curious Young Minds'}
-            subtitle={
-              section.subtitle ??
-              'Age-grouped tracks combining computing foundations, hands-on engineering, and responsible technology.'
-            }
-            programs={programs}
-          />
+          <ScrollReveal key={section.key}>
+            <ProgramsSection
+              heading={section.heading ?? 'Programs Built for Curious Young Minds'}
+              subtitle={
+                section.subtitle ??
+                'Age-grouped tracks combining computing foundations, hands-on engineering, and responsible technology.'
+              }
+              programs={programs}
+            />
+          </ScrollReveal>
         );
 
       case 'NEWS':
         return (
-          <NewsSection
-            key={section.key}
-            heading={section.heading ?? 'News, Announcements & Events'}
-            subtitle={
-              section.subtitle ??
-              'Latest campus updates, parent workshops, and upcoming showcases.'
-            }
-            news={news}
-          />
+          <ScrollReveal key={section.key}>
+            <NewsSection
+              heading={section.heading ?? 'News, Announcements & Events'}
+              subtitle={
+                section.subtitle ??
+                'Latest campus updates, parent workshops, and upcoming showcases.'
+              }
+              news={news}
+            />
+          </ScrollReveal>
         );
 
       case 'ABOUT_CTA':
@@ -87,22 +94,24 @@ export function LandingPageView({ data }: LandingPageViewProps) {
 
       case 'FAQ':
         return (
-          <FaqSection
-            key={section.key}
-            heading={section.heading}
-            subtitle={section.subtitle}
-            items={settings.faqItems}
-          />
+          <ScrollReveal key={section.key}>
+            <FaqSection
+              heading={section.heading}
+              subtitle={section.subtitle}
+              items={settings.faqItems}
+            />
+          </ScrollReveal>
         );
 
       case 'CONTACT':
         return (
-          <ContactSection
-            key={section.key}
-            heading={section.heading}
-            subtitle={section.subtitle}
-            contactEmail={settings.contactEmail}
-          />
+          <ScrollReveal key={section.key}>
+            <ContactSection
+              heading={section.heading}
+              subtitle={section.subtitle}
+              contactEmail={settings.contactEmail}
+            />
+          </ScrollReveal>
         );
 
       default:
@@ -148,7 +157,9 @@ export function LandingPageView({ data }: LandingPageViewProps) {
 
       <main className="flex-1">{mainSections.map((section) => renderSection(section))}</main>
 
-      <PublicFooter settings={settings} />
+      <ScrollReveal distance="sm">
+        <PublicFooter settings={settings} />
+      </ScrollReveal>
     </div>
   );
 }

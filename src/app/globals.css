@@ -32,6 +32,17 @@
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+section[id],
+#admissions {
+  scroll-margin-top: 84px;
+}
+
 body {
   background-color: var(--surface-page);
   color: var(--text-primary);

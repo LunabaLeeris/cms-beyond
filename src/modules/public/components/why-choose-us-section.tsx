@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { HeroBackgroundCanvas } from '@/components/shared/hero-background-canvas';
+import { ScrollReveal } from '@/components/shared/scroll-reveal';
 import { cn } from '@/lib/utils';
 import { isSafeUrl } from '@/lib/validation/url';
 import { EditorialSplitRow } from './editorial-split-row';
@@ -167,54 +168,62 @@ export function WhyChooseUsSection({
   return (
     <section id="about" data-section-key="ABOUT_CTA" className="bg-white">
       <div id="admissions">
-        <CosmicIntroBanner
-          heading={displayHeading}
-          intro={displayIntro}
-          previewViewport={previewViewport}
-        />
+        <ScrollReveal disabled={isPreview}>
+          <CosmicIntroBanner
+            heading={displayHeading}
+            intro={displayIntro}
+            previewViewport={previewViewport}
+          />
+        </ScrollReveal>
 
         {/* Row 1 — Vision (Text Left, Floating Isometric Illustration Right) */}
-        <EditorialSplitRow
-          title="Vision"
-          body={VISION_COPY}
-          imageUrl="/images/why-vision-studio.jpg"
-          imageAlt="Isometric robotics wheel, glowing emerald microchip, and miniature robotic arm on a studio platform"
-          imagePosition="right"
-          imagePresentation="floating"
-          imageBackgroundClass="bg-white"
-          previewViewport={previewViewport}
-        />
+        <ScrollReveal disabled={isPreview}>
+          <EditorialSplitRow
+            title="Vision"
+            body={VISION_COPY}
+            imageUrl="/images/why-vision-studio.jpg"
+            imageAlt="Isometric robotics wheel, glowing emerald microchip, and miniature robotic arm on a studio platform"
+            imagePosition="right"
+            imagePresentation="floating"
+            imageBackgroundClass="bg-white"
+            previewViewport={previewViewport}
+          />
+        </ScrollReveal>
 
         {/* Row 2 — Mission (Full-Bleed Cosmic Arc Left, Text Right) */}
-        <EditorialSplitRow
-          title="Mission"
-          body={displayMission}
-          imageUrl="/images/why-mission-arc.png"
-          imageAlt="Luminous emerald orbital arc with an explorer craft gliding across deep space"
-          imagePosition="left"
-          imagePresentation="full-bleed"
-          imageBackgroundClass="bg-[#040A38]"
-          previewViewport={previewViewport}
-        />
+        <ScrollReveal disabled={isPreview}>
+          <EditorialSplitRow
+            title="Mission"
+            body={displayMission}
+            imageUrl="/images/why-mission-arc.png"
+            imageAlt="Luminous emerald orbital arc with an explorer craft gliding across deep space"
+            imagePosition="left"
+            imagePresentation="full-bleed"
+            imageBackgroundClass="bg-[#040A38]"
+            previewViewport={previewViewport}
+          />
+        </ScrollReveal>
 
         {/* Row 3 — Values (Text Left + Admissions CTA, Full-Bleed Sky Illustration Right) */}
-        <EditorialSplitRow
-          title="Values"
-          body={VALUES_COPY}
-          imageUrl="/images/why-values-birds.png"
-          imageAlt="Two minimalist geometric birds working together to lift a glowing emerald cube"
-          imagePosition="right"
-          imagePresentation="full-bleed"
-          imageBackgroundClass="bg-[#7DD3FC]"
-          action={
-            <SafeAdmissionsCta
-              label={displayCta}
-              href={admissionsCtaUrl}
-              isPreview={isPreview}
-            />
-          }
-          previewViewport={previewViewport}
-        />
+        <ScrollReveal disabled={isPreview}>
+          <EditorialSplitRow
+            title="Values"
+            body={VALUES_COPY}
+            imageUrl="/images/why-values-birds.png"
+            imageAlt="Two minimalist geometric birds working together to lift a glowing emerald cube"
+            imagePosition="right"
+            imagePresentation="full-bleed"
+            imageBackgroundClass="bg-[#7DD3FC]"
+            action={
+              <SafeAdmissionsCta
+                label={displayCta}
+                href={admissionsCtaUrl}
+                isPreview={isPreview}
+              />
+            }
+            previewViewport={previewViewport}
+          />
+        </ScrollReveal>
       </div>
     </section>
   );

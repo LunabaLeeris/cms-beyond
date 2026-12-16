@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { PublicDetailTransitionProvider } from '@/modules/public/components/public-detail-transition-provider';
 import './globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -29,7 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${plusJakartaSans.variable} ${jetBrainsMono.variable}`}>
       <body className="min-h-screen bg-[var(--surface-page)] font-sans text-[var(--text-primary)] antialiased">
-        {children}
+        <PublicDetailTransitionProvider>{children}</PublicDetailTransitionProvider>
       </body>
     </html>
   );

@@ -19,11 +19,49 @@ const NAV_LINKS = [
 export function PublicHeader({ schoolName }: PublicHeaderProps) {
   const [menuOpen, setMenuOpen] = React.useState(false);
 
+  function handleSmoothNavClick(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    setMenuOpen(false);
+
+    if (typeof window === 'undefined') return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = prefersReduced ? 'auto' : 'smooth';
+
+    // Brand link: smoothly scroll to top if already on the landing page
+    if (href === '/' && window.location.pathname === '/') {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior });
+      if (window.location.hash) {
+        window.history.pushState(null, '', '/');
+      }
+      return;
+    }
+
+    // Same-page section anchor link (e.g. /#programs, /#news, /#about, /#admissions)
+    const hashMatch = href.match(/^\/#(.+)$/);
+    if (hashMatch && window.location.pathname === '/') {
+      const targetId = hashMatch[1]!;
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        event.preventDefault();
+        targetEl.scrollIntoView({ behavior, block: 'start' });
+        window.history.pushState(null, '', `/#${targetId}`);
+      }
+    }
+  }
+
   return (
     <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 lg:h-[76px] lg:px-20">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-3">
+        <Link
+          href="/"
+          onClick={(e) => handleSmoothNavClick(e, '/')}
+          className="flex items-center gap-3"
+        >
           <span
             aria-hidden="true"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#040A38] font-mono text-[11px] font-bold text-[#2ED45A]"
@@ -42,6 +80,7 @@ export function PublicHeader({ schoolName }: PublicHeaderProps) {
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={(e) => handleSmoothNavClick(e, link.href)}
                 className="flex h-full items-center border-l border-[#E2E8F0] px-6 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4B5563] transition-colors hover:bg-[#F4F6FA] hover:text-[#040A38]"
               >
                 {link.label}
@@ -105,7 +144,7 @@ export function PublicHeader({ schoolName }: PublicHeaderProps) {
                 <Link
                   key={link.href}
                   href={link.href}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(e) => handleSmoothNavClick(e, link.href)}
                   className="border-b border-[#E2E8F0] px-2 py-3.5 text-sm font-semibold text-[#040A38] hover:bg-[#F4F6FA]"
                 >
                   {link.label}
@@ -116,7 +155,7 @@ export function PublicHeader({ schoolName }: PublicHeaderProps) {
             <div className="mt-5 flex flex-col gap-2.5">
               <Link
                 href="/#programs"
-                onClick={() => setMenuOpen(false)}
+                onClick={(e) => handleSmoothNavClick(e, '/#programs')}
                 className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#2ED45A] px-4 text-sm font-bold text-[#040A38] hover:bg-[#25BA4D]"
               >
                 Explore Programs
