@@ -96,7 +96,10 @@ export function CmsShell({ user, children }: CmsShellProps) {
         />
         <main className="flex-1 px-5 pb-10 pt-7 lg:px-8">
           {isSwitchingRoute ? (
-            <AdminPageSkeleton statusLabel={statusLabel ?? 'Loading tab...'} />
+            <AdminPageSkeleton
+              route={pendingHref ?? pathname}
+              statusLabel={statusLabel ?? 'Loading tab...'}
+            />
           ) : (
             children
           )}

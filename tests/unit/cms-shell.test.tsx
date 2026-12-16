@@ -98,7 +98,12 @@ describe('CMS Shell role-aware navigation & topbar', () => {
     await user.click(screen.getByRole('link', { name: /programs/i }));
 
     expect(screen.getByRole('heading', { name: 'Programs' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Loading page')).toBeInTheDocument();
+    const loadingEl = screen.getByLabelText('Loading page');
+    expect(loadingEl).toBeInTheDocument();
+    expect(loadingEl).toHaveAttribute('data-skeleton-variant', 'table');
+
+    await user.click(screen.getByRole('link', { name: /media library/i }));
+    expect(screen.getByLabelText('Loading page')).toHaveAttribute('data-skeleton-variant', 'media');
   });
 });
 
