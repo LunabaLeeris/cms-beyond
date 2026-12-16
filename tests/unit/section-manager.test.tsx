@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SectionManager } from '@/modules/sections/components/section-manager';
@@ -105,5 +105,48 @@ describe('SectionManager interactive controls', () => {
     expect(body.sections[1].heading).toBe('Updated Tracks');
     expect(body.sections[2].isVisible).toBe(false);
     expect(refreshMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('reorders sections when dragged via the 6-dot handle onto another row', () => {
+    const { container } = render(<SectionManager initialSections={initialFixture} />);
+
+    const dragHandle = screen.getByRole('button', { name: /drag to reorder featured programs/i });
+    const heroRow = container.querySelector('[data-section-row="HERO"]')?.parentElement;
+    expect(heroRow).toBeTruthy();
+
+    vi.spyOn(heroRow!, 'getBoundingClientRect').mockReturnValue({
+      top: 100,
+      bottom: 180,
+      height: 80,
+      left: 0,
+      right: 800,
+      width: 800,
+      x: 0,
+      y: 100,
+      toJSON: () => ({}),
+    });
+
+    const dataTransfer = {
+      effectAllowed: 'move',
+      dropEffect: 'move',
+      setData: vi.fn(),
+      getData: vi.fn(() => 'PROGRAMS'),
+      setDragImage: vi.fn(),
+    };
+
+    fireEvent.dragStart(dragHandle, { dataTransfer });
+    const dragOverEvent = createEvent.dragOver(heroRow!, { dataTransfer });
+    Object.defineProperty(dragOverEvent, 'clientY', { value: 110 });
+    fireEvent(heroRow!, dragOverEvent);
+    const dropEvent = createEvent.drop(heroRow!, { dataTransfer });
+    Object.defineProperty(dropEvent, 'clientY', { value: 110 });
+    fireEvent(heroRow!, dropEvent);
+    fireEvent.dragEnd(dragHandle);
+
+    const orderedKeys = Array.from(container.querySelectorAll('[data-section-row]')).map((el) =>
+      el.getAttribute('data-section-row'),
+    );
+    expect(orderedKeys).toEqual(['PROGRAMS', 'HERO', 'STATS']);
+    expect(screen.getByRole('button', { name: /save layout/i })).not.toBeDisabled();
   });
 });
