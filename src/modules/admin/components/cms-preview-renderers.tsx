@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { ArrowLeft, ArrowRight, Menu } from 'lucide-react';
+import { BrandLogoMark } from '@/components/shared/brand-logo-mark';
 import type { PreviewViewport } from '@/components/shared/responsive-preview-modal';
 import { SafeImage } from '@/components/shared/safe-image';
 import { SafeMarkdown } from '@/components/shared/safe-markdown';
@@ -343,9 +344,7 @@ function PreviewPublicHeader({
       )}
     >
       <div className="flex items-center gap-2.5">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#040A38] font-mono text-[10px] font-bold text-[#2ED45A]">
-          BA
-        </span>
+        <BrandLogoMark variant="navy" size="sm" />
         <span className="text-sm font-bold tracking-tight text-[#040A38]">
           {schoolName.trim() || 'Beyond AI University'}
         </span>

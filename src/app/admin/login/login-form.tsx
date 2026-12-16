@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { BrandLogoMark } from '@/components/shared/brand-logo-mark';
 import { HeroBackgroundCanvas } from '@/components/shared/hero-background-canvas';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -50,12 +51,7 @@ function LoginCosmicPanel({ schoolName }: { schoolName: string }) {
       {/* Top Brand Lockup */}
       <div className="relative z-10">
         <Link href="/" className="inline-flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2ED45A] font-mono text-xs font-bold text-[#040A38]"
-          >
-            BA
-          </span>
+          <BrandLogoMark variant="signal" size="lg" />
           <span className="text-[17px] font-bold tracking-tight text-white">{schoolName}</span>
         </Link>
       </div>
@@ -131,12 +127,7 @@ export function LoginForm({
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#F4F6FA] px-4 py-10 text-[#040A38] sm:px-8">
       {/* Mobile Brand Header */}
       <Link href="/" className="mb-6 inline-flex items-center gap-2.5 lg:hidden">
-        <span
-          aria-hidden="true"
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-[#040A38] font-mono text-[11px] font-bold text-[#2ED45A]"
-        >
-          BA
-        </span>
+        <BrandLogoMark variant="navy" size="md" />
         <span className="text-base font-bold tracking-tight text-[#040A38]">{schoolName}</span>
       </Link>
 

@@ -17,6 +17,9 @@
     "db:test:push": "node scripts/push-test-db.mjs",
     "setup": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts"
   },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "better-auth": "^1.7.30",

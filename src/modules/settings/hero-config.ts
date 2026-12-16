@@ -15,6 +15,13 @@ export const HERO_BG_EFFECT_VALUES = [
   'ORBIT_GRID',
   'SPACE_GLOW',
 ] as const;
+export const HERO_BOTTOM_DIVIDER_VALUES = [
+  'NONE',
+  'WAVE',
+  'LAYERED_WAVE',
+  'CURVE',
+  'SLANT',
+] as const;
 
 export type HeroHeight = (typeof HERO_HEIGHT_VALUES)[number];
 export type HeroSlot = (typeof HERO_SLOT_VALUES)[number];
@@ -24,6 +31,7 @@ export type HeroTextTone = (typeof HERO_TEXT_TONE_VALUES)[number];
 export type HeroImageStyle = (typeof HERO_IMAGE_STYLE_VALUES)[number];
 export type HeroBgType = (typeof HERO_BG_TYPE_VALUES)[number];
 export type HeroBgEffect = (typeof HERO_BG_EFFECT_VALUES)[number];
+export type HeroBottomDivider = (typeof HERO_BOTTOM_DIVIDER_VALUES)[number];
 
 export const HERO_COLOR_SWATCHES = [
   { label: 'Space Navy', hex: '#040A38' },
@@ -57,6 +65,7 @@ export const heroConfigSchema = z
     bgEffectSpeed: z.number().int().min(10).max(100).default(55),
     bgEffectOpacity: z.number().int().min(10).max(100).default(85),
     showScrollCue: z.boolean().default(true),
+    bottomDivider: z.enum(HERO_BOTTOM_DIVIDER_VALUES).default('WAVE'),
   })
   .strict();
 
@@ -80,6 +89,7 @@ export const DEFAULT_HERO_CONFIG: HeroConfig = {
   bgEffectSpeed: 55,
   bgEffectOpacity: 85,
   showScrollCue: true,
+  bottomDivider: 'WAVE',
 };
 
 /**

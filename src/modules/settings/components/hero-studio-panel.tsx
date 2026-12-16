@@ -7,6 +7,7 @@ import {
   Image as ImageIcon,
   Monitor,
   Smartphone,
+  Sparkles,
   Tablet,
 } from 'lucide-react';
 import type { PreviewViewport } from '@/components/shared/responsive-preview-modal';
@@ -20,6 +21,7 @@ import { HeroSection } from '@/modules/public/components/hero-section';
 import {
   HERO_COLOR_SWATCHES,
   type HeroBgEffect,
+  type HeroBottomDivider,
   type HeroConfig,
   type HeroHeadlineScale,
   type HeroHeight,
@@ -84,6 +86,14 @@ const EFFECT_OPTIONS: Array<{ value: HeroBgEffect; label: string }> = [
   { value: 'SPACE_GLOW', label: 'Space Glow' },
 ];
 
+const DIVIDER_OPTIONS: Array<{ value: HeroBottomDivider; label: string }> = [
+  { value: 'NONE', label: 'Flat' },
+  { value: 'WAVE', label: 'Wave' },
+  { value: 'LAYERED_WAVE', label: 'Layered Wave' },
+  { value: 'CURVE', label: 'Curve' },
+  { value: 'SLANT', label: 'Slant' },
+];
+
 export function HeroStudioPanel({
   values,
   fieldErrors,
@@ -95,7 +105,41 @@ export function HeroStudioPanel({
   onOpenHeroPreview,
 }: HeroStudioPanelProps) {
   const [miniViewport, setMiniViewport] = React.useState<PreviewViewport>('desktop');
+  const subheadlineRef = React.useRef<HTMLTextAreaElement | null>(null);
   const { heroConfig } = values;
+
+  function handleWrapTwinkle() {
+    const el = subheadlineRef.current;
+    const current = values.heroSubheadline;
+
+    if (!el) {
+      onFieldChange('heroSubheadline', `${current} <twinkle>word</twinkle>`.trim());
+      return;
+    }
+
+    const start = el.selectionStart ?? current.length;
+    const end = el.selectionEnd ?? current.length;
+    const selected = current.slice(start, end);
+
+    if (selected.trim().length > 0) {
+      const wrapped = `<twinkle>${selected}</twinkle>`;
+      const next = `${current.slice(0, start)}${wrapped}${current.slice(end)}`;
+      onFieldChange('heroSubheadline', next);
+      requestAnimationFrame(() => {
+        el.focus();
+        el.setSelectionRange(start, start + wrapped.length);
+      });
+      return;
+    }
+
+    const inserted = '<twinkle>sparkle</twinkle>';
+    const next = `${current.slice(0, start)}${inserted}${current.slice(end)}`;
+    onFieldChange('heroSubheadline', next);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + 9, start + 16);
+    });
+  }
 
   const hasImageSlotActive =
     heroConfig.leftSlot === 'IMAGE' || heroConfig.rightSlot === 'IMAGE';
@@ -448,6 +492,42 @@ export function HeroStudioPanel({
               })}
             </div>
           </div>
+
+          {/* Row 5: Bottom Section Separator */}
+          <div className="space-y-2 border-t border-[#F1F5F9] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#040A38]">Bottom Section Separator</span>
+              <span className="text-[11px] text-[#64748B]">
+                Transition edge into the next section
+              </span>
+            </div>
+            <div
+              role="group"
+              aria-label="Bottom Section Separator"
+              className="grid grid-cols-2 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-1 sm:grid-cols-5"
+            >
+              {DIVIDER_OPTIONS.map((opt) => {
+                const active = heroConfig.bottomDivider === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    disabled={disabled}
+                    aria-pressed={active}
+                    onClick={() => onConfigChange({ bottomDivider: opt.value })}
+                    className={cn(
+                      'rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                      active
+                        ? 'bg-[#040A38] text-white shadow-xs'
+                        : 'text-[#4B5563] hover:bg-white hover:text-[#040A38]',
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </section>
 
         {/* 2. Background & Animated Canvas Effect */}
@@ -764,15 +844,34 @@ export function HeroStudioPanel({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="heroSubheadline" className="text-xs font-semibold">
-                Hero Subheadline
-              </Label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Label htmlFor="heroSubheadline" className="text-xs font-semibold text-[#040A38]">
+                  Hero Subheadline
+                </Label>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={handleWrapTwinkle}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#040A38] transition-colors hover:border-[#040A38] hover:bg-[#F4F6FA] disabled:opacity-50"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  Twinkle Selected
+                </button>
+              </div>
               <Textarea
+                ref={subheadlineRef}
                 id="heroSubheadline"
                 value={values.heroSubheadline}
                 onChange={(e) => onFieldChange('heroSubheadline', e.target.value)}
                 disabled={disabled}
               />
+              <p className="text-[11px] text-[#64748B]">
+                Wrap any word in{' '}
+                <code className="rounded bg-[#F4F6FA] px-1 py-0.5 font-mono text-[10px] text-[#040A38]">
+                  &lt;twinkle&gt;word&lt;/twinkle&gt;
+                </code>{' '}
+                (or highlight text and click Twinkle Selected) to add animated sparkles.
+              </p>
               {fieldErrors.heroSubheadline ? (
                 <p className="text-xs font-medium text-red-700">{fieldErrors.heroSubheadline}</p>
               ) : null}

@@ -16,6 +16,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { BrandLogoMark } from '@/components/shared/brand-logo-mark';
 import { HeroBackgroundCanvas } from '@/components/shared/hero-background-canvas';
 import { cn } from '@/lib/utils';
 import type { StaffSessionUser } from '@/server/auth/guard';
@@ -103,12 +104,7 @@ export function CmsSidebar({
             onClick={() => onNavigate?.('/admin')}
             className="flex items-center gap-2.5"
           >
-            <span
-              aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2ED45A] font-mono text-[11px] font-bold text-[#040A38]"
-            >
-              BA
-            </span>
+            <BrandLogoMark variant="signal" size="md" />
             <div className="flex flex-col">
               <span className="text-[15px] font-bold leading-tight tracking-tight text-white">
                 Beyond AI

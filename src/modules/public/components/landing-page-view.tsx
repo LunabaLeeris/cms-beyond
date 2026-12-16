@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { BackToTopButton } from '@/components/shared/back-to-top-button';
 import { ScrollReveal } from '@/components/shared/scroll-reveal';
 import { isSafeUrl } from '@/lib/validation/url';
 import type { PublicLandingDataDTO, PublicLandingSectionDTO } from '@/modules/public/dal';
@@ -163,6 +164,8 @@ export function LandingPageView({ data }: LandingPageViewProps) {
       <ScrollReveal distance="sm">
         <PublicFooter settings={settings} />
       </ScrollReveal>
+
+      <BackToTopButton />
     </div>
   );
 }

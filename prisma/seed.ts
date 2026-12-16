@@ -2,7 +2,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  AnalyticsContentType,
+  AnalyticsEventType,
   ContentStatus,
+  DeviceType,
   MediaSource,
   NewsType,
   PrismaClient,
@@ -85,7 +88,7 @@ async function main() {
     password: 'BeyondAI-Editor-2026!',
   });
 
-  // 2. Seed SiteSettings (Singleton)
+  // 2. Seed SiteSettings (Singleton — mirrors the polished live landing experience)
   const defaultHeroConfig = {
     height: 'FULLSCREEN',
     columns: 2,
@@ -98,13 +101,52 @@ async function main() {
     bgType: 'IMAGE',
     bgColor: '#040A38',
     bgImageUrl: '/images/hero-space-bg.jpg',
-    bgOverlayOpacity: 16,
-    bgEffect: 'STARFIELD',
-    bgEffectDensity: 72,
-    bgEffectSpeed: 55,
+    bgOverlayOpacity: 0,
+    bgEffect: 'SPACE_GLOW',
+    bgEffectDensity: 95,
+    bgEffectSpeed: 48,
     bgEffectOpacity: 85,
     showScrollCue: true,
+    bottomDivider: 'WAVE',
   };
+
+  const defaultFaqItems = [
+    {
+      id: 'faq-prior-experience',
+      category: 'ADMISSIONS & COHORTS',
+      question: 'Does my child need prior coding or robotics experience to join a cohort?',
+      answer:
+        'Not at all. Every age-grouped studio starts from first principles with live guidance from practicing engineers. Complete beginners and curious tinkerers alike build working circuits, code, and robotics capstones at their own pace.',
+    },
+    {
+      id: 'faq-age-groups',
+      category: 'ADMISSIONS & COHORTS',
+      question: 'How are students grouped across ages 8–18?',
+      answer:
+        'Learners join one of three dedicated tracks—Ages 8–11, Ages 11–14, or Ages 14–18—so projects, tools, and mentor pacing fit their exact developmental stage.',
+    },
+    {
+      id: 'faq-fellowships',
+      category: 'ADMISSIONS & COHORTS',
+      question: 'Are need-based scholarships or community fellowships available?',
+      answer:
+        'Yes. Our Community Computing Fellowships cover full studio tuition and take-home hardware kits for motivated learners regardless of family financial background.',
+    },
+    {
+      id: 'faq-youth-safe',
+      category: 'SAFETY & STUDIO FORMAT',
+      question: 'What does "youth-safe with zero student tracking cookies" mean?',
+      answer:
+        'We never sell data, run ad trackers, or collect personal accounts from minors on our website. All admissions and cohort inquiries happen directly with parents and guardians.',
+    },
+    {
+      id: 'faq-mentor-ratio',
+      category: 'SAFETY & STUDIO FORMAT',
+      question: 'What is the mentor-to-student ratio inside weekend studios?',
+      answer:
+        'Every studio is capped at a 12:1 mentor-to-student ratio (and 10:1 in our Robotics Lab) so every learner receives direct hands-on debugging help and feedback.',
+    },
+  ];
 
   await prisma.siteSettings.upsert({
     where: { id: 'default' },
@@ -112,7 +154,7 @@ async function main() {
     create: {
       id: 'default',
       schoolName: 'Beyond AI University',
-      tagline: 'Preparing Kids to Thrive in a Tech World Beyond AI',
+      tagline: 'Preparing Kids to Thrive in a World Beyond AI',
       contactEmail: 'admissions@beyondai.edu',
       contactPhone: '(555) 204-8890',
       campusAddress: '420 Innovation Way, Discovery Campus, CA 94107',
@@ -121,9 +163,9 @@ async function main() {
       announcementLinkLabel: 'Explore Open House',
       announcementLinkUrl: '/news/spring-open-house-2026',
       heroEyebrow: 'YOUTH TECH ACADEMY  •  AGES 8–18',
-      heroHeadline: 'Preparing kids to thrive in a tech world beyond AI.',
+      heroHeadline: 'Preparing kids to thrive in a world <twinkle>beyond</twinkle> AI.',
       heroSubheadline:
-        'Hands-on pathways in critical computing, autonomous robotics, hardware circuits, and ethical technology — built for curious young creators, not passive prompt users.',
+        'Hands-on pathways in critical computing, autonomous robotics, hardware circuits, and ethical technology — built for curious young creators.',
       heroPrimaryCtaLabel: 'Explore programs',
       heroPrimaryCtaUrl: '#programs',
       heroSecondaryCtaLabel: 'Upcoming Open House',
@@ -136,11 +178,12 @@ async function main() {
         'AI tools change every few months, but engineering intuition, critical thinking, hardware literacy, and ethical judgment last a lifetime. Our project-based studios empower students ages 8 to 18 to understand how technology works under the hood—and to shape it responsibly.',
       admissionsCtaLabel: 'Explore Learning Tracks',
       admissionsCtaUrl: '#programs',
+      faqItems: defaultFaqItems,
       footerNote: '© Beyond AI University. Youth-safe campus portal — zero third-party ad trackers.',
     },
   });
 
-  // 3. Seed Landing Sections (6 core blocks)
+  // 3. Seed Landing Sections (8 core blocks in live showcase order)
   const sections = [
     {
       key: SectionKey.ANNOUNCEMENT,
@@ -159,18 +202,18 @@ async function main() {
       sortOrder: 1,
     },
     {
-      key: SectionKey.STATS,
-      label: 'Campus Metrics Strip',
-      heading: 'Built for Young Builders',
-      subtitle: 'Small studio cohorts guided by working engineers and educators.',
-      isVisible: true,
-      sortOrder: 2,
-    },
-    {
       key: SectionKey.PROGRAMS,
       label: 'Featured Programs',
       heading: 'Learning Tracks by Age Group',
       subtitle: 'Hands-on curricula designed for every stage from curious beginners to teen builders.',
+      isVisible: true,
+      sortOrder: 2,
+    },
+    {
+      key: SectionKey.STATS,
+      label: 'Campus Metrics Strip',
+      heading: 'Built for Young Builders',
+      subtitle: 'Small studio cohorts guided by working engineers and educators.',
       isVisible: true,
       sortOrder: 3,
     },
@@ -296,7 +339,7 @@ Every cohort concludes with a family demo morning where students explain how the
             rating: 5,
           },
         ],
-        useDarkCard: false,
+        useDarkCard: true,
       },
       status: ContentStatus.PUBLISHED,
       isFeatured: true,
@@ -821,20 +864,221 @@ Join our Digital Defenders cohort for an afternoon of hands-on cybersecurity dem
     }
   }
 
-  // 8. Seed Initial Audit Log Entry (only if empty)
+  // 8. Seed Initial Audit Log Entries (only if empty)
   const auditCount = await prisma.auditLog.count();
   if (auditCount === 0) {
-    await prisma.auditLog.create({
-      data: {
-        actorId: admin.id,
-        actorEmail: admin.email,
-        actorRole: admin.role,
-        action: 'SYSTEM_SEEDED',
-        entityType: 'SiteSettings',
-        entityId: 'default',
-        summary: 'Initialized Beyond AI University campus content and staff roles',
-      },
+    const now = Date.now();
+    await prisma.auditLog.createMany({
+      data: [
+        {
+          actorId: admin.id,
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: 'SYSTEM_SEEDED',
+          entityType: 'SiteSettings',
+          entityId: 'default',
+          summary: 'Initialized Beyond AI University campus content and staff roles',
+          createdAt: new Date(now - 36 * 60 * 60 * 1000),
+        },
+        {
+          actorId: admin.id,
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: 'SETTINGS_UPDATED',
+          entityType: 'SiteSettings',
+          entityId: 'default',
+          summary: 'Configured Hero Studio layout, Space Glow canvas, and wave divider',
+          createdAt: new Date(now - 18 * 60 * 60 * 1000),
+        },
+        {
+          actorId: admin.id,
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: 'PROGRAM_PUBLISHED',
+          entityType: 'Program',
+          entityId: 'cybersecurity-digital-defenders',
+          summary: 'Published Cybersecurity & Digital Defenders Academy live to /',
+          createdAt: new Date(now - 9 * 60 * 60 * 1000),
+        },
+        {
+          actorId: admin.id,
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: 'NEWS_PUBLISHED',
+          entityType: 'NewsItem',
+          entityId: 'winter-cybersecurity-summit-2026',
+          summary: 'Published Winter Cybersecurity Summit & Digital Defenders Showcase',
+          createdAt: new Date(now - 3 * 60 * 60 * 1000),
+        },
+      ],
     });
+  }
+
+  // 9. Seed Rich 28-Day Privacy-First Analytics Data (idempotent: seeds if fewer than 7 active days in last 14 days)
+  const fourteenDaysAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
+  const recentViews = await prisma.analyticsEvent.findMany({
+    where: {
+      eventType: AnalyticsEventType.PAGE_VIEW,
+      createdAt: { gte: fourteenDaysAgo },
+    },
+    select: { createdAt: true },
+  });
+  const activeRecentDays = new Set(recentViews.map((e) => e.createdAt.toISOString().slice(0, 10)));
+
+  if (activeRecentDays.size < 7) {
+    // Deterministic PRNG so seeded traffic curves look natural and consistent
+    let rngState = 20260418;
+    const nextRand = () => {
+      rngState = (rngState * 1664525 + 1013904223) % 4294967296;
+      return rngState / 4294967296;
+    };
+
+    const programTargets = [
+      { slug: 'junior-inventors-computing-circuits', weight: 0.31, baseDwell: 86 },
+      { slug: 'autonomous-robotics-embedded-systems', weight: 0.30, baseDwell: 108 },
+      { slug: 'ethical-ai-critical-computing', weight: 0.22, baseDwell: 94 },
+      { slug: 'cybersecurity-digital-defenders', weight: 0.17, baseDwell: 78 },
+    ] as const;
+
+    const newsTargets = [
+      { slug: 'spring-open-house-2026', weight: 0.38, baseDwell: 72 },
+      { slug: 'middle-school-team-wins-regional-robotics', weight: 0.26, baseDwell: 64 },
+      { slug: 'winter-cybersecurity-summit-2026', weight: 0.22, baseDwell: 76 },
+      { slug: 'fall-scholarship-fellowships-open', weight: 0.14, baseDwell: 58 },
+    ] as const;
+
+    function pickWeighted<T extends { weight: number }>(list: readonly T[]): T {
+      const r = nextRand();
+      let acc = 0;
+      for (const item of list) {
+        acc += item.weight;
+        if (r <= acc) return item;
+      }
+      return list[list.length - 1]!;
+    }
+
+    const analyticsBatch: Array<{
+      eventType: AnalyticsEventType;
+      path: string;
+      contentType: AnalyticsContentType;
+      contentSlug: string | null;
+      durationSec: number | null;
+      deviceType: DeviceType;
+      createdAt: Date;
+    }> = [];
+
+    const nowMs = Date.now();
+    // 28 days of realistic campus traffic with healthy recent growth (~+28% vs prior 14 days)
+    for (let daysAgo = 27; daysAgo >= 0; daysAgo--) {
+      const dayBase = new Date(nowMs - daysAgo * 24 * 60 * 60 * 1000);
+      dayBase.setUTCHours(10, 0, 0, 0);
+
+      // Gentle upward trend + realistic weekday/weekend wave
+      const growthFactor = daysAgo < 14 ? 1.32 : 0.94;
+      const waveFactor = 0.8 + 0.38 * Math.sin((27 - daysAgo) * 0.75 + 0.6);
+      const dailyLandingVisits = Math.max(
+        6,
+        Math.round((13 + nextRand() * 7) * growthFactor * waveFactor),
+      );
+
+      for (let v = 0; v < dailyLandingVisits; v++) {
+        const deviceType = nextRand() < 0.67 ? DeviceType.DESKTOP : DeviceType.MOBILE;
+        const ts = new Date(dayBase.getTime() + Math.floor(nextRand() * 11 * 60 * 60 * 1000));
+
+        // Landing page view
+        analyticsBatch.push({
+          eventType: AnalyticsEventType.PAGE_VIEW,
+          path: '/',
+          contentType: AnalyticsContentType.LANDING,
+          contentSlug: null,
+          durationSec: null,
+          deviceType,
+          createdAt: ts,
+        });
+
+        // Landing dwell time (~70% of sessions send visibility beacon)
+        if (nextRand() < 0.72) {
+          analyticsBatch.push({
+            eventType: AnalyticsEventType.TIME_ON_PAGE,
+            path: '/',
+            contentType: AnalyticsContentType.LANDING,
+            contentSlug: null,
+            durationSec: Math.round(28 + nextRand() * 68),
+            deviceType,
+            createdAt: new Date(ts.getTime() + 45_000),
+          });
+        }
+
+        // ~42% of visitors click through to a Program or News card
+        if (nextRand() < 0.42) {
+          const isProgram = nextRand() < 0.64;
+          if (isProgram) {
+            const prog = pickWeighted(programTargets);
+            const progPath = `/programs/${prog.slug}`;
+            analyticsBatch.push({
+              eventType: AnalyticsEventType.CONTENT_CLICK,
+              path: '/',
+              contentType: AnalyticsContentType.PROGRAM,
+              contentSlug: prog.slug,
+              durationSec: null,
+              deviceType,
+              createdAt: new Date(ts.getTime() + 18_000),
+            });
+            analyticsBatch.push({
+              eventType: AnalyticsEventType.PAGE_VIEW,
+              path: progPath,
+              contentType: AnalyticsContentType.PROGRAM,
+              contentSlug: prog.slug,
+              durationSec: null,
+              deviceType,
+              createdAt: new Date(ts.getTime() + 20_000),
+            });
+            analyticsBatch.push({
+              eventType: AnalyticsEventType.TIME_ON_PAGE,
+              path: progPath,
+              contentType: AnalyticsContentType.PROGRAM,
+              contentSlug: prog.slug,
+              durationSec: Math.round(prog.baseDwell * (0.65 + nextRand() * 0.75)),
+              deviceType,
+              createdAt: new Date(ts.getTime() + 95_000),
+            });
+          } else {
+            const article = pickWeighted(newsTargets);
+            const newsPath = `/news/${article.slug}`;
+            analyticsBatch.push({
+              eventType: AnalyticsEventType.CONTENT_CLICK,
+              path: '/',
+              contentType: AnalyticsContentType.NEWS,
+              contentSlug: article.slug,
+              durationSec: null,
+              deviceType,
+              createdAt: new Date(ts.getTime() + 15_000),
+            });
+            analyticsBatch.push({
+              eventType: AnalyticsEventType.PAGE_VIEW,
+              path: newsPath,
+              contentType: AnalyticsContentType.NEWS,
+              contentSlug: article.slug,
+              durationSec: null,
+              deviceType,
+              createdAt: new Date(ts.getTime() + 17_000),
+            });
+            analyticsBatch.push({
+              eventType: AnalyticsEventType.TIME_ON_PAGE,
+              path: newsPath,
+              contentType: AnalyticsContentType.NEWS,
+              contentSlug: article.slug,
+              durationSec: Math.round(article.baseDwell * (0.65 + nextRand() * 0.7)),
+              deviceType,
+              createdAt: new Date(ts.getTime() + 80_000),
+            });
+          }
+        }
+      }
+    }
+
+    await prisma.analyticsEvent.createMany({ data: analyticsBatch });
+    console.log(`Seeded ${analyticsBatch.length} privacy-first analytics events across 28 days.`);
   }
 
   console.log('Seed completed successfully.');

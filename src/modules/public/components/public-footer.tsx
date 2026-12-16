@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { BrandLogoMark } from '@/components/shared/brand-logo-mark';
 import type { PublicSiteSettingsDTO } from '@/modules/public/dal';
 
 export interface PublicFooterProps {
@@ -35,12 +36,7 @@ export function PublicFooter({ settings, compact = false }: PublicFooterProps) {
           {/* Brand Column */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2ED45A] font-mono text-[11px] font-bold text-[#040A38]"
-              >
-                BA
-              </span>
+              <BrandLogoMark variant="signal" size="md" />
               <span className="text-base font-bold tracking-tight text-white">
                 {settings.schoolName}
               </span>

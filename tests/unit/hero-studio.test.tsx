@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stripTwinkleTags, TwinkleText } from '@/components/shared/twinkle-text';
 import { HeroSection } from '@/modules/public/components/hero-section';
 import { SettingsEditor } from '@/modules/settings/components/settings-editor';
 import type { AdminCampusStatDTO, AdminSiteSettingsDTO } from '@/modules/settings/dal';
@@ -218,9 +219,10 @@ describe('Hero Studio validation, rendering & responsive preview', () => {
 
     await user.click(screen.getByRole('tab', { name: /2\. hero content/i }));
 
-    // Adjust Hero Studio layout & canvas effect
+    // Adjust Hero Studio layout, divider & canvas effect
     await user.click(screen.getByRole('button', { name: /compact/i }));
     await user.click(screen.getByRole('button', { name: /1 col/i }));
+    await user.click(screen.getByRole('button', { name: /layered wave/i }));
     await user.click(screen.getByRole('button', { name: /constellation/i }));
 
     // Open responsive Hero Preview modal and test Desktop / Tablet / Mobile switching
@@ -232,6 +234,7 @@ describe('Hero Studio validation, rendering & responsive preview', () => {
     expect(dialog.querySelector('[data-preview-viewport="desktop"]')).toBeInTheDocument();
     expect(dialog.querySelector('[data-hero-height="COMPACT"]')).toBeInTheDocument();
     expect(dialog.querySelector('[data-hero-effect="CONSTELLATION"]')).toBeInTheDocument();
+    expect(dialog.querySelector('[data-hero-divider="LAYERED_WAVE"]')).toBeInTheDocument();
 
     await user.click(screen.getAllByRole('button', { name: /tablet/i }).at(-1)!);
     expect(dialog.querySelector('[data-preview-viewport="tablet"]')).toBeInTheDocument();
@@ -248,9 +251,33 @@ describe('Hero Studio validation, rendering & responsive preview', () => {
     });
 
     const [, init] = fetchSpy.mock.calls[0]!;
-    const sentBody = JSON.parse(String(init?.body)) as { heroConfig: { height: string; columns: number; bgEffect: string } };
+    const sentBody = JSON.parse(String(init?.body)) as {
+      heroConfig: { height: string; columns: number; bgEffect: string; bottomDivider: string };
+    };
     expect(sentBody.heroConfig.height).toBe('COMPACT');
     expect(sentBody.heroConfig.columns).toBe(1);
     expect(sentBody.heroConfig.bgEffect).toBe('CONSTELLATION');
+    expect(sentBody.heroConfig.bottomDivider).toBe('LAYERED_WAVE');
+  });
+
+  it('renders <twinkle>word</twinkle> with animated sparkles while strictly blocking raw HTML/XSS', () => {
+    const { container } = render(
+      <TwinkleText
+        text="Built for <twinkle>curious young creators</twinkle>, not <script>alert(1)</script> or <twinkle><img src=x onerror=alert(1)></twinkle>."
+        tone="LIGHT"
+      />,
+    );
+
+    const twinkleSpans = container.querySelectorAll('[data-twinkle="true"]');
+    expect(twinkleSpans).toHaveLength(1);
+    expect(twinkleSpans[0]).toHaveTextContent('curious young creators');
+    expect(twinkleSpans[0]?.querySelectorAll('svg').length).toBe(3);
+
+    // Zero raw HTML/script/img elements injected
+    expect(container.querySelector('script')).toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+    expect(stripTwinkleTags('Built for <twinkle>curious minds</twinkle>!')).toBe(
+      'Built for curious minds!',
+    );
   });
 });

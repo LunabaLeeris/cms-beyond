@@ -4,6 +4,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { HeroBackgroundCanvas } from '@/components/shared/hero-background-canvas';
+import { TwinkleText } from '@/components/shared/twinkle-text';
+import { HeroBottomDivider } from './hero-bottom-divider';
 import { SafeImage } from '@/components/shared/safe-image';
 import { cn } from '@/lib/utils';
 import { isSafeUrl } from '@/lib/validation/url';
@@ -294,7 +296,11 @@ export function HeroSection({
           isLightTone ? 'text-white' : 'text-[#040A38]',
         )}
       >
-        {headline.trim() || 'Preparing kids to thrive in a tech world beyond AI.'}
+        <TwinkleText
+          text={headline.trim() || 'Preparing kids to thrive in a tech world beyond AI.'}
+          tone={resolvedTone}
+          compact={miniPreview}
+        />
       </h1>
 
       <p
@@ -308,8 +314,14 @@ export function HeroSection({
           isLightTone ? 'text-slate-200/90' : 'text-[#4B5563]',
         )}
       >
-        {subheadline.trim() ||
-          'Hands-on pathways in critical computing, robotics, hardware circuits, and ethical technology.'}
+        <TwinkleText
+          text={
+            subheadline.trim() ||
+            'Hands-on pathways in critical computing, robotics, hardware circuits, and ethical technology.'
+          }
+          tone={resolvedTone}
+          compact={miniPreview}
+        />
       </p>
 
       <div
@@ -413,6 +425,8 @@ export function HeroSection({
         : 'px-10'
       : 'px-5 lg:px-20';
 
+  const hasDivider = config.bottomDivider !== 'NONE';
+
   return (
     <section
       data-section-key="HERO"
@@ -420,10 +434,12 @@ export function HeroSection({
       data-hero-columns={String(config.columns)}
       data-hero-bg-type={config.bgType}
       data-hero-effect={config.bgEffect}
+      data-hero-divider={config.bottomDivider}
       style={{ backgroundColor: config.bgColor }}
       className={cn(
         'relative flex w-full flex-col justify-center overflow-hidden',
         heightClasses,
+        hasDivider && (miniPreview ? 'pb-10' : 'pb-24 lg:pb-28'),
       )}
     >
       {/* Background Image Layer (Validated safe URL only) */}
@@ -505,7 +521,12 @@ export function HeroSection({
 
       {/* Full-Screen Scroll Cue */}
       {config.showScrollCue && config.height === 'FULLSCREEN' && !miniPreview ? (
-        <div className="relative z-10 mt-10 flex justify-center lg:absolute lg:inset-x-0 lg:bottom-6 lg:mt-0">
+        <div
+          className={cn(
+            'relative z-10 mt-10 flex justify-center lg:absolute lg:inset-x-0 lg:mt-0',
+            hasDivider ? 'lg:bottom-20' : 'lg:bottom-6',
+          )}
+        >
           {isPreview ? (
             <span
               className={cn(
@@ -530,6 +551,13 @@ export function HeroSection({
           )}
         </div>
       ) : null}
+
+      {/* Optional Curvy / Wavy Bottom Edge Divider */}
+      <HeroBottomDivider
+        variant={config.bottomDivider}
+        miniPreview={miniPreview}
+        isMobile={isMobile}
+      />
     </section>
   );
 }

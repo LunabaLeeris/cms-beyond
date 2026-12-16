@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Menu, X } from 'lucide-react';
+import { BrandLogoMark } from '@/components/shared/brand-logo-mark';
 import { Button } from '@/components/ui/button';
 
 export interface PublicHeaderProps {
@@ -108,12 +109,7 @@ export function PublicHeader({ schoolName, visibleSectionKeys }: PublicHeaderPro
           onClick={(e) => handleSmoothNavClick(e, '/')}
           className="flex items-center gap-3"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#040A38] font-mono text-[11px] font-bold text-white"
-          >
-            BA
-          </span>
+          <BrandLogoMark variant="navy" size="md" />
           <span className="text-[17px] font-bold tracking-[-0.02em] text-[#040A38]">
             {schoolName}
           </span>
@@ -176,12 +172,7 @@ export function PublicHeader({ schoolName, visibleSectionKeys }: PublicHeaderPro
             {/* Drawer Header */}
             <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
               <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#040A38] font-mono text-[10px] font-bold text-white"
-                >
-                  BA
-                </span>
+                <BrandLogoMark variant="navy" size="sm" />
                 <span className="truncate text-sm font-bold text-[#040A38]">Navigation</span>
               </div>
               <button

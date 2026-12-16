@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SafeImage } from '@/components/shared/safe-image';
 import { SafeMarkdown } from '@/components/shared/safe-markdown';
 import { LandingPageView } from '@/modules/public/components/landing-page-view';
@@ -264,5 +264,24 @@ describe('Public LandingPageView layout, section ordering, and interactive filte
     await user.click(screen.getByRole('button', { name: 'Event' }));
     expect(screen.getAllByText('01 / 01').length).toBeGreaterThan(0);
     expect(track?.getAttribute('data-offset-pct')).toBe('0');
+  });
+
+  it('reveals Go back up button after scrolling down and smoothly scrolls to top on click', () => {
+    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
+
+    render(<LandingPageView data={buildFixtureData()} />);
+
+    expect(screen.queryByRole('button', { name: /go back up/i })).not.toBeInTheDocument();
+
+    Object.defineProperty(window, 'scrollY', { value: 650, writable: true, configurable: true });
+    fireEvent.scroll(window);
+
+    const backToTopBtn = screen.getByRole('button', { name: /go back up/i });
+    expect(backToTopBtn).toBeInTheDocument();
+
+    fireEvent.click(backToTopBtn);
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    scrollToSpy.mockRestore();
   });
 });
