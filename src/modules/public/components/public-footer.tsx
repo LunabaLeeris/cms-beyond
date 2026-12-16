@@ -16,7 +16,8 @@ export function PublicFooter({ settings, compact = false }: PublicFooterProps) {
             {settings.footerNote ?? `© ${new Date().getFullYear()} ${settings.schoolName}`}
           </p>
           <Link
-            href="/admin/login"
+            href="/admin"
+            prefetch={false}
             className="inline-flex items-center gap-1 font-semibold text-[#2ED45A] transition-colors hover:text-[#6EE7B7]"
           >
             Staff CMS Login
@@ -114,7 +115,8 @@ export function PublicFooter({ settings, compact = false }: PublicFooterProps) {
               `© ${new Date().getFullYear()} ${settings.schoolName}. All rights reserved.`}
           </p>
           <Link
-            href="/admin/login"
+            href="/admin"
+            prefetch={false}
             className="inline-flex items-center gap-1.5 font-semibold text-[#2ED45A] transition-colors hover:text-[#6EE7B7]"
           >
             Staff CMS Login

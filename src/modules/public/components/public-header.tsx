@@ -51,10 +51,12 @@ export function PublicHeader({ schoolName }: PublicHeaderProps) {
 
           <div className="flex h-full items-center border-l border-[#E2E8F0] pl-6">
             <Link
-              href="/admin/login"
-              className="inline-flex h-9 items-center justify-center rounded-full bg-[#040A38] px-4.5 text-xs font-semibold text-white transition-colors hover:bg-[#0B1554]"
+              href="/admin"
+              prefetch={false}
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#040A38] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#0B1554]"
             >
               Staff CMS
+              <ArrowRight className="h-3.5 w-3.5 text-[#2ED45A]" />
             </Link>
           </div>
         </div>
@@ -120,12 +122,13 @@ export function PublicHeader({ schoolName }: PublicHeaderProps) {
                 Explore Programs
               </Link>
               <Link
-                href="/admin/login"
+                href="/admin"
+                prefetch={false}
                 onClick={() => setMenuOpen(false)}
                 className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[#040A38] px-4 text-sm font-semibold text-white hover:bg-[#0B1554]"
               >
                 Staff CMS
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 text-[#2ED45A]" />
               </Link>
             </div>
           </div>

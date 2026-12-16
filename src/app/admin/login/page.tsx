@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { getPublicSiteSettings } from '@/modules/public/dal';
 import { getCurrentSession } from '@/server/auth/guard';
 import { getSafeNextPath, LoginForm } from './login-form';
 
@@ -7,12 +8,15 @@ interface LoginPageProps {
 }
 
 export default async function AdminLoginPage({ searchParams }: LoginPageProps) {
-  const params = await searchParams;
-  const session = await getCurrentSession();
+  const [params, session, settings] = await Promise.all([
+    searchParams,
+    getCurrentSession(),
+    getPublicSiteSettings(),
+  ]);
 
   if (session) {
     redirect(getSafeNextPath(params.next));
   }
 
-  return <LoginForm nextPath={params.next} />;
+  return <LoginForm nextPath={params.next} schoolName={settings.schoolName} />;
 }
