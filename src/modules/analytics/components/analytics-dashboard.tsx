@@ -9,6 +9,7 @@ import {
   CmsSegmentedControl,
   CmsStatCard,
 } from '@/modules/admin/components/cms-primitives';
+import { DailyTrafficChart, DailyTrafficLegend } from './daily-traffic-chart';
 import type { AnalyticsDashboardDTO, AnalyticsRange } from '../dal';
 
 export interface UnifiedContentSummary {
@@ -71,6 +72,7 @@ export function AnalyticsDashboard({
   const [data, setData] = React.useState<AnalyticsDashboardDTO>(initialData);
   const [range, setRange] = React.useState<AnalyticsRange>(initialData.range);
   const [contentFilter, setContentFilter] = React.useState<ContentFilter>('ALL');
+  const [showTrendLine, setShowTrendLine] = React.useState(true);
   const [isLoading, setIsLoading] = React.useState(false);
   const [loadError, setLoadError] = React.useState<string | null>(null);
 
@@ -106,15 +108,6 @@ export function AnalyticsDashboard({
     if (contentFilter === 'ALL') return data.contentPerformance;
     return data.contentPerformance.filter((row) => row.contentType === contentFilter);
   }, [data.contentPerformance, contentFilter]);
-
-  const maxDailyValue = React.useMemo(() => {
-    let max = 1;
-    for (const pt of data.dailySeries) {
-      if (pt.visits > max) max = pt.visits;
-      if (pt.clicks > max) max = pt.clicks;
-    }
-    return max;
-  }, [data.dailySeries]);
 
   const maxCtaClicks = React.useMemo(() => {
     return data.topCtas.reduce((acc, item) => Math.max(acc, item.clicks), 1);
@@ -232,56 +225,15 @@ export function AnalyticsDashboard({
           subtitle={`Page views vs. content card clicks over the last ${data.dailySeries.length} days`}
           className="h-full"
           action={
-            <div className="flex items-center gap-4 text-[11px] font-semibold text-[#4B5563]">
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-xs bg-[#040A38]" />
-                Site Visits
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-xs bg-[#2ED45A]" />
-                Content Clicks
-              </span>
-            </div>
+            <DailyTrafficLegend
+              showTrendLine={showTrendLine}
+              onToggleTrendLine={() => setShowTrendLine((prev) => !prev)}
+            />
           }
           bodyClassName="flex flex-1 flex-col justify-between gap-5 pt-4"
         >
-          {/* Paired Bar Chart */}
-          <div className="flex min-h-[220px] flex-1 items-end justify-between gap-1.5 overflow-x-auto rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 pb-3 pt-5">
-            {data.dailySeries.map((point) => {
-              const visitHeight =
-                point.visits > 0 ? Math.max(10, Math.round((point.visits / maxDailyValue) * 140)) : 4;
-              const clickHeight =
-                point.clicks > 0 ? Math.max(10, Math.round((point.clicks / maxDailyValue) * 140)) : 4;
-
-              return (
-                <div
-                  key={point.dateKey}
-                  title={`${point.label}: ${point.visits} visits, ${point.clicks} clicks`}
-                  className="flex min-w-[28px] flex-1 flex-col items-center gap-2"
-                >
-                  <div className="flex h-[144px] items-end gap-1">
-                    <div
-                      className={cn(
-                        'w-3 rounded-t-sm transition-all',
-                        point.visits > 0 ? 'bg-[#040A38]' : 'bg-slate-200',
-                      )}
-                      style={{ height: `${visitHeight}px` }}
-                    />
-                    <div
-                      className={cn(
-                        'w-2.5 rounded-t-sm transition-all',
-                        point.clicks > 0 ? 'bg-[#2ED45A]' : 'bg-slate-200/80',
-                      )}
-                      style={{ height: `${clickHeight}px` }}
-                    />
-                  </div>
-                  <span className="truncate font-mono text-[9px] font-medium text-[#64748B]">
-                    {point.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          {/* Paired Bar Chart with Y-Axis Scale, Value Labels & Toggleable Trend Line */}
+          <DailyTrafficChart series={data.dailySeries} showTrendLine={showTrendLine} />
 
           {/* Stacked Device Breakdown Bar */}
           <div className="flex flex-col gap-2">

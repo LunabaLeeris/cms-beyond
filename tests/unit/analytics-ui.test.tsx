@@ -117,6 +117,20 @@ describe('AnalyticsTracker & AnalyticsDashboard UI', () => {
     expect(screen.getByText('Robotics & Hardware Studio')).toBeInTheDocument();
     expect(screen.getByText('Spring Campus Open House')).toBeInTheDocument();
 
+    // Daily bar values and toggleable background trend line render
+    expect(screen.getByText('120')).toBeInTheDocument();
+    expect(screen.getByText('160')).toBeInTheDocument();
+    const trendToggle = screen.getByRole('button', { name: /trend line/i });
+    expect(trendToggle).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelector('[data-trend-line="true"]')).toBeInTheDocument();
+
+    fireEvent.click(trendToggle);
+    expect(trendToggle).toHaveAttribute('aria-pressed', 'false');
+    expect(document.querySelector('[data-trend-line="true"]')).not.toBeInTheDocument();
+
+    fireEvent.click(trendToggle);
+    expect(document.querySelector('[data-trend-line="true"]')).toBeInTheDocument();
+
     // Filter Content Performance to Programs only
     fireEvent.click(screen.getByRole('button', { name: 'Programs' }));
     expect(screen.getByText('Robotics & Hardware Studio')).toBeInTheDocument();
