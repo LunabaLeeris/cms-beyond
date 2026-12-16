@@ -9,6 +9,10 @@ export interface HeroBackgroundCanvasProps {
   speed: number;
   opacity: number;
   tone: 'LIGHT' | 'DARK';
+  /** Toggle 4-point bright flare sparkles in STARFIELD mode (default true) */
+  includeFlares?: boolean;
+  /** Optional upper cap on particle count for narrow containers like sidebars */
+  maxParticles?: number;
 }
 
 interface StarParticle {
@@ -37,6 +41,8 @@ export function HeroBackgroundCanvas({
   speed,
   opacity,
   tone,
+  includeFlares = true,
+  maxParticles,
 }: HeroBackgroundCanvasProps) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
 
@@ -66,17 +72,21 @@ export function HeroBackgroundCanvas({
 
     const initParticles = () => {
       const rand = createSeededRandom(20260417);
-      const count =
+      const rawCount =
         effect === 'CONSTELLATION'
           ? Math.round(18 + (clampedDensity / 100) * 42)
           : Math.round(35 + (clampedDensity / 100) * 115);
+      const count = maxParticles ? Math.min(rawCount, maxParticles) : rawCount;
 
       const palette = isLightText
         ? ['#FFFFFF', '#FFFFFF', '#E0F2FE', '#7DD3FC', '#2ED45A', '#FBBF24']
         : ['#040A38', '#0B1554', '#2563EB', '#2ED45A'];
 
       particles = Array.from({ length: count }, (_, idx) => {
-        const isFlare = effect === 'STARFIELD' && idx < Math.max(3, Math.round(count * 0.06));
+        const isFlare =
+          includeFlares &&
+          effect === 'STARFIELD' &&
+          idx < Math.max(3, Math.round(count * 0.06));
         return {
           x: rand() * width,
           y: rand() * height,
@@ -295,7 +305,7 @@ export function HeroBackgroundCanvas({
       if (rafId) window.cancelAnimationFrame(rafId);
       observer?.disconnect();
     };
-  }, [effect, density, speed, opacity, tone]);
+  }, [effect, density, speed, opacity, tone, includeFlares, maxParticles]);
 
   if (effect === 'NONE') {
     return null;

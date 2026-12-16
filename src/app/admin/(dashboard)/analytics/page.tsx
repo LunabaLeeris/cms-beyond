@@ -1,12 +1,13 @@
+import { redirect } from 'next/navigation';
 import { requireSession } from '@/server/auth/guard';
-import { getAnalyticsDashboardData } from '@/modules/analytics/dal';
-import { AnalyticsDashboard } from '@/modules/analytics/components/analytics-dashboard';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminAnalyticsPage() {
+/**
+ * Analytics is unified into the main Overview & Analytics (/admin) workspace.
+ * Redirects preserve backwards compatibility for any direct bookmarks.
+ */
+export default async function AdminAnalyticsRedirectPage() {
   await requireSession();
-  const initialData = await getAnalyticsDashboardData('30d');
-
-  return <AnalyticsDashboard initialData={initialData} />;
+  redirect('/admin');
 }

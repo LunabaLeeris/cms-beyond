@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, Loader2, Menu } from 'lucide-react';
+import { ArrowUpRight, Loader2, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export interface CmsTopbarProps {
@@ -11,16 +11,50 @@ export interface CmsTopbarProps {
   onOpenMobileMenu?: () => void;
 }
 
-const ROUTE_META: Array<{ match: string; title: string }> = [
-  { match: '/admin/analytics', title: 'Analytics' },
-  { match: '/admin/sections', title: 'Landing Sections' },
-  { match: '/admin/settings', title: 'Site, Hero & Stats' },
-  { match: '/admin/programs', title: 'Programs' },
-  { match: '/admin/news', title: 'News & Events' },
-  { match: '/admin/media', title: 'Media Library' },
-  { match: '/admin/users', title: 'Staff Users' },
-  { match: '/admin/audit', title: 'Audit Log' },
-  { match: '/admin', title: 'Dashboard' },
+const ROUTE_META: Array<{ match: string; title: string; subtitle?: string }> = [
+  {
+    match: '/admin/analytics',
+    title: 'Overview & Analytics',
+  },
+  {
+    match: '/admin/sections',
+    title: 'Landing Sections',
+    subtitle: 'Toggle visibility, reorder sections, and edit headlines live',
+  },
+  {
+    match: '/admin/settings',
+    title: 'Site, Hero & FAQ',
+    subtitle: 'Branding, Hero Studio canvas, Campus Metrics, and FAQ Accordion',
+  },
+  {
+    match: '/admin/programs',
+    title: 'Programs',
+    subtitle: 'Age-grouped learning tracks, curriculum Markdown, and cohort metadata',
+  },
+  {
+    match: '/admin/news',
+    title: 'News & Events',
+    subtitle: 'Campus announcements, workshops, and upcoming showcases',
+  },
+  {
+    match: '/admin/media',
+    title: 'Media Library',
+    subtitle: 'Cloud-style asset gallery with folder organization',
+  },
+  {
+    match: '/admin/users',
+    title: 'Staff Users',
+    subtitle: 'Role-based access control (ADMIN & EDITOR)',
+  },
+  {
+    match: '/admin/audit',
+    title: 'Audit Log',
+    subtitle: 'Read-only security and content activity ledger',
+  },
+  {
+    match: '/admin',
+    title: 'Overview & Analytics',
+  },
 ];
 
 export function CmsTopbar({
@@ -35,7 +69,7 @@ export function CmsTopbar({
     ROUTE_META[ROUTE_META.length - 1]!;
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-zinc-300 bg-white px-5 py-4 lg:px-8">
+    <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-[#E2E8F0] bg-white px-5 py-4 lg:px-8">
       <div className="flex items-center gap-3">
         {onOpenMobileMenu ? (
           <Button
@@ -44,22 +78,26 @@ export function CmsTopbar({
             size="icon"
             aria-label="Open CMS sidebar"
             onClick={onOpenMobileMenu}
-            className="lg:hidden"
+            className="rounded-xl border-[#E2E8F0] bg-[#F4F6FA] text-[#040A38] lg:hidden"
           >
             <Menu className="h-4 w-4" />
           </Button>
         ) : null}
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold leading-7 text-zinc-900">{activeRoute.title}</h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl font-bold leading-7 tracking-[-0.02em] text-[#040A38]">
+              {activeRoute.title}
+            </h1>
             {navigationStatus ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-400 bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-800">
-                <Loader2 className="h-3 w-3 animate-spin" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#F4F6FA] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-[#040A38]">
+                <Loader2 className="h-3 w-3 animate-spin text-[#040A38]" />
                 {navigationStatus}
               </span>
             ) : null}
           </div>
-          <p className="text-xs text-zinc-500">{pathname} • Beyond AI University Staff CMS</p>
+          {activeRoute.subtitle ? (
+            <p className="mt-0.5 text-xs text-[#64748B]">{activeRoute.subtitle}</p>
+          ) : null}
         </div>
       </div>
 
@@ -68,10 +106,10 @@ export function CmsTopbar({
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-10 items-center gap-1.5 rounded-md border border-zinc-600 bg-white px-4 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-100"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#040A38] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0B1554]"
         >
           View Public Site
-          <ArrowRight className="h-3.5 w-3.5" />
+          <ArrowUpRight className="h-3.5 w-3.5 text-white" />
         </Link>
       </div>
     </header>

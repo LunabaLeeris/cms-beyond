@@ -57,7 +57,7 @@ export function CmsShell({ user, children }: CmsShellProps) {
     : null;
 
   return (
-    <div className="flex min-h-screen bg-white text-zinc-900">
+    <div className="flex min-h-screen bg-[#F4F6FA] text-[#040A38]">
       {/* Desktop Sidebar */}
       <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen">
         <CmsSidebar
@@ -73,7 +73,7 @@ export function CmsShell({ user, children }: CmsShellProps) {
           role="dialog"
           aria-modal="true"
           aria-label="CMS Navigation"
-          className="fixed inset-0 z-50 flex bg-zinc-900/40 lg:hidden"
+          className="fixed inset-0 z-50 flex bg-[#040A38]/55 backdrop-blur-xs lg:hidden"
           onClick={() => setMobileOpen(false)}
         >
           <div className="h-full" onClick={(e) => e.stopPropagation()}>

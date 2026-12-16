@@ -4,7 +4,6 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  BarChart3,
   BookOpen,
   FileText,
   FolderOpen,
@@ -17,8 +16,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { HeroBackgroundCanvas } from '@/components/shared/hero-background-canvas';
 import { cn } from '@/lib/utils';
 import type { StaffSessionUser } from '@/server/auth/guard';
 
@@ -29,17 +27,16 @@ export interface CmsSidebarProps {
   onCloseMobile?: () => void;
 }
 
-const CONTENT_NAV = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-  { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+const WORKSPACE_NAV = [
+  { href: '/admin', label: 'Overview & Analytics', icon: LayoutDashboard, exact: true },
   { href: '/admin/sections', label: 'Landing Sections', icon: Layers },
-  { href: '/admin/settings', label: 'Site, Hero & Stats', icon: Settings },
   { href: '/admin/programs', label: 'Programs', icon: BookOpen },
   { href: '/admin/news', label: 'News & Events', icon: FileText },
   { href: '/admin/media', label: 'Media Library', icon: FolderOpen },
 ];
 
 const ADMIN_ONLY_NAV = [
+  { href: '/admin/settings', label: 'Site, Hero & FAQ', icon: Settings },
   { href: '/admin/users', label: 'Staff Users', icon: Users },
   { href: '/admin/audit', label: 'Audit Log', icon: ShieldAlert },
 ];
@@ -65,7 +62,7 @@ export function CmsSidebar({
   const effectivePath = pendingHref ?? pathname;
 
   function isActiveLink(href: string, exact?: boolean): boolean {
-    if (exact) return effectivePath === href;
+    if (exact) return effectivePath === href || effectivePath === '/admin/analytics';
     return effectivePath === href || effectivePath.startsWith(`${href}/`);
   }
 
@@ -80,10 +77,27 @@ export function CmsSidebar({
   }
 
   return (
-    <aside className="flex h-full w-[260px] shrink-0 flex-col justify-between border-r border-zinc-300 bg-zinc-100 px-4 py-5">
-      <div className="flex flex-col gap-5">
+    <aside className="relative flex h-full w-[260px] shrink-0 flex-col justify-between overflow-hidden bg-[#040A38] px-4 py-5 text-white">
+      {/* Calm subtle galaxy backdrop with sparse pinprick stars (no bright flares) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-70"
+        style={{ backgroundImage: 'url(/images/metrics-stars-bg.jpg)' }}
+      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#040A38]/55" />
+      <HeroBackgroundCanvas
+        effect="STARFIELD"
+        density={12}
+        speed={16}
+        opacity={48}
+        tone="LIGHT"
+        includeFlares={false}
+        maxParticles={18}
+      />
+
+      <div className="relative z-10 flex flex-col gap-6">
         {/* Brand Row */}
-        <div className="flex items-center justify-between pl-1.5">
+        <div className="flex items-center justify-between border-b border-white/10 pb-4 pl-1.5">
           <Link
             href="/admin"
             onClick={() => onNavigate?.('/admin')}
@@ -91,14 +105,18 @@ export function CmsSidebar({
           >
             <span
               aria-hidden="true"
-              className="flex h-[26px] w-[26px] items-center justify-center rounded bg-zinc-900 text-[11px] font-bold text-white"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2ED45A] font-mono text-[11px] font-bold text-[#040A38]"
             >
               BA
             </span>
-            <span className="text-[15px] font-bold text-zinc-900">Beyond AI</span>
-            <Badge variant="outline" className="border-zinc-500 bg-white text-[11px] text-zinc-600">
-              CMS
-            </Badge>
+            <div className="flex flex-col">
+              <span className="text-[15px] font-bold leading-tight tracking-tight text-white">
+                Beyond AI
+              </span>
+              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#2ED45A]">
+                Staff CMS
+              </span>
+            </div>
           </Link>
 
           {onCloseMobile ? (
@@ -106,19 +124,19 @@ export function CmsSidebar({
               type="button"
               aria-label="Close sidebar"
               onClick={onCloseMobile}
-              className="rounded-md p-1 text-zinc-600 hover:bg-zinc-200 lg:hidden"
+              className="rounded-lg p-1.5 text-slate-300 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
             >
               <X className="h-4 w-4" />
             </button>
           ) : null}
         </div>
 
-        {/* Content Navigation */}
+        {/* Workspace Navigation */}
         <nav aria-label="CMS Content Navigation" className="flex flex-col gap-1">
-          <span className="px-2.5 pb-1 text-[10px] font-bold tracking-wider text-zinc-500">
-            CONTENT
+          <span className="px-3 pb-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+            WORKSPACE
           </span>
-          {CONTENT_NAV.map((item) => {
+          {WORKSPACE_NAV.map((item) => {
             const Icon = item.icon;
             const active = isActiveLink(item.href, item.exact);
             const isPending = pendingHref === item.href && pathname !== item.href;
@@ -128,17 +146,24 @@ export function CmsSidebar({
                 href={item.href}
                 onClick={() => onNavigate?.(item.href)}
                 className={cn(
-                  'flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors',
+                  'flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-[13px] transition-colors',
                   active
-                    ? 'bg-zinc-900 font-semibold text-white'
-                    : 'font-medium text-zinc-900 hover:bg-zinc-200/80',
+                    ? 'border border-white/20 bg-[#0B1554] font-bold text-white'
+                    : 'border border-transparent font-medium text-slate-300 hover:bg-white/5 hover:text-white',
                 )}
               >
                 <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon
+                    className={cn(
+                      'h-4 w-4 shrink-0',
+                      active ? 'text-white' : 'text-slate-400',
+                    )}
+                  />
                   <span>{item.label}</span>
                 </span>
-                {isPending ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : null}
+                {isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-white" />
+                ) : null}
               </Link>
             );
           })}
@@ -147,7 +172,7 @@ export function CmsSidebar({
         {/* Admin-Only RBAC Navigation */}
         {isAdmin ? (
           <nav aria-label="Administrator Navigation" className="flex flex-col gap-1">
-            <span className="px-2.5 pb-1 text-[10px] font-bold tracking-wider text-zinc-500">
+            <span className="px-3 pb-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
               ADMIN ONLY
             </span>
             {ADMIN_ONLY_NAV.map((item) => {
@@ -160,17 +185,24 @@ export function CmsSidebar({
                   href={item.href}
                   onClick={() => onNavigate?.(item.href)}
                   className={cn(
-                    'flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors',
+                    'flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-[13px] transition-colors',
                     active
-                      ? 'bg-zinc-900 font-semibold text-white'
-                      : 'font-medium text-zinc-900 hover:bg-zinc-200/80',
+                      ? 'border border-white/20 bg-[#0B1554] font-bold text-white'
+                      : 'border border-transparent font-medium text-slate-300 hover:bg-white/5 hover:text-white',
                   )}
                 >
                   <span className="flex items-center gap-2.5">
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon
+                      className={cn(
+                        'h-4 w-4 shrink-0',
+                        active ? 'text-white' : 'text-slate-400',
+                      )}
+                    />
                     <span>{item.label}</span>
                   </span>
-                  {isPending ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : null}
+                  {isPending ? (
+                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-white" />
+                  ) : null}
                 </Link>
               );
             })}
@@ -178,35 +210,29 @@ export function CmsSidebar({
         ) : null}
       </div>
 
-      {/* Staff Account & Sign Out */}
-      <div className="flex flex-col gap-3 border-t border-zinc-300 pt-4">
+      {/* Staff Profile & Sign Out Card */}
+      <div className="relative z-10 flex flex-col gap-3 rounded-2xl border border-white/15 bg-[#0B1554]/80 p-3.5 backdrop-blur-xs">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-zinc-200 text-xs font-bold text-zinc-900">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2ED45A]/20 font-mono text-[11px] font-bold text-[#2ED45A]">
             {getInitials(user.name)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold text-zinc-900">{user.name}</p>
-            <div className="mt-0.5">
-              <Badge
-                variant={isAdmin ? 'default' : 'outline'}
-                className="px-2 py-0 text-[10px] leading-4"
-              >
-                {user.role}
-              </Badge>
-            </div>
+            <p className="truncate text-[13px] font-bold text-white">{user.name}</p>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#2ED45A]">
+              {user.role}
+            </p>
           </div>
         </div>
 
-        <Button
+        <button
           type="button"
-          variant="outline"
-          className="w-full border-zinc-500 bg-white font-semibold"
           onClick={handleSignOut}
           disabled={signingOut}
+          className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-semibold text-slate-200 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <LogOut className="h-4 w-4" />
+          <LogOut className="h-3.5 w-3.5" />
           {signingOut ? 'Signing out...' : 'Sign Out'}
-        </Button>
+        </button>
       </div>
     </aside>
   );

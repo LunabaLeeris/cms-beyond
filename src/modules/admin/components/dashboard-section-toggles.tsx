@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { DashboardSectionStatusDTO } from '@/modules/admin/dal';
+import { CmsPanelCard, CmsSwitch } from './cms-primitives';
 
 export interface DashboardSectionTogglesProps {
   initialSections: DashboardSectionStatusDTO[];
@@ -94,61 +95,61 @@ export function DashboardSectionToggles({ initialSections }: DashboardSectionTog
   }
 
   return (
-    <section
-      aria-label="Landing Page Sections"
-      className="flex flex-col gap-3.5 rounded-xl border border-zinc-300 bg-white p-5"
+    <CmsPanelCard
+      title="Landing Sections"
+      ariaLabel="Landing Page Sections"
+      action={
+        isDirty ? (
+          <Badge variant="warning">Unsaved</Badge>
+        ) : (
+          <Link
+            href="/admin/sections"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#14532D] transition-colors hover:text-[#040A38]"
+          >
+            Reorder
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        )
+      }
+      bodyClassName="flex flex-col gap-3.5 pt-3"
     >
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[15px] font-bold text-zinc-900">Landing Page Sections</h2>
-        {isDirty ? (
-          <Badge variant="outline" className="border-zinc-500 text-[11px] text-zinc-700">
-            Unsaved
-          </Badge>
-        ) : null}
-      </div>
-
       {feedback ? (
         <p
           role={feedback.type === 'error' ? 'alert' : 'status'}
-          className="flex items-center gap-1.5 rounded-md border border-zinc-400 bg-zinc-50 px-3 py-2 text-xs text-zinc-900"
+          className={cn(
+            'flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium',
+            feedback.type === 'error'
+              ? 'border-[#FCA5A5] bg-[#FEE2E2] text-[#991B1B]'
+              : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#14532D]',
+          )}
         >
           {feedback.type === 'success' ? (
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-zinc-900" />
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#14532D]" />
           ) : null}
           <span>{feedback.text}</span>
         </p>
       ) : null}
 
-      <ul className="divide-y divide-zinc-200">
+      <ul className="divide-y divide-[#F1F5F9]">
         {sections.map((section, idx) => (
           <li
             key={section.key}
-            className="flex items-center justify-between gap-3 py-2.5 first:pt-0"
+            className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
           >
             <span
               className={cn(
                 'text-[13px] font-medium',
-                section.isVisible ? 'text-zinc-900' : 'text-zinc-500',
+                section.isVisible ? 'text-[#040A38]' : 'text-[#64748B]',
               )}
             >
               {idx + 1}. {section.label}
             </span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={section.isVisible}
-              aria-label={`Toggle ${section.label} visibility`}
+            <CmsSwitch
+              checked={section.isVisible}
+              ariaLabel={`Toggle ${section.label} visibility`}
               disabled={isSaving}
-              onClick={() => handleToggle(section.key)}
-              className={cn(
-                'inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60',
-                section.isVisible
-                  ? 'justify-end bg-zinc-900'
-                  : 'justify-start border border-zinc-400 bg-zinc-200',
-              )}
-            >
-              <span className="h-4 w-4 rounded-full bg-white" />
-            </button>
+              onToggle={() => handleToggle(section.key)}
+            />
           </li>
         ))}
       </ul>
@@ -177,14 +178,6 @@ export function DashboardSectionToggles({ initialSections }: DashboardSectionTog
           </Button>
         </div>
       ) : null}
-
-      <Link
-        href="/admin/sections"
-        className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md border border-zinc-500 bg-white px-4 text-sm font-semibold text-zinc-900 hover:bg-zinc-50"
-      >
-        Manage Sections
-        <ArrowRight className="h-3.5 w-3.5" />
-      </Link>
-    </section>
+    </CmsPanelCard>
   );
 }
