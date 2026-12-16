@@ -1,5 +1,7 @@
 # Beyond AI University — School Landing Page & Staff CMS
 
+![Beyond AI University Landing Page](docs/hero-preview.jpg)
+
 A full-stack, public school website and role-based Staff CMS built for **Beyond AI University** (a hands-on youth tech academy for ages 8–18).
 
 ## Tech Stack
@@ -14,8 +16,11 @@ A full-stack, public school website and role-based Staff CMS built for **Beyond 
 
 ## Prerequisites
 
-- **Node.js** `20+` and **npm**
-- **Docker** & **Docker Compose** (for local PostgreSQL 16)
+Make sure the following tools are installed on your machine before starting:
+
+- **[Git](https://git-scm.com/downloads)** — to clone the repository
+- **[Node.js 20+ (LTS)](https://nodejs.org/)** *(includes `npm`)* — verify with `node -v`
+- **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** *(includes Docker Compose)* — verify with `docker --version` and make sure the **Docker Desktop app is open and running** before Step 4
 
 ---
 
@@ -54,6 +59,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 The default `DATABASE_URL` and `TEST_DATABASE_URL` in `.env.example` already match `docker-compose.yml` (`127.0.0.1:5432`).
 
 ### 4. Start PostgreSQL 16
+
+Open **Docker Desktop** and wait until the Docker engine shows as running, then run:
 
 ```bash
 docker compose up -d
