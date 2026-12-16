@@ -85,12 +85,17 @@ export function PublicFooter({ settings, compact = false }: PublicFooterProps) {
               </li>
               <li>
                 <Link href="/#about" className="transition-colors hover:text-white">
-                  About Our Mission
+                  Why Us
                 </Link>
               </li>
               <li>
-                <Link href="/#admissions" className="transition-colors hover:text-white">
-                  Admissions &amp; Open House
+                <Link href="/#faq" className="transition-colors hover:text-white">
+                  FAQ
+                </Link>
+              </li>
+              <li>
+                <Link href="/#contact" className="transition-colors hover:text-white">
+                  Let&apos;s Chat
                 </Link>
               </li>
             </ul>

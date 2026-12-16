@@ -153,7 +153,10 @@ export function LandingPageView({ data }: LandingPageViewProps) {
         </div>
       ) : null}
 
-      <PublicHeader schoolName={settings.schoolName} />
+      <PublicHeader
+        schoolName={settings.schoolName}
+        visibleSectionKeys={mainSections.map((s) => s.key)}
+      />
 
       <main className="flex-1">{mainSections.map((section) => renderSection(section))}</main>
 
