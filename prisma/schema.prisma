@@ -30,6 +30,7 @@ enum SectionKey {
   PROGRAMS
   NEWS
   ABOUT_CTA
+  FAQ
   CONTACT
 }
 
@@ -148,6 +149,7 @@ model SiteSettings {
   aboutBody             String
   admissionsCtaLabel    String
   admissionsCtaUrl      String
+  faqItems              Json?
   footerNote            String?
   updatedAt             DateTime @updatedAt
 

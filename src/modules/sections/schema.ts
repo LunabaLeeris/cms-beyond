@@ -7,6 +7,7 @@ export const SECTION_KEYS = [
   'PROGRAMS',
   'NEWS',
   'ABOUT_CTA',
+  'FAQ',
   'CONTACT',
 ] as const;
 

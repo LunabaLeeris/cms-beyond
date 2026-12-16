@@ -15,6 +15,7 @@ import {
 import { FormErrorSummary } from '@/components/shared/form-error-summary';
 import { ResponsivePreviewModal } from '@/components/shared/responsive-preview-modal';
 import {
+  FaqOnlyPreviewCanvas,
   HeroOnlyPreviewCanvas,
   SiteHeroStatsPreviewCanvas,
 } from '@/modules/admin/components/cms-preview-renderers';
@@ -26,10 +27,12 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import type { AdminCampusStatDTO, AdminSiteSettingsDTO } from '@/modules/settings/dal';
+import { parseFaqItems, type FaqItem } from '@/modules/settings/faq-config';
 import { parseHeroConfig, type HeroConfig } from '@/modules/settings/hero-config';
+import { FaqEditorPanel } from './faq-editor-panel';
 import { HeroStudioPanel } from './hero-studio-panel';
 
-type SettingsTab = 'branding' | 'hero' | 'stats';
+type SettingsTab = 'branding' | 'hero' | 'stats' | 'faq';
 
 interface DraftStatRow {
   clientId: string;
@@ -64,6 +67,7 @@ interface SettingsFormState {
   aboutBody: string;
   admissionsCtaLabel: string;
   admissionsCtaUrl: string;
+  faqItems: FaqItem[];
   footerNote: string;
 }
 
@@ -97,6 +101,7 @@ function toFormState(s: AdminSiteSettingsDTO): SettingsFormState {
     aboutBody: s.aboutBody,
     admissionsCtaLabel: s.admissionsCtaLabel,
     admissionsCtaUrl: s.admissionsCtaUrl,
+    faqItems: parseFaqItems(s.faqItems),
     footerNote: s.footerNote ?? '',
   };
 }
@@ -130,7 +135,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
   const [mediaPickerTarget, setMediaPickerTarget] = React.useState<'featured' | 'background' | null>(
     null,
   );
-  const [previewMode, setPreviewMode] = React.useState<'site' | 'hero' | null>(null);
+  const [previewMode, setPreviewMode] = React.useState<'site' | 'hero' | 'faq' | null>(null);
   const [feedback, setFeedback] = React.useState<{
     type: 'success' | 'error';
     text: string;
@@ -253,6 +258,12 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
             aboutBody: form.aboutBody,
             admissionsCtaLabel: form.admissionsCtaLabel,
             admissionsCtaUrl: form.admissionsCtaUrl,
+            faqItems: form.faqItems.map((item) => ({
+              id: item.id,
+              category: item.category.trim(),
+              question: item.question.trim(),
+              answer: item.answer.trim(),
+            })),
             footerNote: form.footerNote.trim() || null,
           }),
         });
@@ -344,6 +355,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
               { id: 'branding', label: '1. Branding & Banner' },
               { id: 'hero', label: '2. Hero Content' },
               { id: 'stats', label: '3. Campus Stats' },
+              { id: 'faq', label: '4. FAQ' },
             ] as const
           ).map((tab) => {
             const active = activeTab === tab.id;
@@ -766,6 +778,16 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
         </div>
       ) : null}
 
+      {/* Tab 4: Frequently Asked Questions */}
+      {activeTab === 'faq' ? (
+        <FaqEditorPanel
+          items={form.faqItems}
+          disabled={isSaving}
+          onChange={(nextItems) => updateField('faqItems', nextItems)}
+          onOpenPreview={() => setPreviewMode('faq')}
+        />
+      ) : null}
+
       {/* Validation Error Summary near Save Bar */}
       {feedback?.type === 'error' || Object.keys(fieldErrors).length > 0 ? (
         <FormErrorSummary
@@ -830,17 +852,23 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
         title={
           previewMode === 'hero'
             ? 'Hero Studio Responsive Preview'
-            : 'Site Branding, Hero & Campus Stats Preview'
+            : previewMode === 'faq'
+              ? 'FAQ Accordion Responsive Preview'
+              : 'Site Branding, Hero, Stats & FAQ Preview'
         }
         subtitle={
           previewMode === 'hero'
             ? 'Live Desktop (1200px), Tablet (768px), and Mobile (390px) preview of your Hero layout, background, and animated canvas'
-            : 'Reflects your live unsaved edits across Branding, Hero Content, and Campus Stats'
+            : previewMode === 'faq'
+              ? 'Click any draft question below to test expand/collapse across Desktop, Tablet, and Mobile'
+              : 'Reflects your live unsaved edits across Branding, Hero Content, Campus Stats, and FAQ'
         }
       >
         {(viewport) =>
           previewMode === 'hero' ? (
             <HeroOnlyPreviewCanvas settings={form} viewport={viewport} />
+          ) : previewMode === 'faq' ? (
+            <FaqOnlyPreviewCanvas items={form.faqItems} viewport={viewport} />
           ) : (
             <SiteHeroStatsPreviewCanvas
               settings={form}

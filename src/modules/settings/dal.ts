@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import { assertStaffRole, type StaffSessionUser } from '@/server/auth/guard';
 import { prisma } from '@/server/db/prisma';
 import { NotFoundError } from '@/server/http/errors';
+import { DEFAULT_FAQ_ITEMS, parseFaqItems, type FaqItem } from './faq-config';
 import { DEFAULT_HERO_CONFIG, parseHeroConfig, type HeroConfig } from './hero-config';
 import type {
   CampusStatCreateInput,
@@ -36,6 +37,7 @@ export interface AdminSiteSettingsDTO {
   aboutBody: string;
   admissionsCtaLabel: string;
   admissionsCtaUrl: string;
+  faqItems?: FaqItem[];
   footerNote: string | null;
   updatedAt: string;
 }
@@ -75,6 +77,7 @@ const DEFAULT_SETTINGS_CREATE = {
   aboutBody: 'Teaching foundational computing and engineering craft for ages 8-18.',
   admissionsCtaLabel: 'Explore Learning Tracks',
   admissionsCtaUrl: '#programs',
+  faqItems: DEFAULT_FAQ_ITEMS as unknown as Prisma.InputJsonValue,
   footerNote: '© Beyond AI University. All rights reserved.',
 };
 
@@ -91,6 +94,7 @@ export async function getAdminSettings(
   return {
     ...row,
     heroConfig: parseHeroConfig(row.heroConfig),
+    faqItems: parseFaqItems(row.faqItems),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -128,6 +132,9 @@ export async function updateAdminSettings(
     aboutBody: input.aboutBody,
     admissionsCtaLabel: input.admissionsCtaLabel,
     admissionsCtaUrl: input.admissionsCtaUrl,
+    ...(input.faqItems !== undefined
+      ? { faqItems: input.faqItems as unknown as Prisma.InputJsonValue }
+      : {}),
     footerNote: input.footerNote || null,
   };
 
@@ -161,6 +168,7 @@ export async function updateAdminSettings(
   return {
     ...updated,
     heroConfig: parseHeroConfig(updated.heroConfig),
+    faqItems: parseFaqItems(updated.faqItems),
     updatedAt: updated.updatedAt.toISOString(),
   };
 }

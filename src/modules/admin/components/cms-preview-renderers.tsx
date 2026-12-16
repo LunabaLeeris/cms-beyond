@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import type { ProgramMetadata } from '@/modules/programs/metadata';
 import { CampusStatsSection } from '@/modules/public/components/campus-stats-section';
 import { ContactSection } from '@/modules/public/components/contact-section';
+import { FaqSection } from '@/modules/public/components/faq-section';
 import { HeroSection } from '@/modules/public/components/hero-section';
 import { NewsSection } from '@/modules/public/components/news-section';
 import { ProgramCard } from '@/modules/public/components/program-card';
@@ -17,6 +18,7 @@ import { ProgramDetailContentBody } from '@/modules/public/components/program-de
 import { WhyChooseUsSection } from '@/modules/public/components/why-choose-us-section';
 import type { PublicLandingDataDTO } from '@/modules/public/dal';
 import type { AdminLandingSectionDTO } from '@/modules/sections/dal';
+import type { FaqItem } from '@/modules/settings/faq-config';
 import type { HeroConfig } from '@/modules/settings/hero-config';
 
 /* -------------------------------------------------------------------------- */
@@ -314,6 +316,7 @@ export interface SitePreviewSettingsData {
   aboutHeading: string;
   aboutBody: string;
   admissionsCtaLabel: string;
+  faqItems?: FaqItem[];
   footerNote: string;
 }
 
@@ -427,6 +430,26 @@ function PreviewPublicFooter({
   );
 }
 
+export function FaqOnlyPreviewCanvas({
+  items,
+  viewport,
+}: {
+  items: FaqItem[];
+  viewport: PreviewViewport;
+}) {
+  return (
+    <div className="bg-white">
+      {items.length === 0 ? (
+        <div className="px-6 py-16 text-center text-sm text-[#4B5563]">
+          Add at least one FAQ item to preview how the accordion renders on your landing page.
+        </div>
+      ) : (
+        <FaqSection items={items} previewViewport={viewport} />
+      )}
+    </div>
+  );
+}
+
 export function HeroOnlyPreviewCanvas({
   settings,
   viewport,
@@ -529,6 +552,11 @@ export function SiteHeroStatsPreviewCanvas({
         admissionsCtaUrl="#admissions"
         previewViewport={viewport}
       />
+
+      {/* FAQ Accordion Preview */}
+      {settings.faqItems && settings.faqItems.length > 0 ? (
+        <FaqSection items={settings.faqItems} previewViewport={viewport} />
+      ) : null}
 
       <PreviewPublicFooter
         schoolName={settings.schoolName}
@@ -673,6 +701,17 @@ export function LandingSectionsPreviewCanvas({
                   missionBody={settings.aboutBody}
                   admissionsCtaLabel={settings.admissionsCtaLabel}
                   admissionsCtaUrl={settings.admissionsCtaUrl}
+                  previewViewport={viewport}
+                />
+              );
+
+            case 'FAQ':
+              return (
+                <FaqSection
+                  key={section.key}
+                  heading={section.heading}
+                  subtitle={section.subtitle}
+                  items={settings.faqItems}
                   previewViewport={viewport}
                 />
               );

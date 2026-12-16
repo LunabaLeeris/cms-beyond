@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import type { NewsType, PrismaClient, SectionKey } from '@prisma/client';
 import { parseProgramMetadata, type ProgramMetadata } from '@/modules/programs/metadata';
+import { DEFAULT_FAQ_ITEMS, parseFaqItems, type FaqItem } from '@/modules/settings/faq-config';
 import { DEFAULT_HERO_CONFIG, parseHeroConfig, type HeroConfig } from '@/modules/settings/hero-config';
 import { CACHE_TAGS, cachedQuery } from '@/server/cache/tags';
 import { prisma } from '@/server/db/prisma';
@@ -30,6 +31,7 @@ export interface PublicSiteSettingsDTO {
   aboutBody: string;
   admissionsCtaLabel: string;
   admissionsCtaUrl: string;
+  faqItems?: FaqItem[];
   footerNote: string | null;
 }
 
@@ -123,6 +125,7 @@ const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettingsDTO = {
     'We help young learners build foundational computing intuition, engineering craft, and ethical judgment.',
   admissionsCtaLabel: 'Explore Learning Tracks',
   admissionsCtaUrl: '#programs',
+  faqItems: DEFAULT_FAQ_ITEMS,
   footerNote: '© Beyond AI University. All rights reserved.',
 };
 
@@ -150,6 +153,7 @@ const SITE_SETTINGS_SELECT = {
   aboutBody: true,
   admissionsCtaLabel: true,
   admissionsCtaUrl: true,
+  faqItems: true,
   footerNote: true,
 } as const;
 
@@ -198,6 +202,7 @@ async function fetchPublicSiteSettings(db: PrismaClient): Promise<PublicSiteSett
   return {
     ...row,
     heroConfig: parseHeroConfig(row.heroConfig),
+    faqItems: parseFaqItems(row.faqItems),
   };
 }
 

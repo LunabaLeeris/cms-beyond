@@ -191,13 +191,21 @@ async function main() {
       sortOrder: 5,
     },
     {
+      key: SectionKey.FAQ,
+      label: 'Frequently Asked Questions',
+      heading: 'Common questions before we chat',
+      subtitle: 'Frequently Asked Questions',
+      isVisible: true,
+      sortOrder: 6,
+    },
+    {
       key: SectionKey.CONTACT,
       label: 'Contact Us',
       heading: "Let's Chat!",
       subtitle:
         'Questions about Spring 2026 cohorts, open houses, or fellowships? Send our campus mentors a message and we will get right back to you.',
       isVisible: true,
-      sortOrder: 6,
+      sortOrder: 7,
     },
   ];
 
