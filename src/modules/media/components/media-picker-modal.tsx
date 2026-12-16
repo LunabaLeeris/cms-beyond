@@ -295,14 +295,14 @@ export function MediaPickerModal({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#040A38]/55 p-4 backdrop-blur-xs"
     >
-      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-zinc-500 bg-white shadow-xl">
+      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4">
           <div>
-            <h2 className="text-base font-bold text-zinc-900">{title}</h2>
-            <p className="text-xs text-zinc-500">
+            <h2 className="text-base font-bold tracking-tight text-[#040A38]">{title}</h2>
+            <p className="text-xs text-[#4B5563]">
               Choose from your Media Library, upload a verified raster image, or enter an external
               HTTPS URL.
             </p>
@@ -311,7 +311,7 @@ export function MediaPickerModal({
             type="button"
             aria-label="Close media picker"
             onClick={onClose}
-            className="rounded border border-zinc-300 bg-white p-1.5 text-zinc-700 hover:bg-zinc-100"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#4B5563] transition-colors hover:border-[#040A38] hover:bg-[#F4F6FA] hover:text-[#040A38]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -321,7 +321,7 @@ export function MediaPickerModal({
         <div
           role="tablist"
           aria-label="Image source options"
-          className="flex items-center gap-2 border-b border-zinc-200 bg-zinc-50 px-5 py-2.5"
+          className="flex items-center gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-6 py-3"
         >
           {(
             [
@@ -346,8 +346,8 @@ export function MediaPickerModal({
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
                   active
-                    ? 'bg-zinc-900 text-white'
-                    : 'border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100',
+                    ? 'bg-[#040A38] text-white'
+                    : 'border border-[#CBD5E1] bg-white text-[#4B5563] hover:border-[#040A38] hover:text-[#040A38]',
                 )}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -358,18 +358,18 @@ export function MediaPickerModal({
         </div>
 
         {/* Tab Content */}
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto p-6">
           {/* Tab 1: Media Library */}
           {activeTab === 'library' ? (
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative min-w-[200px] flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
                   <Input
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search images by filename or alt text..."
-                    className="h-9 pl-8 text-xs"
+                    className="h-9 rounded-xl border-[#CBD5E1] bg-[#F8FAFC] pl-8 text-xs text-[#040A38] focus-visible:bg-white"
                   />
                 </div>
               </div>
@@ -380,10 +380,10 @@ export function MediaPickerModal({
                   type="button"
                   onClick={() => setFolderFilterId(null)}
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold',
+                    'inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors',
                     folderFilterId === null
-                      ? 'bg-zinc-900 text-white'
-                      : 'border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100',
+                      ? 'bg-[#040A38] text-white'
+                      : 'border border-[#E2E8F0] bg-[#F4F6FA] text-[#4B5563] hover:border-[#040A38] hover:text-[#040A38]',
                   )}
                 >
                   <Folder className="h-3 w-3" />
@@ -395,10 +395,10 @@ export function MediaPickerModal({
                     type="button"
                     onClick={() => setFolderFilterId(folder.id)}
                     className={cn(
-                      'inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold',
+                      'inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors',
                       folderFilterId === folder.id
-                        ? 'bg-zinc-900 text-white'
-                        : 'border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100',
+                        ? 'bg-[#040A38] text-white'
+                        : 'border border-[#E2E8F0] bg-[#F4F6FA] text-[#4B5563] hover:border-[#040A38] hover:text-[#040A38]',
                     )}
                   >
                     <Folder className="h-3 w-3" />
@@ -408,21 +408,26 @@ export function MediaPickerModal({
               </div>
 
               {isLoadingLibrary ? (
-                <p className="py-10 text-center text-xs text-zinc-500">Loading Media Library...</p>
+                <p className="py-10 text-center text-xs text-[#4B5563]">Loading Media Library...</p>
               ) : libraryLoadError ? (
-                <p role="alert" className="py-6 text-center text-xs font-medium text-red-700">
+                <p role="alert" className="py-6 text-center text-xs font-medium text-[#991B1B]">
                   {libraryLoadError}
                 </p>
               ) : filteredAssets.length === 0 ? (
-                <div className="flex flex-col items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-8 text-center">
-                  <p className="text-sm font-semibold text-zinc-900">
+                <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-8 text-center">
+                  <p className="text-sm font-bold text-[#040A38]">
                     No images found in this folder.
                   </p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-[#4B5563]">
                     Switch to Upload Image or External URL to add your first campus photo.
                   </p>
                   <div className="flex gap-2">
-                    <Button type="button" size="sm" onClick={() => setActiveTab('upload')}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setActiveTab('upload')}
+                      className="rounded-full bg-[#040A38] px-4 text-xs text-white hover:bg-[#0B1554]"
+                    >
                       Upload Image
                     </Button>
                     <Button
@@ -430,6 +435,7 @@ export function MediaPickerModal({
                       size="sm"
                       variant="outline"
                       onClick={() => setActiveTab('url')}
+                      className="rounded-full border-[#CBD5E1] px-4 text-xs text-[#040A38]"
                     >
                       Use External URL
                     </Button>
@@ -445,30 +451,30 @@ export function MediaPickerModal({
                         type="button"
                         onClick={() => setSelectedAssetId(asset.id)}
                         className={cn(
-                          'flex flex-col gap-1.5 rounded-lg border p-2 text-left transition-colors',
+                          'flex flex-col gap-1.5 rounded-xl border p-2 text-left transition-all',
                           isSelected
-                            ? 'border-2 border-zinc-900 bg-zinc-100'
-                            : 'border-zinc-300 bg-white hover:bg-zinc-50',
+                            ? 'border-[#040A38] bg-[#F8FAFC] ring-2 ring-[#040A38]/15'
+                            : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1]',
                         )}
                       >
                         <SafeImage
                           src={asset.url}
                           alt={asset.altText}
                           placeholderLabel={asset.originalName}
-                          className="h-24 w-full"
+                          className="h-24 w-full rounded-lg border border-[#E2E8F0]/80 bg-[#F4F6FA] object-cover"
                         />
                         <div className="flex items-center justify-between gap-1">
-                          <span className="truncate text-xs font-semibold text-zinc-900">
+                          <span className="truncate text-xs font-semibold text-[#040A38]">
                             {asset.originalName}
                           </span>
                           {isSelected ? (
-                            <Badge variant="default" className="px-1.5 py-0 text-[10px]">
+                            <Badge variant="success" className="px-1.5 py-0 font-mono text-[9px]">
                               Selected
                             </Badge>
                           ) : null}
                         </div>
-                        <span className="truncate text-[11px] text-zinc-500">
-                          {formatFileSize(asset.sizeBytes)} • {asset.folderName ?? 'All Media'}
+                        <span className="truncate font-mono text-[10px] text-[#64748B]">
+                          {formatFileSize(asset.sizeBytes)} &bull; {asset.folderName ?? 'All Media'}
                         </span>
                       </button>
                     );
@@ -493,18 +499,22 @@ export function MediaPickerModal({
                   handleFilePicked(e.dataTransfer.files?.[0]);
                 }}
                 className={cn(
-                  'flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-6 text-center transition-colors',
-                  isDragging ? 'border-zinc-900 bg-zinc-200' : 'border-zinc-400 bg-zinc-50',
+                  'flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed p-6 text-center transition-colors',
+                  isDragging
+                    ? 'border-[#2ED45A] bg-[#ECFDF5]'
+                    : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#040A38]/40',
                 )}
               >
-                <Upload className="h-6 w-6 text-zinc-600" />
-                <p className="text-sm font-semibold text-zinc-900">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#040A38] text-[#2ED45A]">
+                  <Upload className="h-5 w-5" />
+                </div>
+                <p className="text-sm font-bold text-[#040A38]">
                   {pendingFile
                     ? `${pendingFile.name} (${formatFileSize(pendingFile.size)})`
                     : 'Drop a JPEG, PNG, WebP, or AVIF image here'}
                 </p>
-                <p className="text-xs text-zinc-500">
-                  Max 2 MB • Server-verified magic bytes • SVG blocked
+                <p className="text-xs text-[#4B5563]">
+                  Max 2 MB &bull; Server-verified magic bytes &bull; SVG blocked
                 </p>
                 <input
                   ref={fileInputRef}
@@ -518,6 +528,7 @@ export function MediaPickerModal({
                   type="button"
                   size="sm"
                   variant="outline"
+                  className="rounded-full border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#040A38] hover:border-[#040A38]"
                   onClick={() => fileInputRef.current?.click()}
                 >
                   {pendingFile ? 'Change File' : 'Browse Computer'}
@@ -526,7 +537,7 @@ export function MediaPickerModal({
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <Label htmlFor="picker-upload-alt" className="text-xs font-semibold">
+                  <Label htmlFor="picker-upload-alt" className="text-xs font-semibold text-[#040A38]">
                     Alt Text (Required)
                   </Label>
                   <Input
@@ -534,16 +545,22 @@ export function MediaPickerModal({
                     value={uploadAlt}
                     onChange={(e) => setUploadAlt(e.target.value)}
                     placeholder="Describe this image for screen readers"
-                    className={cn(fieldErrors.altText && 'border-red-500')}
+                    className={cn(
+                      'rounded-xl border-[#CBD5E1] text-sm text-[#040A38]',
+                      fieldErrors.altText && 'border-[#EF4444]',
+                    )}
                     disabled={isSubmitting}
                   />
                   {fieldErrors.altText ? (
-                    <p className="text-xs font-medium text-red-700">{fieldErrors.altText}</p>
+                    <p className="text-xs font-medium text-[#991B1B]">{fieldErrors.altText}</p>
                   ) : null}
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="picker-upload-folder" className="text-xs font-semibold">
+                  <Label
+                    htmlFor="picker-upload-folder"
+                    className="text-xs font-semibold text-[#040A38]"
+                  >
                     Save into Folder
                   </Label>
                   <select
@@ -551,7 +568,7 @@ export function MediaPickerModal({
                     value={uploadFolderId}
                     onChange={(e) => setUploadFolderId(e.target.value)}
                     disabled={isSubmitting}
-                    className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900"
+                    className="flex h-10 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm text-[#040A38] focus:border-[#040A38] focus:outline-none focus:ring-2 focus:ring-[#040A38]/15"
                   >
                     <option value="">All Media (No Folder)</option>
                     {folders.map((folder) => (
@@ -577,7 +594,7 @@ export function MediaPickerModal({
               <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
                 <div className="space-y-3">
                   <div className="space-y-1">
-                    <Label htmlFor="picker-ext-url" className="text-xs font-semibold">
+                    <Label htmlFor="picker-ext-url" className="text-xs font-semibold text-[#040A38]">
                       External Image URL (https:// or http://)
                     </Label>
                     <Input
@@ -585,16 +602,21 @@ export function MediaPickerModal({
                       value={externalUrl}
                       onChange={(e) => setExternalUrl(e.target.value)}
                       placeholder="https://images.unsplash.com/..."
-                      className={cn(fieldErrors.externalUrl && 'border-red-500')}
+                      className={cn(
+                        'rounded-xl border-[#CBD5E1] text-sm text-[#040A38]',
+                        fieldErrors.externalUrl && 'border-[#EF4444]',
+                      )}
                       disabled={isSubmitting}
                     />
                     {fieldErrors.externalUrl ? (
-                      <p className="text-xs font-medium text-red-700">{fieldErrors.externalUrl}</p>
+                      <p className="text-xs font-medium text-[#991B1B]">
+                        {fieldErrors.externalUrl}
+                      </p>
                     ) : null}
                   </div>
 
                   <div className="space-y-1">
-                    <Label htmlFor="picker-ext-alt" className="text-xs font-semibold">
+                    <Label htmlFor="picker-ext-alt" className="text-xs font-semibold text-[#040A38]">
                       Alt Text (Required)
                     </Label>
                     <Input
@@ -602,41 +624,47 @@ export function MediaPickerModal({
                       value={externalAlt}
                       onChange={(e) => setExternalAlt(e.target.value)}
                       placeholder="Students building robotics prototypes in campus lab"
-                      className={cn(fieldErrors.altText && 'border-red-500')}
+                      className={cn(
+                        'rounded-xl border-[#CBD5E1] text-sm text-[#040A38]',
+                        fieldErrors.altText && 'border-[#EF4444]',
+                      )}
                       disabled={isSubmitting}
                     />
                     {fieldErrors.altText ? (
-                      <p className="text-xs font-medium text-red-700">{fieldErrors.altText}</p>
+                      <p className="text-xs font-medium text-[#991B1B]">{fieldErrors.altText}</p>
                     ) : null}
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-xs font-semibold text-zinc-900">Preview</span>
+                  <span className="text-xs font-semibold text-[#040A38]">Preview</span>
                   <SafeImage
                     src={externalUrl.trim() || null}
                     alt={externalAlt || 'External URL Preview'}
                     placeholderLabel="URL Preview"
-                    className="h-[116px] w-full"
+                    className="h-[116px] w-full rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] object-cover"
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-xs font-medium text-zinc-800">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#040A38]">
                 <input
                   type="checkbox"
                   checked={saveExternalToLibrary}
                   onChange={(e) => setSaveExternalToLibrary(e.target.checked)}
                   disabled={isSubmitting}
-                  className="h-4 w-4 rounded border-zinc-400"
+                  className="h-4 w-4 rounded border-[#CBD5E1] accent-[#040A38]"
                 />
                 Also save this URL to the Media Library for reuse across pages
               </label>
 
               {saveExternalToLibrary ? (
-                <div className="grid gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3 sm:grid-cols-2">
+                <div className="grid gap-3 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-3.5 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <Label htmlFor="picker-ext-name" className="text-xs font-semibold">
+                    <Label
+                      htmlFor="picker-ext-name"
+                      className="text-xs font-semibold text-[#040A38]"
+                    >
                       Library Display Name (Optional)
                     </Label>
                     <Input
@@ -644,12 +672,15 @@ export function MediaPickerModal({
                       value={externalName}
                       onChange={(e) => setExternalName(e.target.value)}
                       placeholder="campus-hero-photo.jpg"
-                      className="bg-white"
+                      className="rounded-lg border-[#CBD5E1] bg-white text-sm text-[#040A38]"
                       disabled={isSubmitting}
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="picker-ext-folder" className="text-xs font-semibold">
+                    <Label
+                      htmlFor="picker-ext-folder"
+                      className="text-xs font-semibold text-[#040A38]"
+                    >
                       Folder
                     </Label>
                     <select
@@ -657,7 +688,7 @@ export function MediaPickerModal({
                       value={externalFolderId}
                       onChange={(e) => setExternalFolderId(e.target.value)}
                       disabled={isSubmitting}
-                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900"
+                      className="flex h-10 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#040A38] focus:border-[#040A38] focus:outline-none focus:ring-2 focus:ring-[#040A38]/15"
                     >
                       <option value="">All Media (No Folder)</option>
                       {folders.map((folder) => (
@@ -685,14 +716,20 @@ export function MediaPickerModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-5 py-3">
-          <span className="text-xs text-zinc-500">
+        <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-3.5">
+          <span className="truncate pr-3 text-xs text-[#4B5563]">
             {activeTab === 'library' && selectedAsset
               ? `Selected: ${selectedAsset.originalName}`
               : 'Remember to save the parent form after inserting your image.'}
           </span>
-          <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onClose}
+              className="h-9 rounded-full border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#040A38] hover:border-[#040A38]"
+            >
               Cancel
             </Button>
             {activeTab === 'library' ? (
@@ -701,6 +738,7 @@ export function MediaPickerModal({
                 size="sm"
                 disabled={!selectedAsset}
                 onClick={handleConfirmLibrarySelection}
+                className="h-9 rounded-full bg-[#2ED45A] px-5 text-xs font-bold text-[#040A38] hover:bg-[#25BA4D]"
               >
                 Use Selected Image
               </Button>
@@ -710,11 +748,18 @@ export function MediaPickerModal({
                 form="picker-upload-form"
                 size="sm"
                 disabled={isSubmitting}
+                className="h-9 rounded-full bg-[#2ED45A] px-5 text-xs font-bold text-[#040A38] hover:bg-[#25BA4D]"
               >
                 {isSubmitting ? 'Uploading...' : 'Upload & Use Image'}
               </Button>
             ) : (
-              <Button type="submit" form="picker-url-form" size="sm" disabled={isSubmitting}>
+              <Button
+                type="submit"
+                form="picker-url-form"
+                size="sm"
+                disabled={isSubmitting}
+                className="h-9 rounded-full bg-[#2ED45A] px-5 text-xs font-bold text-[#040A38] hover:bg-[#25BA4D]"
+              >
                 {isSubmitting ? 'Saving...' : 'Use External URL'}
               </Button>
             )}

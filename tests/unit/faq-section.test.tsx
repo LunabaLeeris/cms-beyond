@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { FaqSection } from '@/modules/public/components/faq-section';
@@ -35,29 +35,49 @@ describe('FaqSection composable accordion', () => {
 });
 
 describe('FaqEditorPanel CMS controls & preview trigger', () => {
-  it('adds, edits, reorders, deletes FAQ items and triggers responsive preview', async () => {
+  it('opens Add Question modal, Details modal, flags deleted items, and triggers responsive preview', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     const onOpenPreview = vi.fn();
+    const initialItems = DEFAULT_FAQ_ITEMS.slice(0, 2);
 
     render(
       <FaqEditorPanel
-        items={DEFAULT_FAQ_ITEMS.slice(0, 2)}
+        items={initialItems}
+        savedItems={DEFAULT_FAQ_ITEMS.slice(0, 3)}
         onChange={onChange}
         onOpenPreview={onOpenPreview}
       />,
     );
 
+    // Saved item #3 is missing from current items -> top deleted flag appears
+    expect(screen.getByRole('status')).toHaveTextContent(/1 deleted question/i);
+
     await user.click(screen.getByRole('button', { name: /preview faq/i }));
     expect(onOpenPreview).toHaveBeenCalledTimes(1);
 
-    await user.click(screen.getByRole('button', { name: /add question/i }));
+    // Top "Add Question" button opens modal
+    await user.click(screen.getByRole('button', { name: /^add question$/i }));
+    const addDialog = screen.getByRole('dialog', { name: /add faq question/i });
+    await user.type(
+      within(addDialog).getByLabelText(/^question$/i),
+      'Do cohorts include weekend studio hours?',
+    );
+    await user.type(
+      within(addDialog).getByLabelText(/^answer$/i),
+      'Yes, Saturday studio hours are open for hands-on mentor review.',
+    );
+    await user.click(within(addDialog).getByRole('button', { name: /^add question$/i }));
+
     expect(onChange).toHaveBeenCalled();
     const added = onChange.mock.calls[0]?.[0];
     expect(added).toHaveLength(3);
+    expect(added[2]?.question).toBe('Do cohorts include weekend studio hours?');
 
-    await user.click(screen.getByRole('button', { name: /move faq 2 up/i }));
-    const reordered = onChange.mock.calls[1]?.[0];
-    expect(reordered[0]?.id).toBe(DEFAULT_FAQ_ITEMS[1]?.id);
+    // Delete FAQ 2 removes it via onChange
+    await user.click(screen.getByRole('button', { name: /delete faq 2/i }));
+    const afterDelete = onChange.mock.calls[1]?.[0];
+    expect(afterDelete).toHaveLength(1);
+    expect(afterDelete[0]?.id).toBe(initialItems[0]?.id);
   });
 });

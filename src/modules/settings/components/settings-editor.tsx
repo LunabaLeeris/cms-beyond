@@ -348,7 +348,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
   return (
     <div className="flex flex-col gap-5">
       {/* Tab Bar + Admin Badge */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-300 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
         <div role="tablist" aria-label="Site settings sections" className="flex flex-wrap gap-2">
           {(
             [
@@ -368,8 +368,8 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
                 onClick={() => setActiveTab(tab.id)}
                 className={
                   active
-                    ? 'rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white'
-                    : 'rounded-full border border-zinc-300 bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-200'
+                    ? 'rounded-full bg-[#040A38] px-4 py-1.5 text-xs font-semibold text-white transition-colors'
+                    : 'rounded-full border border-[#E2E8F0] bg-white px-4 py-1.5 text-xs font-semibold text-[#4B5563] transition-colors hover:border-[#040A38] hover:text-[#040A38]'
                 }
               >
                 {tab.label}
@@ -383,13 +383,15 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
             type="button"
             variant="outline"
             size="sm"
-            className="bg-white"
+            className="h-9 rounded-full border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#040A38] hover:border-[#040A38] hover:bg-[#F4F6FA]"
             onClick={() => setPreviewMode('site')}
           >
             <Eye className="h-3.5 w-3.5" />
             Preview Site &amp; Hero
           </Button>
-          <Badge variant="default">ADMIN ONLY</Badge>
+          <Badge variant="default" className="font-mono text-[10px] uppercase tracking-[0.06em]">
+            ADMIN ONLY
+          </Badge>
         </div>
       </div>
 
@@ -398,16 +400,16 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
         <div
           role={feedback.type === 'error' ? 'alert' : 'status'}
           className={cn(
-            'flex items-center gap-2.5 rounded-lg border px-4 py-3 text-sm',
+            'flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium',
             feedback.type === 'success'
-              ? 'border-zinc-400 bg-zinc-50 text-zinc-900'
-              : 'border-zinc-600 bg-zinc-100 text-zinc-900',
+              ? 'border-[#BBF7D0] bg-[#ECFDF5] text-[#14532D]'
+              : 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]',
           )}
         >
           {feedback.type === 'success' ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-900" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2ED45A]" />
           ) : (
-            <AlertCircle className="h-4 w-4 shrink-0 text-zinc-900" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#DC2626]" />
           )}
           <span>{feedback.text}</span>
         </div>
@@ -782,6 +784,7 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
       {activeTab === 'faq' ? (
         <FaqEditorPanel
           items={form.faqItems}
+          savedItems={savedForm.faqItems}
           disabled={isSaving}
           onChange={(nextItems) => updateField('faqItems', nextItems)}
           onOpenPreview={() => setPreviewMode('faq')}
@@ -797,10 +800,10 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
       ) : null}
 
       {/* Bottom Save Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-300 bg-zinc-100 px-5 py-3.5">
-        <p className="text-xs text-zinc-600">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-3.5 shadow-xs">
+        <p className="text-xs font-medium text-[#4B5563]">
           {isDirty
-            ? 'Unsaved changes across site settings or campus stats. Click Save & Publish Live to apply.'
+            ? 'Unsaved changes across site settings, campus stats, or FAQ. Click Save & Publish Live to apply.'
             : 'All URLs are validated (https://, http://, /, or #) and every save is recorded in the Audit Log.'}
         </p>
 
@@ -810,12 +813,17 @@ export function SettingsEditor({ initialSettings, initialStats }: SettingsEditor
             variant="outline"
             onClick={handleReset}
             disabled={isSaving || !isDirty}
-            className="bg-white"
+            className="h-9 rounded-full border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#040A38] hover:border-[#040A38]"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-3.5 w-3.5" />
             Reset
           </Button>
-          <Button type="button" onClick={handleSave} disabled={isSaving || !isDirty}>
+          <Button
+            type="button"
+            onClick={handleSave}
+            disabled={isSaving || !isDirty}
+            className="h-9 rounded-full bg-[#2ED45A] px-5 text-xs font-bold text-[#040A38] hover:bg-[#25BA4D]"
+          >
             {isSaving ? 'Saving...' : 'Save & Publish Live'}
           </Button>
         </div>

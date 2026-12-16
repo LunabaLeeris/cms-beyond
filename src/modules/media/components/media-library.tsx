@@ -24,6 +24,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { FormErrorSummary } from '@/components/shared/form-error-summary';
 import { SafeImage } from '@/components/shared/safe-image';
+import { CmsModal } from '@/modules/admin/components/cms-modal';
+import { CmsSegmentedControl } from '@/modules/admin/components/cms-primitives';
 import { cn } from '@/lib/utils';
 import type { MediaAssetDTO, MediaFolderDTO, MediaLibrarySnapshot } from '../dal';
 import { formatFileSize } from '../schema';
@@ -98,7 +100,20 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
   const [panelErrorMessage, setPanelErrorMessage] = React.useState<string | null>(null);
   const [panelFieldErrors, setPanelFieldErrors] = React.useState<Record<string, string>>({});
   const [isSubmittingMedia, setIsSubmittingMedia] = React.useState(false);
+  const [pendingPreviewUrl, setPendingPreviewUrl] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  React.useEffect(() => {
+    if (!pendingFile || typeof URL.createObjectURL !== 'function') {
+      setPendingPreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(pendingFile);
+    setPendingPreviewUrl(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [pendingFile]);
 
   // Right inspector draft state (explicit Save Changes)
   const selectedAsset = React.useMemo(
@@ -479,12 +494,19 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
   const quotaMb = Math.round(quotaBytes / (1024 * 1024));
   const usedPercent = Math.min(100, Math.max(totalBytes > 0 ? 4 : 0, (totalBytes / quotaBytes) * 100));
 
+  function closeMediaModal() {
+    if (isSubmittingMedia) return;
+    setPanelMode('none');
+    setPanelErrorMessage(null);
+    setPanelFieldErrors({});
+  }
+
   return (
     <div className="flex flex-col gap-5">
       {/* Page Header Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-zinc-600">
-          Cloud-style folder storage • Raster-verified uploads &amp; validated external URLs
+        <p className="text-sm text-[#4B5563]">
+          Cloud-style folder storage &bull; Verified raster uploads &amp; external HTTPS images
         </p>
         <div className="flex items-center gap-2.5">
           <Button
@@ -494,10 +516,15 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
               setShowNewFolder(true);
               setFolderError(null);
             }}
+            className="h-9 rounded-full border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#040A38] hover:border-[#040A38] hover:bg-[#F4F6FA]"
           >
             <FolderPlus className="h-4 w-4" />+ New Folder
           </Button>
-          <Button type="button" onClick={() => openUploadPanel(pendingFile)}>
+          <Button
+            type="button"
+            onClick={() => openUploadPanel(pendingFile)}
+            className="h-9 rounded-full bg-[#040A38] px-4 text-xs font-semibold text-white hover:bg-[#0B1554]"
+          >
             <Upload className="h-4 w-4" />
             Upload Image
           </Button>
@@ -509,17 +536,17 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
         <div
           role={feedback.type === 'error' ? 'alert' : 'status'}
           className={cn(
-            'flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm',
+            'flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium',
             feedback.type === 'success'
-              ? 'border-zinc-400 bg-zinc-50 text-zinc-900'
-              : 'border-red-300 bg-red-50 text-red-900',
+              ? 'border-[#BBF7D0] bg-[#ECFDF5] text-[#14532D]'
+              : 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]',
           )}
         >
           <div className="flex items-center gap-2">
             {feedback.type === 'success' ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2ED45A]" />
             ) : (
-              <AlertCircle className="h-4 w-4 shrink-0" />
+              <AlertCircle className="h-4 w-4 shrink-0 text-[#DC2626]" />
             )}
             <span>{feedback.text}</span>
           </div>
@@ -527,7 +554,7 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
             type="button"
             aria-label="Dismiss notification"
             onClick={() => setFeedback(null)}
-            className="rounded p-1 hover:bg-zinc-200"
+            className="rounded-lg p-1 transition-colors hover:bg-black/5"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -535,19 +562,21 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
       ) : null}
 
       {/* 3-Column Cloud Workspace */}
-      <div className="grid items-start gap-5 xl:grid-cols-[220px_minmax(0,1fr)_310px]">
+      <div className="grid items-start gap-5 xl:grid-cols-[230px_minmax(0,1fr)_320px]">
         {/* Left Rail: Folders + Storage & Rules */}
-        <aside className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-3.5">
-            <div className="flex items-center justify-between px-1 pb-1.5">
-              <span className="text-[10px] font-bold tracking-wider text-zinc-500">FOLDERS</span>
+        <aside className="flex flex-col gap-4 xl:sticky xl:top-24">
+          <div className="flex flex-col gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-xs">
+            <div className="flex items-center justify-between px-1 pb-2">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#4B5563]">
+                FOLDERS
+              </span>
               <button
                 type="button"
                 onClick={() => {
                   setShowNewFolder((prev) => !prev);
                   setFolderError(null);
                 }}
-                className="rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100"
+                className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#040A38] transition-colors hover:border-[#040A38] hover:bg-[#F4F6FA]"
               >
                 + New
               </button>
@@ -556,9 +585,9 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
             {showNewFolder ? (
               <form
                 onSubmit={handleCreateFolder}
-                className="mb-2 flex flex-col gap-2 rounded-lg border border-zinc-300 bg-zinc-50 p-2.5"
+                className="mb-2 flex flex-col gap-2 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-2.5"
               >
-                <Label htmlFor="new-folder-name" className="text-[11px] font-semibold">
+                <Label htmlFor="new-folder-name" className="text-[11px] font-semibold text-[#040A38]">
                   Folder Name
                 </Label>
                 <Input
@@ -566,18 +595,18 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
                   placeholder="e.g. Robotics Showcase"
-                  className="h-8 bg-white text-xs"
+                  className="h-8 rounded-lg border-[#CBD5E1] bg-white text-xs text-[#040A38]"
                   disabled={isFolderBusy}
                 />
                 {folderError ? (
-                  <p className="text-[11px] font-medium text-red-700">{folderError}</p>
+                  <p className="text-[11px] font-medium text-[#991B1B]">{folderError}</p>
                 ) : null}
                 <div className="flex items-center justify-end gap-1.5">
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="h-7 px-2 text-[11px]"
+                    className="h-7 rounded-lg border-[#CBD5E1] bg-white px-2 text-[11px] text-[#040A38]"
                     onClick={() => {
                       setShowNewFolder(false);
                       setFolderError(null);
@@ -588,7 +617,7 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                   <Button
                     type="submit"
                     size="sm"
-                    className="h-7 px-2.5 text-[11px]"
+                    className="h-7 rounded-lg bg-[#040A38] px-2.5 text-[11px] font-semibold text-white hover:bg-[#0B1554]"
                     disabled={isFolderBusy}
                   >
                     Create
@@ -602,10 +631,10 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
               type="button"
               onClick={() => setActiveFolderId(null)}
               className={cn(
-                'flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors',
+                'flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors',
                 activeFolderId === null
-                  ? 'bg-zinc-900 font-semibold text-white'
-                  : 'font-medium text-zinc-900 hover:bg-zinc-100',
+                  ? 'bg-[#040A38] font-semibold text-white'
+                  : 'font-medium text-[#040A38] hover:bg-[#F4F6FA]',
               )}
             >
               <span className="flex items-center gap-2 truncate">
@@ -614,8 +643,8 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
               </span>
               <span
                 className={cn(
-                  'text-[11px] font-semibold',
-                  activeFolderId === null ? 'text-white' : 'text-zinc-500',
+                  'font-mono text-[11px] font-semibold',
+                  activeFolderId === null ? 'text-white' : 'text-[#64748B]',
                 )}
               >
                 {totalAssetCount}
@@ -631,24 +660,24 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                 return (
                   <div
                     key={folder.id}
-                    className="flex flex-col gap-1.5 rounded-lg border border-zinc-300 bg-zinc-50 p-2"
+                    className="flex flex-col gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] p-2"
                   >
                     <Input
                       aria-label={`Rename ${folder.name}`}
                       value={renameFolderName}
                       onChange={(e) => setRenameFolderName(e.target.value)}
-                      className="h-7 bg-white text-xs"
+                      className="h-7 rounded-lg border-[#CBD5E1] bg-white text-xs text-[#040A38]"
                       disabled={isFolderBusy}
                     />
                     {folderError ? (
-                      <p className="text-[11px] font-medium text-red-700">{folderError}</p>
+                      <p className="text-[11px] font-medium text-[#991B1B]">{folderError}</p>
                     ) : null}
                     <div className="flex justify-end gap-1">
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="h-6 px-2 text-[11px]"
+                        className="h-6 rounded-md border-[#CBD5E1] bg-white px-2 text-[11px] text-[#040A38]"
                         onClick={() => {
                           setRenamingFolderId(null);
                           setFolderError(null);
@@ -659,7 +688,7 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                       <Button
                         type="button"
                         size="sm"
-                        className="h-6 px-2 text-[11px]"
+                        className="h-6 rounded-md bg-[#040A38] px-2 text-[11px] text-white hover:bg-[#0B1554]"
                         disabled={isFolderBusy}
                         onClick={() => handleRenameFolder(folder.id)}
                       >
@@ -674,10 +703,10 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                 <div
                   key={folder.id}
                   className={cn(
-                    'group flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] transition-colors',
+                    'group flex items-center justify-between rounded-xl px-2.5 py-2 text-[13px] transition-colors',
                     isActive
-                      ? 'bg-zinc-900 font-semibold text-white'
-                      : 'font-medium text-zinc-900 hover:bg-zinc-100',
+                      ? 'bg-[#040A38] font-semibold text-white'
+                      : 'font-medium text-[#040A38] hover:bg-[#F4F6FA]',
                   )}
                 >
                   <button
@@ -699,7 +728,7 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                       }}
                       className={cn(
                         'hidden rounded p-0.5 group-hover:inline-flex',
-                        isActive ? 'hover:bg-zinc-700' : 'hover:bg-zinc-200',
+                        isActive ? 'hover:bg-white/15' : 'hover:bg-[#E2E8F0]',
                       )}
                     >
                       <Pencil className="h-3 w-3" />
@@ -710,15 +739,15 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                       onClick={() => setDeleteFolderTarget(folder)}
                       className={cn(
                         'hidden rounded p-0.5 group-hover:inline-flex',
-                        isActive ? 'hover:bg-zinc-700' : 'hover:bg-zinc-200',
+                        isActive ? 'hover:bg-white/15' : 'hover:bg-[#FEE2E2] hover:text-[#991B1B]',
                       )}
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
                     <span
                       className={cn(
-                        'ml-1 text-[11px] font-semibold',
-                        isActive ? 'text-white' : 'text-zinc-500',
+                        'ml-1 font-mono text-[11px] font-semibold',
+                        isActive ? 'text-white' : 'text-[#64748B]',
                       )}
                     >
                       {folder.assetCount}
@@ -730,24 +759,24 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
           </div>
 
           {/* Storage & Rules Card */}
-          <div className="flex flex-col gap-2 rounded-xl border border-zinc-300 bg-zinc-100 p-3.5">
-            <span className="text-[10px] font-bold tracking-wider text-zinc-500">
+          <div className="flex flex-col gap-2.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#4B5563]">
               STORAGE &amp; RULES
             </span>
-            <p className="text-[13px] font-bold text-zinc-900">
-              {usedMb} MB / {quotaMb} MB used
+            <p className="text-[13px] font-bold text-[#040A38]">
+              {usedMb} MB <span className="font-medium text-[#64748B]">/ {quotaMb} MB used</span>
             </p>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
               <div
-                className="h-full rounded-full bg-zinc-900 transition-all"
+                className="h-full rounded-full bg-[#2ED45A] transition-all"
                 style={{ width: `${usedPercent}%` }}
               />
             </div>
-            <ul className="space-y-0.5 text-[11px] leading-4 text-zinc-600">
-              <li>• .JPG / .PNG / .WEBP / .AVIF only</li>
-              <li>• Max 2 MB • Magic-byte check</li>
-              <li>• SVG blocked • UUID on disk</li>
-              <li>• Rate limit: 20 uploads / 15m</li>
+            <ul className="space-y-1 text-[11px] leading-4 text-[#4B5563]">
+              <li>&bull; .JPG / .PNG / .WEBP / .AVIF only</li>
+              <li>&bull; Max 2 MB &bull; Magic-byte check</li>
+              <li>&bull; SVG blocked &bull; UUID on disk</li>
+              <li>&bull; Rate limit: 20 uploads / 15m</li>
             </ul>
           </div>
         </aside>
@@ -755,49 +784,54 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
         {/* Center Browser */}
         <section className="flex min-w-0 flex-col gap-4">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-3 shadow-xs">
             <div className="flex items-center gap-1.5 text-[13px]">
               <button
                 type="button"
                 onClick={() => setActiveFolderId(null)}
                 className={cn(
-                  'font-medium hover:underline',
-                  activeFolder ? 'text-zinc-500' : 'font-bold text-zinc-900',
+                  'transition-colors hover:underline',
+                  activeFolder ? 'font-medium text-[#64748B]' : 'font-bold text-[#040A38]',
                 )}
               >
                 All Media
               </button>
               {activeFolder ? (
                 <>
-                  <span className="text-zinc-400">/</span>
-                  <span className="font-bold text-zinc-900">
-                    {activeFolder.name} ({filteredAssets.length})
+                  <span className="text-[#CBD5E1]">/</span>
+                  <span className="font-bold text-[#040A38]">
+                    {activeFolder.name}{' '}
+                    <span className="font-mono text-xs font-semibold text-[#64748B]">
+                      ({filteredAssets.length})
+                    </span>
                   </span>
                 </>
               ) : (
-                <span className="text-zinc-500">({filteredAssets.length})</span>
+                <span className="font-mono text-xs font-semibold text-[#64748B]">
+                  ({filteredAssets.length})
+                </span>
               )}
             </div>
 
             <div className="relative min-w-[180px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search filename or alt text..."
-                className="h-9 bg-white pl-8 text-xs"
+                className="h-9 rounded-xl border-[#CBD5E1] bg-[#F8FAFC] pl-8 text-xs text-[#040A38] placeholder:text-[#64748B] focus-visible:bg-white focus-visible:ring-[#040A38]/20"
               />
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F4F6FA] p-1">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
                 className={cn(
-                  'inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-[11px] font-semibold',
+                  'inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors',
                   viewMode === 'grid'
-                    ? 'border-zinc-900 bg-zinc-900 text-white'
-                    : 'border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100',
+                    ? 'bg-[#040A38] text-white'
+                    : 'text-[#4B5563] hover:bg-white/80 hover:text-[#040A38]',
                 )}
               >
                 <Grid2X2 className="h-3.5 w-3.5" />
@@ -807,10 +841,10 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                 type="button"
                 onClick={() => setViewMode('list')}
                 className={cn(
-                  'inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-[11px] font-semibold',
+                  'inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors',
                   viewMode === 'list'
-                    ? 'border-zinc-900 bg-zinc-900 text-white'
-                    : 'border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100',
+                    ? 'bg-[#040A38] text-white'
+                    : 'text-[#4B5563] hover:bg-white/80 hover:text-[#040A38]',
                 )}
               >
                 <List className="h-3.5 w-3.5" />
@@ -819,7 +853,7 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
             </div>
           </div>
 
-          {/* Upload Dropzone Bar */}
+          {/* Quick Drag-and-Drop Strip (opens centered Upload Modal) */}
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -833,21 +867,21 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
               if (dropped) handleFilePicked(dropped);
             }}
             className={cn(
-              'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed px-4 py-3.5 transition-colors',
+              'flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed px-4 py-3.5 transition-colors',
               isDragging
-                ? 'border-zinc-900 bg-zinc-200'
-                : 'border-zinc-500 bg-zinc-100',
+                ? 'border-[#2ED45A] bg-[#ECFDF5]'
+                : 'border-[#CBD5E1] bg-white hover:border-[#040A38]/40',
             )}
           >
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold text-zinc-900">
+              <p className="text-[13px] font-semibold text-[#040A38]">
                 {activeFolder
-                  ? `Drop images into '${activeFolder.name}' folder or upload directly`
-                  : 'Drop images into All Media or choose a folder below'}
+                  ? `Drop images into "${activeFolder.name}" or launch the upload modal`
+                  : 'Drop images here or launch the upload modal'}
               </p>
-              <p className="text-[11px] text-zinc-500">
-                Server verifies binary magic bytes (.JPG, .PNG, .WEBP, .AVIF ≤ 2 MB) and stores
-                under UUID outside public/.
+              <p className="text-[11px] text-[#4B5563]">
+                Verified raster images (.JPG, .PNG, .WEBP, .AVIF &le; 2 MB) stored outside public/
+                with UUID names.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -862,14 +896,14 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
               <button
                 type="button"
                 onClick={openExternalPanel}
-                className="inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[11px] font-semibold text-[#040A38] transition-colors hover:border-[#040A38] hover:bg-[#F4F6FA]"
               >
                 <Link2 className="h-3.5 w-3.5" />+ HTTPS URL
               </button>
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-50"
+                onClick={() => openUploadPanel()}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#2ED45A] px-3 text-[11px] font-bold text-[#040A38] transition-colors hover:bg-[#25BA4D]"
               >
                 <Upload className="h-3.5 w-3.5" />
                 Browse Files
@@ -877,260 +911,37 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
             </div>
           </div>
 
-          {/* Inline Upload Form Panel */}
-          {panelMode === 'upload' ? (
-            <form
-              onSubmit={handleUploadSubmit}
-              className="flex flex-col gap-3 rounded-xl border border-zinc-500 bg-white p-4"
-            >
-              <div className="flex items-center justify-between border-b border-zinc-200 pb-2.5">
-                <h2 className="text-sm font-bold text-zinc-900">Upload Verified Raster Image</h2>
-                <button
-                  type="button"
-                  aria-label="Close upload form"
-                  onClick={() => {
-                    setPanelMode('none');
-                    setPanelErrorMessage(null);
-                    setPanelFieldErrors({});
-                  }}
-                  className="rounded border border-zinc-300 p-1 text-zinc-700 hover:bg-zinc-100"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1 sm:col-span-2">
-                  <Label className="text-xs font-semibold">Selected File</Label>
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs">
-                    <span className="truncate font-medium text-zinc-900">
-                      {pendingFile
-                        ? `${pendingFile.name} (${formatFileSize(pendingFile.size)})`
-                        : 'No file selected yet'}
-                    </span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="h-7 px-2.5 text-[11px]"
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      {pendingFile ? 'Change File' : 'Choose File'}
-                    </Button>
-                  </div>
-                  {panelFieldErrors.file ? (
-                    <p className="text-xs font-medium text-red-700">{panelFieldErrors.file}</p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1">
-                  <Label htmlFor="upload-alt" className="text-xs font-semibold">
-                    Alt Text (Required)
-                  </Label>
-                  <Input
-                    id="upload-alt"
-                    value={uploadAltText}
-                    onChange={(e) => setUploadAltText(e.target.value)}
-                    placeholder="Kids testing robotics sensors in studio"
-                    className={cn(panelFieldErrors.altText && 'border-red-500')}
-                    disabled={isSubmittingMedia}
-                  />
-                  {panelFieldErrors.altText ? (
-                    <p className="text-xs font-medium text-red-700">{panelFieldErrors.altText}</p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1">
-                  <Label htmlFor="upload-folder" className="text-xs font-semibold">
-                    Folder
-                  </Label>
-                  <select
-                    id="upload-folder"
-                    value={uploadFolderId}
-                    onChange={(e) => setUploadFolderId(e.target.value)}
-                    disabled={isSubmittingMedia}
-                    className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900"
-                  >
-                    <option value="">All Media (No Folder)</option>
-                    {folders.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <FormErrorSummary
-                message={panelErrorMessage}
-                fieldErrors={panelFieldErrors}
-                fieldLabels={{ file: 'Image File', altText: 'Alt Text', folderId: 'Folder' }}
-              />
-
-              <div className="flex justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isSubmittingMedia}
-                  onClick={() => setPanelMode('none')}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" disabled={isSubmittingMedia}>
-                  {isSubmittingMedia ? 'Verifying & Uploading...' : 'Upload & Verify'}
-                </Button>
-              </div>
-            </form>
-          ) : null}
-
-          {/* Inline External HTTPS URL Panel */}
-          {panelMode === 'external' ? (
-            <form
-              onSubmit={handleExternalSubmit}
-              className="flex flex-col gap-3 rounded-xl border border-zinc-500 bg-white p-4"
-            >
-              <div className="flex items-center justify-between border-b border-zinc-200 pb-2.5">
-                <h2 className="text-sm font-bold text-zinc-900">Add External Image URL</h2>
-                <button
-                  type="button"
-                  aria-label="Close external URL form"
-                  onClick={() => {
-                    setPanelMode('none');
-                    setPanelErrorMessage(null);
-                    setPanelFieldErrors({});
-                  }}
-                  className="rounded border border-zinc-300 p-1 text-zinc-700 hover:bg-zinc-100"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1 sm:col-span-2">
-                  <Label htmlFor="ext-url" className="text-xs font-semibold">
-                    Image URL (https:// or http://)
-                  </Label>
-                  <Input
-                    id="ext-url"
-                    value={externalUrl}
-                    onChange={(e) => setExternalUrl(e.target.value)}
-                    placeholder="https://images.unsplash.com/..."
-                    className={cn(panelFieldErrors.externalUrl && 'border-red-500')}
-                    disabled={isSubmittingMedia}
-                  />
-                  {panelFieldErrors.externalUrl ? (
-                    <p className="text-xs font-medium text-red-700">
-                      {panelFieldErrors.externalUrl}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1">
-                  <Label htmlFor="ext-name" className="text-xs font-semibold">
-                    Display Name
-                  </Label>
-                  <Input
-                    id="ext-name"
-                    value={externalName}
-                    onChange={(e) => setExternalName(e.target.value)}
-                    placeholder="campus-robotics-banner.jpg"
-                    className={cn(panelFieldErrors.originalName && 'border-red-500')}
-                    disabled={isSubmittingMedia}
-                  />
-                  {panelFieldErrors.originalName ? (
-                    <p className="text-xs font-medium text-red-700">
-                      {panelFieldErrors.originalName}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1">
-                  <Label htmlFor="ext-folder" className="text-xs font-semibold">
-                    Folder
-                  </Label>
-                  <select
-                    id="ext-folder"
-                    value={externalFolderId}
-                    onChange={(e) => setExternalFolderId(e.target.value)}
-                    disabled={isSubmittingMedia}
-                    className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-900"
-                  >
-                    <option value="">All Media (No Folder)</option>
-                    {folders.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1 sm:col-span-2">
-                  <Label htmlFor="ext-alt" className="text-xs font-semibold">
-                    Alt Text (Required)
-                  </Label>
-                  <Input
-                    id="ext-alt"
-                    value={externalAltText}
-                    onChange={(e) => setExternalAltText(e.target.value)}
-                    placeholder="Students collaborating on a hardware circuit project"
-                    className={cn(panelFieldErrors.altText && 'border-red-500')}
-                    disabled={isSubmittingMedia}
-                  />
-                  {panelFieldErrors.altText ? (
-                    <p className="text-xs font-medium text-red-700">{panelFieldErrors.altText}</p>
-                  ) : null}
-                </div>
-              </div>
-
-              <FormErrorSummary
-                message={panelErrorMessage}
-                fieldErrors={panelFieldErrors}
-                fieldLabels={{
-                  externalUrl: 'Image URL',
-                  originalName: 'Display Name',
-                  altText: 'Alt Text',
-                  folderId: 'Folder',
-                }}
-              />
-
-              <div className="flex justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isSubmittingMedia}
-                  onClick={() => setPanelMode('none')}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" disabled={isSubmittingMedia}>
-                  {isSubmittingMedia ? 'Saving...' : 'Save External Image'}
-                </Button>
-              </div>
-            </form>
-          ) : null}
-
           {/* Assets Grid or List */}
           {filteredAssets.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-zinc-300 bg-white px-6 py-12 text-center">
-              <p className="text-sm font-semibold text-zinc-900">
+            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-6 py-12 text-center shadow-xs">
+              <p className="text-sm font-bold text-[#040A38]">
                 {searchQuery.trim()
                   ? 'No images match your search.'
                   : activeFolder
                     ? `No images in "${activeFolder.name}" yet.`
                     : 'Your media library is empty.'}
               </p>
-              <p className="max-w-sm text-xs text-zinc-500">
+              <p className="max-w-sm text-xs text-[#4B5563]">
                 Upload verified JPEG, PNG, WebP, or AVIF campus photos or save an external HTTPS URL
                 to reuse across Hero, Programs, and News &amp; Events.
               </p>
               <div className="flex items-center gap-2">
-                <Button type="button" size="sm" onClick={() => openUploadPanel()}>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => openUploadPanel()}
+                  className="rounded-full bg-[#040A38] px-4 text-xs font-semibold text-white hover:bg-[#0B1554]"
+                >
                   <Upload className="h-3.5 w-3.5" />
                   Upload Image
                 </Button>
-                <Button type="button" size="sm" variant="outline" onClick={openExternalPanel}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={openExternalPanel}
+                  className="rounded-full border-[#CBD5E1] px-4 text-xs font-semibold text-[#040A38]"
+                >
                   <Link2 className="h-3.5 w-3.5" />+ HTTPS URL
                 </Button>
               </div>
@@ -1145,34 +956,42 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                     type="button"
                     onClick={() => setSelectedAssetId(asset.id)}
                     className={cn(
-                      'flex flex-col gap-2 rounded-xl border p-2.5 text-left transition-colors',
+                      'flex flex-col gap-2.5 rounded-2xl border p-2.5 text-left transition-all',
                       isSelected
-                        ? 'border-2 border-zinc-700 bg-zinc-100'
-                        : 'border-zinc-300 bg-white hover:bg-zinc-50',
+                        ? 'border-[#040A38] bg-[#F8FAFC] ring-2 ring-[#040A38]/15'
+                        : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1] hover:shadow-xs',
                     )}
                   >
                     <SafeImage
                       src={asset.url}
                       alt={asset.altText}
                       placeholderLabel={asset.originalName}
-                      className="h-[140px] w-full"
+                      className="h-[144px] w-full rounded-xl border border-[#E2E8F0]/80 bg-[#F4F6FA] object-cover"
                     />
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-[13px] font-bold text-zinc-900">
+                    <div className="flex items-center justify-between gap-2 px-0.5">
+                      <span className="truncate text-[13px] font-bold text-[#040A38]">
                         {asset.originalName}
                       </span>
                       {isSelected ? (
-                        <Badge variant="default" className="shrink-0 text-[10px]">
+                        <Badge
+                          variant="success"
+                          className="shrink-0 font-mono text-[9px] uppercase tracking-[0.06em]"
+                        >
                           Selected
                         </Badge>
                       ) : null}
                     </div>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-zinc-500">
-                        {formatFileSize(asset.sizeBytes)} •{' '}
+                    <div className="flex items-center justify-between px-0.5 text-[11px]">
+                      <span className="font-mono text-[10px] text-[#64748B]">
+                        {formatFileSize(asset.sizeBytes)} &bull;{' '}
                         {formatMimeShort(asset.mimeType, asset.source)}
                       </span>
-                      <span className="font-medium text-zinc-900">
+                      <span
+                        className={cn(
+                          'font-semibold',
+                          asset.usageCount > 0 ? 'text-[#14532D]' : 'text-[#64748B]',
+                        )}
+                      >
                         {formatUsageLabel(asset.usageCount)}
                       </span>
                     </div>
@@ -1181,17 +1000,17 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
               })}
             </div>
           ) : (
-            <div className="overflow-hidden rounded-xl border border-zinc-300 bg-white">
+            <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-zinc-300 bg-zinc-100 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#4B5563]">
                   <tr>
-                    <th className="px-3 py-2.5">File</th>
-                    <th className="px-3 py-2.5">Folder</th>
-                    <th className="px-3 py-2.5">Format / Size</th>
-                    <th className="px-3 py-2.5 text-right">Usage</th>
+                    <th className="px-4 py-3">File</th>
+                    <th className="px-3 py-3">Folder</th>
+                    <th className="px-3 py-3">Format / Size</th>
+                    <th className="px-4 py-3 text-right">Usage</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-200">
+                <tbody className="divide-y divide-[#F1F5F9]">
                   {filteredAssets.map((asset) => {
                     const isSelected = asset.id === selectedAssetId;
                     return (
@@ -1200,33 +1019,38 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                         onClick={() => setSelectedAssetId(asset.id)}
                         className={cn(
                           'cursor-pointer transition-colors',
-                          isSelected ? 'bg-zinc-100' : 'hover:bg-zinc-50',
+                          isSelected ? 'bg-[#ECFDF5]/60' : 'hover:bg-[#F8FAFC]',
                         )}
                       >
-                        <td className="px-3 py-2.5">
-                          <div className="flex items-center gap-2.5">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
                             <SafeImage
                               src={asset.url}
                               alt={asset.altText}
                               placeholderLabel="Img"
-                              className="h-9 w-12 shrink-0"
+                              className="h-10 w-14 shrink-0 rounded-lg border border-[#E2E8F0] object-cover"
                             />
                             <div className="min-w-0">
-                              <p className="truncate font-semibold text-zinc-900">
+                              <p className="truncate font-semibold text-[#040A38]">
                                 {asset.originalName}
                               </p>
-                              <p className="truncate text-[11px] text-zinc-500">{asset.altText}</p>
+                              <p className="truncate text-[11px] text-[#64748B]">{asset.altText}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-zinc-600">
+                        <td className="px-3 py-3 text-[#4B5563]">
                           {asset.folderName ?? 'All Media'}
                         </td>
-                        <td className="px-3 py-2.5 text-zinc-600">
-                          {formatMimeShort(asset.mimeType, asset.source)} •{' '}
+                        <td className="px-3 py-3 font-mono text-[11px] text-[#4B5563]">
+                          {formatMimeShort(asset.mimeType, asset.source)} &bull;{' '}
                           {formatFileSize(asset.sizeBytes)}
                         </td>
-                        <td className="px-3 py-2.5 text-right font-medium text-zinc-900">
+                        <td
+                          className={cn(
+                            'px-4 py-3 text-right font-semibold',
+                            asset.usageCount > 0 ? 'text-[#14532D]' : 'text-[#64748B]',
+                          )}
+                        >
                           {formatUsageLabel(asset.usageCount)}
                         </td>
                       </tr>
@@ -1238,22 +1062,25 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
           )}
         </section>
 
-        {/* Right File Details Inspector */}
+        {/* Right File Details Inspector (Sticky on scroll) */}
         <aside
           aria-label="File Details"
-          className="flex flex-col gap-3.5 rounded-xl border border-zinc-300 bg-zinc-100 p-4"
+          className="flex flex-col gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs xl:sticky xl:top-24 xl:max-h-[calc(100vh-7.5rem)] xl:overflow-y-auto"
         >
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-bold text-zinc-900">File Details</h2>
+          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3">
+            <h2 className="text-[15px] font-bold tracking-tight text-[#040A38]">File Details</h2>
             {selectedAsset ? (
-              <Badge variant="outline" className="border-zinc-500 bg-white text-[11px]">
+              <Badge
+                variant={selectedAsset.source === 'UPLOAD' ? 'success' : 'secondary'}
+                className="font-mono text-[10px] uppercase tracking-[0.06em]"
+              >
                 {selectedAsset.source === 'UPLOAD' ? 'VERIFIED' : 'EXTERNAL'}
               </Badge>
             ) : null}
           </div>
 
           {!selectedAsset ? (
-            <p className="rounded-lg border border-zinc-300 bg-white p-4 text-xs text-zinc-500">
+            <p className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs leading-relaxed text-[#4B5563]">
               Select an image from the library to inspect metadata, edit alt text, move folders, or
               copy its media URL.
             </p>
@@ -1263,43 +1090,43 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                 src={selectedAsset.url}
                 alt={selectedAsset.altText}
                 placeholderLabel={selectedAsset.originalName}
-                className="h-[150px] w-full"
+                className="h-[156px] w-full rounded-xl border border-[#E2E8F0] bg-[#F4F6FA] object-cover"
               />
 
               {/* Facts Table */}
               <dl className="flex flex-col gap-2 text-[11px]">
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-300 pb-1.5">
-                  <dt className="font-medium text-zinc-500">Folder</dt>
-                  <dd className="truncate font-semibold text-zinc-900">
+                <div className="flex items-center justify-between gap-2 border-b border-[#F1F5F9] pb-1.5">
+                  <dt className="font-medium text-[#64748B]">Folder</dt>
+                  <dd className="truncate font-semibold text-[#040A38]">
                     {selectedAsset.folderName ?? 'All Media (Unfiled)'}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-300 pb-1.5">
-                  <dt className="font-medium text-zinc-500">MIME</dt>
-                  <dd className="truncate font-semibold text-zinc-900">
+                <div className="flex items-center justify-between gap-2 border-b border-[#F1F5F9] pb-1.5">
+                  <dt className="font-medium text-[#64748B]">MIME</dt>
+                  <dd className="truncate font-semibold text-[#040A38]">
                     {selectedAsset.source === 'UPLOAD'
                       ? `${selectedAsset.mimeType} (Magic OK)`
                       : 'External HTTPS URL'}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-300 pb-1.5">
-                  <dt className="font-medium text-zinc-500">Size</dt>
-                  <dd className="font-semibold text-zinc-900">
+                <div className="flex items-center justify-between gap-2 border-b border-[#F1F5F9] pb-1.5">
+                  <dt className="font-medium text-[#64748B]">Size</dt>
+                  <dd className="font-mono font-semibold text-[#040A38]">
                     {formatFileSize(selectedAsset.sizeBytes)}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-300 pb-1.5">
-                  <dt className="font-medium text-zinc-500">Endpoint</dt>
+                <div className="flex items-center justify-between gap-2 border-b border-[#F1F5F9] pb-1.5">
+                  <dt className="font-medium text-[#64748B]">Endpoint</dt>
                   <dd
                     title={selectedAsset.url}
-                    className="max-w-[180px] truncate font-mono text-[10px] font-semibold text-zinc-900"
+                    className="max-w-[180px] truncate font-mono text-[10px] font-semibold text-[#040A38]"
                   >
                     {selectedAsset.url}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-300 pb-1.5">
-                  <dt className="font-medium text-zinc-500">Uploaded By</dt>
-                  <dd className="truncate font-semibold text-zinc-900">
+                <div className="flex items-center justify-between gap-2 border-b border-[#F1F5F9] pb-1.5">
+                  <dt className="font-medium text-[#64748B]">Uploaded By</dt>
+                  <dd className="truncate font-semibold text-[#040A38]">
                     {selectedAsset.uploadedByName
                       ? `${selectedAsset.uploadedByName}${selectedAsset.uploadedByRole ? ` (${selectedAsset.uploadedByRole})` : ''}`
                       : 'System'}
@@ -1310,25 +1137,31 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
               {/* Editable Alt Text + Folder with Explicit Save */}
               <form onSubmit={handleSaveInspector} className="flex flex-col gap-3">
                 <div className="space-y-1">
-                  <Label htmlFor="inspector-alt" className="text-xs font-semibold">
+                  <Label htmlFor="inspector-alt" className="text-xs font-semibold text-[#040A38]">
                     Alt Text (Required)
                   </Label>
                   <Input
                     id="inspector-alt"
                     value={inspectorAlt}
                     onChange={(e) => setInspectorAlt(e.target.value)}
-                    className={cn('bg-white text-xs', inspectorFieldErrors.altText && 'border-red-500')}
+                    className={cn(
+                      'rounded-xl border-[#CBD5E1] bg-white text-xs text-[#040A38]',
+                      inspectorFieldErrors.altText && 'border-[#EF4444]',
+                    )}
                     disabled={isSavingInspector}
                   />
                   {inspectorFieldErrors.altText ? (
-                    <p className="text-xs font-medium text-red-700">
+                    <p className="text-xs font-medium text-[#991B1B]">
                       {inspectorFieldErrors.altText}
                     </p>
                   ) : null}
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="inspector-folder" className="text-xs font-semibold">
+                  <Label
+                    htmlFor="inspector-folder"
+                    className="text-xs font-semibold text-[#040A38]"
+                  >
                     Move to Folder
                   </Label>
                   <select
@@ -1336,7 +1169,7 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                     value={inspectorFolderId}
                     onChange={(e) => setInspectorFolderId(e.target.value)}
                     disabled={isSavingInspector}
-                    className="flex h-9 w-full rounded-md border border-zinc-300 bg-white px-2.5 text-xs text-zinc-900"
+                    className="flex h-9 w-full rounded-xl border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#040A38] focus:border-[#040A38] focus:outline-none focus:ring-2 focus:ring-[#040A38]/15"
                   >
                     <option value="">All Media (Unfiled)</option>
                     {folders.map((folder) => (
@@ -1359,7 +1192,7 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="flex-1 bg-white"
+                      className="flex-1 rounded-full border-[#CBD5E1] bg-white text-xs font-semibold text-[#040A38]"
                       disabled={isSavingInspector}
                       onClick={() => {
                         setInspectorAlt(selectedAsset.altText);
@@ -1373,7 +1206,7 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                     <Button
                       type="submit"
                       size="sm"
-                      className="flex-1"
+                      className="flex-1 rounded-full bg-[#2ED45A] text-xs font-bold text-[#040A38] hover:bg-[#25BA4D]"
                       disabled={isSavingInspector}
                     >
                       {isSavingInspector ? 'Saving...' : 'Save Changes'}
@@ -1382,65 +1215,352 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                 ) : null}
               </form>
 
-              <Button
-                type="button"
-                className="w-full"
-                onClick={() => handleCopyUrl(selectedAsset)}
-              >
-                {copiedId === selectedAsset.id ? (
-                  <>
-                    <Check className="h-4 w-4" />
-                    Copied Media URL
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4" />
-                    Copy Media URL
-                  </>
-                )}
-              </Button>
+              <div className="flex flex-col gap-2 pt-1">
+                <Button
+                  type="button"
+                  className="h-9 w-full rounded-full bg-[#040A38] text-xs font-semibold text-white hover:bg-[#0B1554]"
+                  onClick={() => handleCopyUrl(selectedAsset)}
+                >
+                  {copiedId === selectedAsset.id ? (
+                    <>
+                      <Check className="h-4 w-4 text-[#2ED45A]" />
+                      Copied Media URL
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" />
+                      Copy Media URL
+                    </>
+                  )}
+                </Button>
 
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-full text-zinc-800 hover:bg-zinc-200"
-                onClick={() => setDeleteAssetTarget(selectedAsset)}
-              >
-                <Trash2 className="h-4 w-4" />
-                Delete File ({formatUsageLabel(selectedAsset.usageCount)})
-              </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-9 w-full rounded-full border-[#FECACA] bg-white text-xs font-semibold text-[#991B1B] hover:bg-[#FEF2F2]"
+                  onClick={() => setDeleteAssetTarget(selectedAsset)}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete File ({formatUsageLabel(selectedAsset.usageCount)})
+                </Button>
+              </div>
             </>
           )}
         </aside>
       </div>
 
+      {/* Centered Upload / Add External Image Modal */}
+      <CmsModal
+        open={panelMode !== 'none'}
+        onClose={closeMediaModal}
+        title={panelMode === 'external' ? 'Add External Image URL' : 'Upload Image'}
+        subtitle={
+          panelMode === 'external'
+            ? 'Register a validated HTTPS image URL into your shared Media Library.'
+            : 'Upload a verified raster image (.JPG, .PNG, .WEBP, .AVIF up to 2 MB).'
+        }
+        ariaLabel={panelMode === 'external' ? 'Add External Image URL' : 'Upload Image'}
+        closeLabel="Close upload form"
+        size="md"
+        footer={
+          <>
+            <span className="font-mono text-[10px] text-[#64748B]">
+              {panelMode === 'upload'
+                ? 'Magic-byte verified • SVG blocked'
+                : 'Strict HTTPS / HTTP URL validation'}
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isSubmittingMedia}
+                onClick={closeMediaModal}
+                className="h-9 rounded-full border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#040A38] hover:border-[#040A38]"
+              >
+                Cancel
+              </Button>
+              {panelMode === 'upload' ? (
+                <Button
+                  type="submit"
+                  form="media-upload-modal-form"
+                  size="sm"
+                  disabled={isSubmittingMedia}
+                  className="h-9 rounded-full bg-[#2ED45A] px-5 text-xs font-bold text-[#040A38] hover:bg-[#25BA4D]"
+                >
+                  {isSubmittingMedia ? 'Verifying & Uploading...' : 'Upload & Verify'}
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  form="media-external-modal-form"
+                  size="sm"
+                  disabled={isSubmittingMedia}
+                  className="h-9 rounded-full bg-[#2ED45A] px-5 text-xs font-bold text-[#040A38] hover:bg-[#25BA4D]"
+                >
+                  {isSubmittingMedia ? 'Saving...' : 'Save External Image'}
+                </Button>
+              )}
+            </div>
+          </>
+        }
+      >
+        <div className="space-y-5">
+          {/* Switch between Upload File & External URL */}
+          <CmsSegmentedControl
+            ariaLabel="Choose media source"
+            size="sm"
+            value={panelMode === 'external' ? 'external' : 'upload'}
+            onChange={(next) => {
+              setPanelMode(next);
+              setPanelErrorMessage(null);
+              setPanelFieldErrors({});
+            }}
+            options={[
+              { id: 'upload', label: 'Upload File' },
+              { id: 'external', label: 'External HTTPS URL' },
+            ]}
+          />
+
+          {panelMode === 'upload' ? (
+            <form
+              id="media-upload-modal-form"
+              onSubmit={handleUploadSubmit}
+              className="space-y-4"
+            >
+              {/* Drag & Drop Picker Zone */}
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                  handleFilePicked(e.dataTransfer.files?.[0]);
+                }}
+                className={cn(
+                  'flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-5 text-center transition-colors',
+                  isDragging
+                    ? 'border-[#2ED45A] bg-[#ECFDF5]'
+                    : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#040A38]/40',
+                )}
+              >
+                {pendingPreviewUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={pendingPreviewUrl}
+                    alt={uploadAltText || pendingFile?.name || 'Selected file preview'}
+                    className="h-32 w-auto max-w-full rounded-xl border border-[#E2E8F0] object-contain shadow-xs"
+                  />
+                ) : (
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#040A38] text-[#2ED45A]">
+                    <Upload className="h-5 w-5" />
+                  </div>
+                )}
+
+                <div className="space-y-0.5">
+                  <p className="text-sm font-bold text-[#040A38]">
+                    {pendingFile
+                      ? `${pendingFile.name} (${formatFileSize(pendingFile.size)})`
+                      : 'Drop a JPEG, PNG, WebP, or AVIF image here'}
+                  </p>
+                  <p className="text-xs text-[#4B5563]">
+                    Max 2 MB &bull; Binary magic-byte inspection &bull; Stored safely under UUID
+                  </p>
+                </div>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-8 rounded-full border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#040A38] hover:border-[#040A38]"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {pendingFile ? 'Change File' : 'Choose File'}
+                </Button>
+
+                {panelFieldErrors.file ? (
+                  <p className="text-xs font-medium text-[#991B1B]">{panelFieldErrors.file}</p>
+                ) : null}
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="upload-alt" className="text-xs font-semibold text-[#040A38]">
+                    Alt Text (Required)
+                  </Label>
+                  <Input
+                    id="upload-alt"
+                    value={uploadAltText}
+                    onChange={(e) => setUploadAltText(e.target.value)}
+                    placeholder="Kids testing robotics sensors in studio"
+                    className={cn(
+                      'rounded-xl border-[#CBD5E1] text-sm text-[#040A38]',
+                      panelFieldErrors.altText && 'border-[#EF4444]',
+                    )}
+                    disabled={isSubmittingMedia}
+                  />
+                  {panelFieldErrors.altText ? (
+                    <p className="text-xs font-medium text-[#991B1B]">{panelFieldErrors.altText}</p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="upload-folder" className="text-xs font-semibold text-[#040A38]">
+                    Folder
+                  </Label>
+                  <select
+                    id="upload-folder"
+                    value={uploadFolderId}
+                    onChange={(e) => setUploadFolderId(e.target.value)}
+                    disabled={isSubmittingMedia}
+                    className="flex h-10 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm text-[#040A38] focus:border-[#040A38] focus:outline-none focus:ring-2 focus:ring-[#040A38]/15"
+                  >
+                    <option value="">All Media (No Folder)</option>
+                    {folders.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <FormErrorSummary
+                message={panelErrorMessage}
+                fieldErrors={panelFieldErrors}
+                fieldLabels={{ file: 'Image File', altText: 'Alt Text', folderId: 'Folder' }}
+              />
+            </form>
+          ) : (
+            <form
+              id="media-external-modal-form"
+              onSubmit={handleExternalSubmit}
+              className="space-y-4"
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="ext-url" className="text-xs font-semibold text-[#040A38]">
+                    Image URL (https:// or http://)
+                  </Label>
+                  <Input
+                    id="ext-url"
+                    value={externalUrl}
+                    onChange={(e) => setExternalUrl(e.target.value)}
+                    placeholder="https://images.unsplash.com/..."
+                    className={cn(
+                      'rounded-xl border-[#CBD5E1] text-sm text-[#040A38]',
+                      panelFieldErrors.externalUrl && 'border-[#EF4444]',
+                    )}
+                    disabled={isSubmittingMedia}
+                  />
+                  {panelFieldErrors.externalUrl ? (
+                    <p className="text-xs font-medium text-[#991B1B]">
+                      {panelFieldErrors.externalUrl}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="ext-name" className="text-xs font-semibold text-[#040A38]">
+                    Display Name
+                  </Label>
+                  <Input
+                    id="ext-name"
+                    value={externalName}
+                    onChange={(e) => setExternalName(e.target.value)}
+                    placeholder="campus-robotics-banner.jpg"
+                    className={cn(
+                      'rounded-xl border-[#CBD5E1] text-sm text-[#040A38]',
+                      panelFieldErrors.originalName && 'border-[#EF4444]',
+                    )}
+                    disabled={isSubmittingMedia}
+                  />
+                  {panelFieldErrors.originalName ? (
+                    <p className="text-xs font-medium text-[#991B1B]">
+                      {panelFieldErrors.originalName}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="ext-folder" className="text-xs font-semibold text-[#040A38]">
+                    Folder
+                  </Label>
+                  <select
+                    id="ext-folder"
+                    value={externalFolderId}
+                    onChange={(e) => setExternalFolderId(e.target.value)}
+                    disabled={isSubmittingMedia}
+                    className="flex h-10 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm text-[#040A38] focus:border-[#040A38] focus:outline-none focus:ring-2 focus:ring-[#040A38]/15"
+                  >
+                    <option value="">All Media (No Folder)</option>
+                    {folders.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="ext-alt" className="text-xs font-semibold text-[#040A38]">
+                    Alt Text (Required)
+                  </Label>
+                  <Input
+                    id="ext-alt"
+                    value={externalAltText}
+                    onChange={(e) => setExternalAltText(e.target.value)}
+                    placeholder="Students collaborating on a hardware circuit project"
+                    className={cn(
+                      'rounded-xl border-[#CBD5E1] text-sm text-[#040A38]',
+                      panelFieldErrors.altText && 'border-[#EF4444]',
+                    )}
+                    disabled={isSubmittingMedia}
+                  />
+                  {panelFieldErrors.altText ? (
+                    <p className="text-xs font-medium text-[#991B1B]">{panelFieldErrors.altText}</p>
+                  ) : null}
+                </div>
+              </div>
+
+              <FormErrorSummary
+                message={panelErrorMessage}
+                fieldErrors={panelFieldErrors}
+                fieldLabels={{
+                  externalUrl: 'Image URL',
+                  originalName: 'Display Name',
+                  altText: 'Alt Text',
+                  folderId: 'Folder',
+                }}
+              />
+            </form>
+          )}
+        </div>
+      </CmsModal>
+
       {/* Confirm Delete Asset Dialog */}
-      {deleteAssetTarget ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Confirm delete media file"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 p-4"
-        >
-          <div className="w-full max-w-md rounded-xl border border-zinc-400 bg-white p-5 shadow-lg">
-            <h3 className="text-base font-bold text-zinc-900">Delete Media File?</h3>
-            <p className="mt-2 text-sm text-zinc-600">
-              Delete <span className="font-semibold text-zinc-900">{deleteAssetTarget.originalName}</span>{' '}
-              permanently?
-              {deleteAssetTarget.usageCount > 0 ? (
-                <span className="mt-1 block font-medium text-zinc-900">
-                  Warning: This image is currently used in {deleteAssetTarget.usageCount}{' '}
-                  {deleteAssetTarget.usageCount === 1 ? 'place' : 'places'} on the site. Deleting
-                  it will automatically remove the image from those items.
-                </span>
-              ) : null}
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
+      <CmsModal
+        open={Boolean(deleteAssetTarget)}
+        onClose={() => {
+          if (!isDeletingAsset) setDeleteAssetTarget(null);
+        }}
+        title="Delete Media File?"
+        ariaLabel="Confirm delete media file"
+        size="sm"
+        zIndexClass="z-50"
+        footer={
+          <>
+            <span />
+            <div className="flex items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
                 disabled={isDeletingAsset}
                 onClick={() => setDeleteAssetTarget(null)}
+                className="rounded-full border-[#CBD5E1] text-xs font-semibold text-[#040A38]"
               >
                 Cancel
               </Button>
@@ -1448,35 +1568,52 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                 type="button"
                 disabled={isDeletingAsset}
                 onClick={handleConfirmDeleteAsset}
+                className="rounded-full bg-[#DC2626] px-4 text-xs font-semibold text-white hover:bg-[#B91C1C]"
               >
                 {isDeletingAsset ? 'Deleting...' : 'Confirm Delete'}
               </Button>
             </div>
+          </>
+        }
+      >
+        {deleteAssetTarget ? (
+          <div className="space-y-2.5 text-sm leading-relaxed text-[#4B5563]">
+            <p>
+              Delete{' '}
+              <span className="font-semibold text-[#040A38]">{deleteAssetTarget.originalName}</span>{' '}
+              permanently?
+            </p>
+            {deleteAssetTarget.usageCount > 0 ? (
+              <p className="rounded-xl border border-[#FDE68A] bg-[#FEF3C7] px-3 py-2 text-xs font-medium text-[#92400E]">
+                Warning: This image is currently used in {deleteAssetTarget.usageCount}{' '}
+                {deleteAssetTarget.usageCount === 1 ? 'place' : 'places'} on the site. Deleting it
+                will automatically clear the image from those items.
+              </p>
+            ) : null}
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </CmsModal>
 
       {/* Confirm Delete Folder Dialog */}
-      {deleteFolderTarget ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Confirm delete folder"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 p-4"
-        >
-          <div className="w-full max-w-md rounded-xl border border-zinc-400 bg-white p-5 shadow-lg">
-            <h3 className="text-base font-bold text-zinc-900">Delete Folder?</h3>
-            <p className="mt-2 text-sm text-zinc-600">
-              Remove folder{' '}
-              <span className="font-semibold text-zinc-900">{deleteFolderTarget.name}</span>? Images
-              inside this folder will not be deleted and will remain accessible under All Media.
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
+      <CmsModal
+        open={Boolean(deleteFolderTarget)}
+        onClose={() => {
+          if (!isFolderBusy) setDeleteFolderTarget(null);
+        }}
+        title="Delete Folder?"
+        ariaLabel="Confirm delete folder"
+        size="sm"
+        zIndexClass="z-50"
+        footer={
+          <>
+            <span />
+            <div className="flex items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
                 disabled={isFolderBusy}
                 onClick={() => setDeleteFolderTarget(null)}
+                className="rounded-full border-[#CBD5E1] text-xs font-semibold text-[#040A38]"
               >
                 Cancel
               </Button>
@@ -1484,13 +1621,22 @@ export function MediaLibrary({ initialSnapshot }: MediaLibraryProps) {
                 type="button"
                 disabled={isFolderBusy}
                 onClick={handleConfirmDeleteFolder}
+                className="rounded-full bg-[#DC2626] px-4 text-xs font-semibold text-white hover:bg-[#B91C1C]"
               >
                 {isFolderBusy ? 'Deleting...' : 'Delete Folder'}
               </Button>
             </div>
-          </div>
-        </div>
-      ) : null}
+          </>
+        }
+      >
+        {deleteFolderTarget ? (
+          <p className="text-sm leading-relaxed text-[#4B5563]">
+            Remove folder{' '}
+            <span className="font-semibold text-[#040A38]">{deleteFolderTarget.name}</span>? Images
+            inside this folder will not be deleted and will remain accessible under All Media.
+          </p>
+        ) : null}
+      </CmsModal>
     </div>
   );
 }
